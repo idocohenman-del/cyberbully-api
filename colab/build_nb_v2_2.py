@@ -60,7 +60,8 @@ RAW = 'https://raw.githubusercontent.com/idocohenman-del/cyberbully-api/v2-serve
 gold       = pd.read_csv(f'{RAW}/eval/gold.csv')
 gold_slang = pd.read_csv(f'{RAW}/eval/gold_slang.csv')
 SYN_FILES = {'syn_v1': 'synthetic_train.csv', 'syn_v2': 'synthetic_train_v2.csv',
-             'syn_v3': 'synthetic_train_v3.csv', 'syn_slang': 'synthetic_slang.csv'}
+             'syn_v3': 'synthetic_train_v3.csv', 'syn_slang': 'synthetic_slang.csv',
+             'syn_safe_teen': 'synthetic_safe_teen.csv'}  # friendly teen-style texts (fixes 'texting style = bullying')
 synth = pd.concat([pd.read_csv(f'{RAW}/data_new/{f}').assign(source=s) for s, f in SYN_FILES.items()], ignore_index=True)
 rr = types.ModuleType('relabel_rules')
 exec(urllib.request.urlopen(f'{RAW}/data_new/relabel_rules.py').read().decode(), rr.__dict__)

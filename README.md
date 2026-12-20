@@ -10,7 +10,7 @@ Classifies notification text using a fine-tuned DistilBERT model and alerts guar
 
 ## Overview
 
-CyberBully Guard is a B.Sc final project in Information Systems. The system monitors incoming notifications on a child's Android device, classifies them in real time using NLP, and notifies the parent instantly when bullying content is detected.
+CyberBully Guard is a B.Sc. final project in Computer Science. The system monitors incoming notifications on a child's Android device, classifies them in real time using NLP, and notifies the parent instantly when bullying content is detected.
 
 This repository contains the **FastAPI backend** only. The Flutter mobile apps (child + guardian) are in a separate repository.
 
@@ -196,5 +196,5 @@ All primary keys are UUID strings. See `api/models.py` for full schema.
 - **Ido Cohen** — Backend, ML integration, deployment
 - **Shiraz Mor Yosef** — Frontend (Flutter), UI/UX
 
-B.Sc in Information Systems — The Academic Center of Law and Business  
+B.Sc. in Computer Science — College of Law and Business (CLB)  
 Supervisor: Dr. Saeid Asli

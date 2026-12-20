@@ -5,8 +5,15 @@ set -e
 MODEL_DIR="${MODEL_DIR:-/data/distilbert_cyberbullying}"
 MODEL_DRIVE_URL="${MODEL_DRIVE_URL:-}"
 
-# Download model from Google Drive on first boot (skipped on subsequent restarts)
-if [ ! -f "$MODEL_DIR/model.safetensors" ]; then
+# Hugging Face cache on the persistent disk, so the model downloads once, not every deploy
+export HF_HOME="${HF_HOME:-/data/hf}"
+mkdir -p "$HF_HOME" 2>/dev/null || true
+
+# MODEL_ID set → the API loads it from the Hugging Face Hub itself; no Drive download.
+if [ -n "${MODEL_ID:-}" ]; then
+    echo "Using model $MODEL_ID from the Hugging Face Hub (cached in $HF_HOME)."
+# Otherwise: download the old model from Google Drive on first boot
+elif [ ! -f "$MODEL_DIR/model.safetensors" ]; then
     echo "Model not found at $MODEL_DIR"
     if [ -n "$MODEL_DRIVE_URL" ]; then
         echo "Downloading model from Google Drive (~260 MB, one-time)..."

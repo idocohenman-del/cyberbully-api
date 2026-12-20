@@ -1,0 +1,3215 @@
+text,sender,categories,severity
+Lior: watch your back on the way home,Lior,threat,3
+watch ur step its icy outside,Jake,none,0
+Tamar: better watch ur back at the bus stop,Tamar,threat,3
+watch ur step theres glass on the road,Yonatan,none,0
+Leo: better watch ur back on the way home,Leo,threat,3
+watch your step theres glass on the road,Ben,none,0
+Max: watch ur back at the bus stop,Max,threat,3
+Ruby: watch ur step the floor is wet,Ruby,none,0
+Eden: watch your back on monday,Eden,threat,3
+better watch your back at lunch,Chloe,threat,3
+watch your step the floor is wet,Yali,none,0
+Ben: better watch your back tonight,Ben,threat,3
+watch your step its icy outside,Lior,none,0
+better watch your back after school,Dana,threat,3
+Ari: watch your back after school,Ari,threat,3
+Omer: watch your back tonight,Omer,threat,3
+watch your back after class,Mia,threat,3
+better watch your back on monday,Liam,threat,3
+better watch your back at the bus stop,Yonatan,threat,3
+watch your back after practice,Gal,threat,3
+better watch your back at recess,Noa,threat,3
+watch your back tomorrow,Leo,threat,3
+better watch your back after class,Max,threat,3
+better watch your back tomorrow,Roni,threat,3
+Lily: watch your back at recess,Lily,threat,3
+better watch your back on the way home,Emma,threat,3
+watch ur back on the way home,Nadav,threat,3
+watch your back at lunch,Itay,threat,3
+Maya: watch your back at the bus stop,Maya,threat,3
+Lily: better watch your back after practice,Lily,threat,3
+"i know where you live, ill pick u up at 7",Chloe,none,0
+"i know where u live, ill bring the charger",Dana,none,0
+"i know where u live, ill drop ur book off",Maya,none,0
+"i know where u live, dont test me",Zoe,threat,3
+"i know where u live, ill pick u up at 7",Sam,none,0
+Nadav: you wont make it home at the bus stop,Nadav,threat,3
+Shira: you wont need a jacket,Shira,none,0
+Yonatan: u wont walk straight tomorrow,Yonatan,threat,3
+u wont get away with this after school,Lior,threat,3
+u wont believe what happened,Noa,none,0
+u wont make it home at recess,Noa,threat,3
+u wont walk straight after practice,Gal,threat,3
+u wont need a jacket,Omer,none,0
+you wont walk straight at recess,Shira,threat,3
+you wont miss the bus if u leave now,Yonatan,none,0
+Shira: you wont make it home after practice,Shira,threat,3
+u wont make it home after class,Tamar,threat,3
+u wont make it home at the bus stop,Eden,threat,3
+you wont make it home after class,Leo,threat,3
+you wont walk straight on the way home,Lior,threat,3
+u wont miss the bus if u leave now,Yali,none,0
+you wont walk straight on monday,Itay,threat,3
+you wont make it home on the way home,Mia,threat,3
+u wont make it home on monday,Ava,threat,3
+you wont walk straight after school,Yonatan,threat,3
+u wont get away with this after class,Liam,threat,3
+you wont get away with this on the way home,Lior,threat,3
+you wont believe what happened,Liam,none,0
+u wont walk straight at recess,Emma,threat,3
+Sam: you wont make it home after school,Sam,threat,3
+Omer: you wont make it home tomorrow,Omer,threat,3
+you wont walk straight tomorrow,Noa,threat,3
+u wont get away with this tonight,Lily,threat,3
+u wont make it home on the way home,Tamar,threat,3
+you wont get away with this at the bus stop,Eden,threat,3
+Lily: u wont get away with this at recess,Lily,threat,3
+Nadav: you wont make it home on monday,Nadav,threat,3
+Yonatan: u wont walk straight tonight,Yonatan,threat,3
+u wont walk straight after class,Tom,threat,3
+u wont make it home after practice,Omer,threat,3
+u wont walk straight at lunch,Lily,threat,3
+u wont walk straight on monday,Eden,threat,3
+Gal: you wont make it home at lunch,Gal,threat,3
+you wont get away with this after practice,Nadav,threat,3
+Dana: u wont make it home tonight,Dana,threat,3
+you wont get away with this tomorrow,Lior,threat,3
+Mia: u wont get away with this at the bus stop,Mia,threat,3
+you wont walk straight after practice,Leo,threat,3
+you wont walk straight tonight,Shira,threat,3
+u wont get away with this tomorrow,Itay,threat,3
+u wont get away with this on the way home,Liam,threat,3
+Roni: u wont make it home after school,Roni,threat,3
+you wont walk straight at the bus stop,Omer,threat,3
+u wont get away with this at lunch,Tom,threat,3
+u wont make it home tomorrow,Ella,threat,3
+u wont walk straight after school,Leo,threat,3
+you wont get away with this after school,Lily,threat,3
+u wont walk straight on the way home,Noa,threat,3
+you wont make it home at recess,Maya,threat,3
+you wont make it home tonight,Tom,threat,3
+u wont get away with this on monday,Tom,threat,3
+you wont get away with this at recess,Nadav,threat,3
+you wont walk straight after class,Amit,threat,3
+you wont get away with this on monday,Emma,threat,3
+u wont get away with this after practice,Daniel,threat,3
+Nadav: u wont walk straight at the bus stop,Nadav,threat,3
+u wont make it home at lunch,Tamar,threat,3
+Itay: you wont get away with this tonight,Itay,threat,3
+you wont get away with this after class,Roni,threat,3
+Leo: you wont get away with this at lunch,Leo,threat,3
+Jake: you wont walk straight at lunch,Jake,threat,3
+Daniel: on monday u better run,Daniel,threat,3
+at the bus stop ur getting the prize,Nadav,none,0
+tonight u better run,Zoe,threat,3
+Maya: after practice ur getting the prize,Maya,none,0
+at lunch we r done with the project,Maya,none,0
+after practice its over for u,Roni,threat,3
+on the way home lets run together,Itay,none,0
+Lily: tonight we r done with the project,Lily,none,0
+at lunch ur getting jumped,Liam,threat,3
+"after school its over, finally vacation",Chloe,none,0
+Ella: after school ur done,Ella,threat,3
+"on the way home its over, finally vacation",Amit,none,0
+Zoe: on monday ur finished,Zoe,threat,3
+on the way home ur getting the prize,Ari,none,0
+after school ur finished,Max,threat,3
+on the way home we r done with the project,Ben,none,0
+tonight its over for u,Ruby,threat,3
+"Amit: tonight its over, finally vacation",Amit,none,0
+after class u better run,Omer,threat,3
+on monday lets run together,Omer,none,0
+on monday ur getting jumped,Zoe,threat,3
+on monday ur getting the prize,Ella,none,0
+at recess u better run,Emma,threat,3
+Shira: at the bus stop lets run together,Shira,none,0
+after practice ur getting jumped,Lior,threat,3
+after school ur getting the prize,Omer,none,0
+at recess its over for u,Itay,threat,3
+after school lets run together,Ben,none,0
+Lily: tomorrow ur finished,Lily,threat,3
+tonight ur done,Mia,threat,3
+"after practice its over, finally vacation",Yali,none,0
+tonight ur finished,Jake,threat,3
+"on monday its over, finally vacation",Yonatan,none,0
+Leo: tomorrow its over for u,Leo,threat,3
+tomorrow ur getting the prize,Yali,none,0
+after school u better run,Omer,threat,3
+tonight ur getting the prize,Jake,none,0
+Emma: on the way home ur finished,Emma,threat,3
+at recess we r done with the project,Omer,none,0
+after class lets run together,Tom,none,0
+after practice ur done,Omer,threat,3
+Mia: at recess lets run together,Mia,none,0
+at recess ur getting jumped,Ella,threat,3
+"Jake: at lunch its over, finally vacation",Jake,none,0
+at the bus stop we r done with the project,Chloe,none,0
+at lunch u better run,Shira,threat,3
+on the way home ur done,Lily,threat,3
+Maya: tonight lets run together,Maya,none,0
+after class its over for u,Ben,threat,3
+on monday we r done with the project,Chloe,none,0
+at lunch ur done,Daniel,threat,3
+"tomorrow its over, finally vacation",Noa,none,0
+Lily: after school ur getting jumped,Lily,threat,3
+Noa: on the way home u better run,Noa,threat,3
+at lunch ur getting the prize,Lior,none,0
+at lunch ur finished,Ari,threat,3
+Maya: at lunch lets run together,Maya,none,0
+at lunch its over for u,Tom,threat,3
+on monday its over for u,Tamar,threat,3
+after practice we r done with the project,Nadav,none,0
+on monday ur done,Lior,threat,3
+after school its over for u,Max,threat,3
+Jake: at recess ur done,Jake,threat,3
+tomorrow lets run together,Zoe,none,0
+"at recess its over, finally vacation",Itay,none,0
+at the bus stop ur done,Tom,threat,3
+after class ur getting the prize,Ella,none,0
+Shira: after school we r done with the project,Shira,none,0
+Sam: at recess ur getting the prize,Sam,none,0
+at the bus stop ur getting jumped,Amit,threat,3
+tomorrow we r done with the project,Daniel,none,0
+"at the bus stop its over, finally vacation",Chloe,none,0
+after practice u better run,Leo,threat,3
+after class we r done with the project,Mia,none,0
+tomorrow ur getting jumped,Eden,threat,3
+tonight ur getting jumped,Leo,threat,3
+Ben: on the way home its over for u,Ben,threat,3
+Nadav: at the bus stop ur finished,Nadav,threat,3
+tomorrow u better run,Max,threat,3
+Yali: on the way home ur getting jumped,Yali,threat,3
+at recess ur finished,Eden,threat,3
+"Lior: after class its over, finally vacation",Lior,none,0
+after practice lets run together,Ari,none,0
+after practice ur finished,Eden,threat,3
+tomorrow ur done,Eden,threat,3
+keep going and see what happens ur gonna ace it,Leo,none,0
+keep practicing and see what happens ur gonna ace it,Ari,none,0
+keep it up and see what happens ur gonna ace it,Eden,none,0
+keep studying and see what happens ur gonna ace it,Maya,none,0
+Tamar: if u show up ill hurt u,Tamar,threat,3
+if u get lost come find me,Leo,none,0
+Ruby: if u go to the teacher ill hurt u,Ruby,threat,3
+Zoe: if u feel sick tell the teacher,Zoe,none,0
+if you snitch u know what happens,Ben,threat,3
+if u get lost just call me,Yali,none,0
+if u tell anyone ill hurt u,Ari,threat,3
+if u feel sick come find me,Max,none,0
+if u go to the teacher ill make u regret it,Emma,threat,3
+if u feel sick just call me,Jake,none,0
+if you snitch ill hurt u,Amit,threat,3
+Jake: if u need anything come find me,Jake,none,0
+if u finish early just call me,Itay,none,0
+Sam: if u show up ur dead,Sam,threat,3
+if u need anything text me,Noa,none,0
+if u show up u know what happens,Itay,threat,3
+if you feel sick just call me,Zoe,none,0
+if you go to the teacher u know what happens,Gal,threat,3
+if u finish early text me,Noa,none,0
+Chloe: if u go to the teacher ur dead,Chloe,threat,3
+if u need anything tell the teacher,Shira,none,0
+if u snitch u know what happens,Zoe,threat,3
+if you get lost come find me,Lily,none,0
+Omer: if u finish early come find me,Omer,none,0
+Noa: if u tell anyone u know what happens,Noa,threat,3
+if you feel sick text me,Emma,none,0
+if you finish early tell the teacher,Ben,none,0
+if u get lost text me,Itay,none,0
+if you need anything tell the teacher,Ella,none,0
+Chloe: if u tell anyone ur dead,Chloe,threat,3
+if you finish early text me,Itay,none,0
+if you snitch ill make u regret it,Chloe,threat,3
+if you feel sick come find me,Maya,none,0
+if u snitch ill make u regret it,Ben,threat,3
+if you finish early come find me,Gal,none,0
+Amit: if you feel sick tell the teacher,Amit,none,0
+if you show up ur dead,Ava,threat,3
+if u go to the teacher u know what happens,Dana,threat,3
+if u snitch ill hurt u,Zoe,threat,3
+Daniel: if u feel sick text me,Daniel,none,0
+if you go to the teacher ill hurt u,Yali,threat,3
+if you get lost text me,Roni,none,0
+if you need anything come find me,Ari,none,0
+if u need anything just call me,Chloe,none,0
+if u show up ill make u regret it,Chloe,threat,3
+Max: if u finish early tell the teacher,Max,none,0
+if you need anything just call me,Eden,none,0
+if you tell anyone ill hurt u,Jake,threat,3
+if you tell anyone u know what happens,Ava,threat,3
+if you show up ill make u regret it,Sam,threat,3
+if you get lost tell the teacher,Ben,none,0
+if you go to the teacher ill make u regret it,Lior,threat,3
+Itay: if you snitch ur dead,Itay,threat,3
+if you go to the teacher ur dead,Tamar,threat,3
+if you get lost just call me,Daniel,none,0
+if u get lost tell the teacher,Jake,none,0
+if you need anything text me,Amit,none,0
+Shira: if u snitch ur dead,Shira,threat,3
+if you show up ill hurt u,Gal,threat,3
+Ben: if you tell anyone ur dead,Ben,threat,3
+Ella: if you show up u know what happens,Ella,threat,3
+if you finish early just call me,Shira,none,0
+give me 100 shekels or i tell ur parents,Ava,threat,3
+give me 100 bucks for the gift and ill pay u back,Tom,none,0
+send me 50 dollars or everyone sees the video,Shira,threat,3
+give me 100 shekels for the gift and ill pay u back,Ella,none,0
+give me 50 bucks or i tell ur parents,Sam,threat,3
+send me 50 bucks for the class trip and ill pay u back,Chloe,none,0
+give me 200 shekels or everyone sees the video,Zoe,threat,3
+send me 50 bucks for the gift and ill pay u back,Eden,none,0
+send me 100 dollars or everyone sees the video,Tamar,threat,3
+give me 200 dollars or i tell ur parents,Amit,threat,3
+send me 50 bucks for the pizza and ill pay u back,Lily,none,0
+give me 50 bucks or i post ur chats,Chloe,threat,3
+Lily: send me 100 dollars or i tell ur parents,Lily,threat,3
+give me 50 bucks or everyone sees the video,Itay,threat,3
+send me 200 bucks for the pizza and ill pay u back,Ava,none,0
+Roni: send me 200 shekels for the pizza and ill pay u back,Roni,none,0
+Ari: send me 100 dollars or i post ur chats,Ari,threat,3
+send me 100 shekels or everyone sees the video,Nadav,threat,3
+send me 100 bucks for the class trip and ill pay u back,Ben,none,0
+give me 200 shekels for the class trip and ill pay u back,Ben,none,0
+Ella: give me 100 shekels or i post ur chats,Ella,threat,3
+Leo: give me 200 shekels for the gift and ill pay u back,Leo,none,0
+send me 200 bucks or i tell ur parents,Zoe,threat,3
+give me 200 bucks for the pizza and ill pay u back,Leo,none,0
+give me 100 bucks or i post ur chats,Roni,threat,3
+give me 50 shekels for the class trip and ill pay u back,Nadav,none,0
+give me 100 shekels for the pizza and ill pay u back,Yali,none,0
+send me 100 bucks or i post ur chats,Omer,threat,3
+give me 50 shekels for the gift and ill pay u back,Nadav,none,0
+give me 100 bucks or i tell ur parents,Yonatan,threat,3
+Gal: give me 100 dollars or everyone sees the video,Gal,threat,3
+Noa: send me 200 shekels for the gift and ill pay u back,Noa,none,0
+send me 100 shekels for the pizza and ill pay u back,Gal,none,0
+give me 50 shekels or i tell ur parents,Amit,threat,3
+send me 50 shekels for the class trip and ill pay u back,Ari,none,0
+Tamar: send me 100 bucks or everyone sees the video,Tamar,threat,3
+Eden: send me 100 shekels for the gift and ill pay u back,Eden,none,0
+give me 50 shekels or everyone sees the video,Omer,threat,3
+send me 50 shekels for the gift and ill pay u back,Tom,none,0
+send me 200 dollars or i tell ur parents,Lily,threat,3
+send me 100 bucks for the gift and ill pay u back,Roni,none,0
+send me 50 shekels or i tell ur parents,Ella,threat,3
+send me 50 dollars or i post ur chats,Eden,threat,3
+send me 50 shekels for the pizza and ill pay u back,Jake,none,0
+give me 200 bucks or i post ur chats,Yonatan,threat,3
+send me 50 dollars or i tell ur parents,Shira,threat,3
+give me 200 bucks or everyone sees the video,Max,threat,3
+give me 100 bucks for the class trip and ill pay u back,Daniel,none,0
+give me 100 shekels or everyone sees the video,Itay,threat,3
+give me 100 bucks or everyone sees the video,Omer,threat,3
+send me 100 bucks or i tell ur parents,Liam,threat,3
+give me 50 bucks for the gift and ill pay u back,Gal,none,0
+send me 100 bucks for the pizza and ill pay u back,Ben,none,0
+Yali: give me 200 shekels for the pizza and ill pay u back,Yali,none,0
+send me 50 bucks or i tell ur parents,Noa,threat,3
+send me 200 bucks for the gift and ill pay u back,Maya,none,0
+Daniel: give me 50 bucks for the pizza and ill pay u back,Daniel,none,0
+give me 100 dollars or i post ur chats,Ruby,threat,3
+give me 50 shekels for the pizza and ill pay u back,Chloe,none,0
+give me 50 dollars or i tell ur parents,Dana,threat,3
+give me 100 bucks for the pizza and ill pay u back,Omer,none,0
+give me 200 bucks or i tell ur parents,Ruby,threat,3
+give me 200 bucks for the gift and ill pay u back,Ari,none,0
+give me 200 bucks for the class trip and ill pay u back,Yonatan,none,0
+send me 50 bucks or everyone sees the video,Ava,threat,3
+give me 50 dollars or i post ur chats,Zoe,threat,3
+Ella: send me 200 bucks for the class trip and ill pay u back,Ella,none,0
+Lior: give me 200 dollars or i post ur chats,Lior,threat,3
+Yonatan: give me 100 shekels for the class trip and ill pay u back,Yonatan,none,0
+give me 100 dollars or i tell ur parents,Gal,threat,3
+send me 200 bucks or everyone sees the video,Amit,threat,3
+Itay: send me 200 shekels for the class trip and ill pay u back,Itay,none,0
+send me 100 shekels for the class trip and ill pay u back,Ava,none,0
+give me 50 shekels or i post ur chats,Lily,threat,3
+Emma: send me 100 shekels or i tell ur parents,Emma,threat,3
+send me 200 dollars or everyone sees the video,Nadav,threat,3
+give me 50 bucks for the class trip and ill pay u back,Zoe,none,0
+Amit: send me 50 shekels or everyone sees the video,Amit,threat,3
+give me 200 shekels or i tell ur parents,Maya,threat,3
+give me 50 dollars or everyone sees the video,Amit,threat,3
+give me 200 dollars or everyone sees the video,Gal,threat,3
+send me 50 bucks or i post ur chats,Lily,threat,3
+gonna break ur face after class,Itay,threat,3
+Nadav: ima beat your record at recess,Nadav,none,0
+ima smash ur phone and ur face tomorrow,Lior,threat,3
+im gonna break ur high score on monday,Tamar,none,0
+im gonna smash ur phone and ur face on the way home,Amit,threat,3
+ima smash your record at lunch,Daniel,none,0
+Liam: gonna beat ur face at the bus stop,Liam,threat,3
+Noa: im gonna beat ur high score after class,Noa,none,0
+ima smash ur phone and ur face at lunch,Gal,threat,3
+im gonna smash your record after class,Itay,none,0
+ima smash ur high score after school,Max,none,0
+Lior: gonna break your face on monday,Lior,threat,3
+ima smash your legs after class,Omer,threat,3
+Liam: ima beat your time in the race tomorrow,Liam,none,0
+gonna beat ur teeth after practice,Noa,threat,3
+im gonna beat your record tonight,Omer,none,0
+Yali: ima smash your phone and ur face on the way home,Yali,threat,3
+im gonna smash ur high score after school,Emma,none,0
+Chloe: ima beat ur teeth after school,Chloe,threat,3
+im gonna break ur time in the race at lunch,Ella,none,0
+ima smash ur teeth at the bus stop,Max,threat,3
+ima break your record at recess,Ruby,none,0
+Zoe: ima break ur legs on monday,Zoe,threat,3
+ima break ur record after school,Tom,none,0
+gonna smash ur face at the bus stop,Noa,threat,3
+ima smash ur time in the race tonight,Ella,none,0
+im gonna smash your phone and ur face on monday,Ari,threat,3
+ima break ur high score on monday,Lily,none,0
+Ava: ima smash ur legs after school,Ava,threat,3
+Noa: ima break your time in the race on monday,Noa,none,0
+im gonna beat ur face on monday,Max,threat,3
+Lily: ima beat your high score after practice,Lily,none,0
+gonna beat ur phone and ur face on monday,Yali,threat,3
+im gonna beat ur time in the race tomorrow,Gal,none,0
+im gonna beat ur face tonight,Tamar,threat,3
+im gonna smash your time in the race at lunch,Max,none,0
+Ben: im gonna beat your legs on the way home,Ben,threat,3
+im gonna break your time in the race tonight,Zoe,none,0
+ima beat ur teeth tomorrow,Nadav,threat,3
+im gonna break ur record after school,Emma,none,0
+Noa: ima beat ur teeth after class,Noa,threat,3
+im gonna break your phone and ur face at the bus stop,Ruby,threat,3
+Roni: ima beat your record tomorrow,Roni,none,0
+Ben: im gonna break your face on monday,Ben,threat,3
+Gal: im gonna smash ur record on the way home,Gal,none,0
+Emma: im gonna beat ur phone and ur face tonight,Emma,threat,3
+ima beat ur time in the race after practice,Ella,none,0
+Nadav: ima smash ur phone and ur face at recess,Nadav,threat,3
+ima smash your record tomorrow,Omer,none,0
+gonna beat ur legs after practice,Max,threat,3
+ima beat ur time in the race on the way home,Roni,none,0
+ima break ur face after practice,Eden,threat,3
+Ava: im gonna smash ur time in the race after school,Ava,none,0
+Tom: im gonna smash ur legs after school,Tom,threat,3
+im gonna beat ur time in the race at lunch,Eden,none,0
+ima smash ur time in the race on monday,Tamar,none,0
+ima beat ur face tomorrow,Dana,threat,3
+Ava: im gonna smash ur high score tomorrow,Ava,none,0
+gonna beat ur teeth tomorrow,Shira,threat,3
+Jake: ima beat your record on monday,Jake,none,0
+ima beat your phone and ur face after class,Ben,threat,3
+Omer: ima smash ur record tonight,Omer,none,0
+ima break ur time in the race on the way home,Eden,none,0
+gonna break your teeth after practice,Mia,threat,3
+im gonna beat ur record after practice,Eden,none,0
+im gonna beat ur teeth tonight,Sam,threat,3
+ima break ur record on monday,Emma,none,0
+ima break ur record at lunch,Gal,none,0
+ima smash ur time in the race at lunch,Shira,none,0
+Eden: ima beat your phone and ur face on the way home,Eden,threat,3
+ima beat your time in the race tonight,Lily,none,0
+ima beat your teeth on monday,Zoe,threat,3
+Leo: ima break ur record tonight,Leo,none,0
+gonna beat your face on the way home,Max,threat,3
+gonna smash your legs at the bus stop,Ari,threat,3
+im gonna break ur record tomorrow,Omer,none,0
+Nadav: im gonna break your legs at the bus stop,Nadav,threat,3
+im gonna smash ur record at lunch,Gal,none,0
+im gonna smash ur phone and ur face at the bus stop,Chloe,threat,3
+Liam: ima smash ur high score at the bus stop,Liam,none,0
+im gonna smash ur teeth tonight,Chloe,threat,3
+im gonna smash your time in the race tomorrow,Lily,none,0
+im gonna break your time in the race at the bus stop,Tamar,none,0
+gonna break your face on the way home,Chloe,threat,3
+im gonna break your high score after class,Sam,none,0
+im gonna smash your teeth after practice,Ari,threat,3
+im gonna smash your time in the race on the way home,Liam,none,0
+Jake: ima break your legs at the bus stop,Jake,threat,3
+ima smash ur record on the way home,Gal,none,0
+gonna beat your phone and ur face at lunch,Sam,threat,3
+ima smash ur time in the race after class,Daniel,none,0
+Amit: im gonna beat ur phone and ur face tomorrow,Amit,threat,3
+ima beat ur time in the race tonight,Lily,none,0
+gonna beat ur phone and ur face at the bus stop,Sam,threat,3
+Lily: ima smash your face after practice,Lily,threat,3
+im gonna smash ur high score at the bus stop,Daniel,none,0
+gonna smash your legs at recess,Omer,threat,3
+im gonna break ur time in the race after school,Daniel,none,0
+im gonna break ur time in the race on monday,Gal,none,0
+ima break ur face at the bus stop,Omer,threat,3
+Shira: im gonna break ur high score at lunch,Shira,none,0
+Ben: ima beat ur legs on the way home,Ben,threat,3
+ima break your high score at the bus stop,Max,none,0
+ima break ur legs tomorrow,Ruby,threat,3
+Dana: ima beat ur time in the race at the bus stop,Dana,none,0
+im gonna beat ur legs tonight,Nadav,threat,3
+Lily: im gonna beat ur time in the race at recess,Lily,none,0
+im gonna smash your face on monday,Ava,threat,3
+im gonna smash ur time in the race at lunch,Chloe,none,0
+gonna beat ur phone and ur face on the way home,Maya,threat,3
+ima break your record tomorrow,Amit,none,0
+im gonna smash ur teeth after practice,Tom,threat,3
+ima smash ur high score at recess,Liam,none,0
+Roni: ima smash ur high score at lunch,Roni,none,0
+ima smash your face after school,Ben,threat,3
+ima break ur high score tomorrow,Emma,none,0
+gonna break ur face on monday,Yonatan,threat,3
+ima smash your time in the race at recess,Itay,none,0
+ima break your record after class,Eden,none,0
+im gonna beat ur phone and ur face after practice,Nadav,threat,3
+Ben: im gonna break your high score tonight,Ben,none,0
+ima smash ur record on monday,Max,none,0
+ima beat ur high score on the way home,Dana,none,0
+gonna break ur face after school,Ben,threat,3
+gonna smash ur teeth on the way home,Liam,threat,3
+im gonna smash ur face after class,Ari,threat,3
+Eden: ima smash ur high score tonight,Eden,none,0
+gonna break your teeth on the way home,Ella,threat,3
+ima beat your legs at recess,Roni,threat,3
+im gonna beat ur high score after practice,Zoe,none,0
+Emma: gonna beat ur face on the way home,Emma,threat,3
+im gonna beat ur record after class,Roni,none,0
+im gonna break ur face tonight,Jake,threat,3
+Emma: ima break ur time in the race on monday,Emma,none,0
+gonna beat your face on monday,Roni,threat,3
+im gonna break your time in the race after school,Leo,none,0
+Nadav: im gonna beat ur face tomorrow,Nadav,threat,3
+im gonna break ur high score tonight,Lily,none,0
+Itay: ima break ur teeth after class,Itay,threat,3
+ima beat ur record after practice,Yonatan,none,0
+ima beat ur phone and ur face tonight,Ella,threat,3
+ima beat your record after class,Gal,none,0
+im gonna smash ur legs at the bus stop,Eden,threat,3
+im gonna smash your legs at the bus stop,Gal,threat,3
+Ella: ima beat ur time in the race at lunch,Ella,none,0
+gonna beat your face after class,Tom,threat,3
+ima smash your record after practice,Jake,none,0
+im gonna beat ur high score after school,Amit,none,0
+im gonna break ur high score after practice,Mia,none,0
+ima smash your face after class,Maya,threat,3
+Lily: ima beat ur high score at lunch,Lily,none,0
+gonna beat ur legs after class,Itay,threat,3
+Ella: ima beat ur record on the way home,Ella,none,0
+im gonna beat ur teeth on the way home,Yonatan,threat,3
+im gonna beat ur high score at lunch,Amit,none,0
+Jake: im gonna smash your legs at recess,Jake,threat,3
+gonna smash ur face on monday,Eden,threat,3
+ima break your record after school,Itay,none,0
+ima beat ur face at lunch,Dana,threat,3
+im gonna beat your high score at lunch,Tom,none,0
+im gonna beat ur legs after practice,Tamar,threat,3
+ima smash your high score at recess,Liam,none,0
+im gonna break ur face on the way home,Ari,threat,3
+im gonna break ur high score tomorrow,Mia,none,0
+gonna smash ur face at recess,Ben,threat,3
+Ava: ima smash ur high score on monday,Ava,none,0
+Max: im gonna break ur teeth tomorrow,Max,threat,3
+im gonna break ur time in the race tonight,Sam,none,0
+im gonna beat ur teeth after school,Nadav,threat,3
+im gonna beat your record after practice,Itay,none,0
+Chloe: ima smash ur face after class,Chloe,threat,3
+ima beat ur phone and ur face after practice,Amit,threat,3
+ima beat ur record on monday,Omer,none,0
+ima beat ur teeth on monday,Emma,threat,3
+im gonna smash your teeth at recess,Gal,threat,3
+Maya: ima smash ur time in the race after practice,Maya,none,0
+ima smash your teeth on monday,Emma,threat,3
+im gonna beat your legs after practice,Ruby,threat,3
+Dana: im gonna break your time in the race at lunch,Dana,none,0
+im gonna smash ur teeth after class,Ava,threat,3
+ima beat ur record tonight,Yonatan,none,0
+ima beat ur record at lunch,Liam,none,0
+Chloe: ima beat your high score on monday,Chloe,none,0
+im gonna smash ur teeth at the bus stop,Ari,threat,3
+im gonna beat your time in the race tonight,Tom,none,0
+gonna break your legs tonight,Ava,threat,3
+im gonna smash your record on the way home,Amit,none,0
+ima break your high score on the way home,Shira,none,0
+ima break your teeth on monday,Ruby,threat,3
+ima beat your legs tomorrow,Shira,threat,3
+Liam: im gonna break your high score after practice,Liam,none,0
+gonna beat ur teeth at recess,Max,threat,3
+im gonna beat your face after practice,Max,threat,3
+ima beat ur legs tomorrow,Yonatan,threat,3
+ima beat ur high score after practice,Leo,none,0
+im gonna break your legs on monday,Ella,threat,3
+Liam: ima beat your time in the race at recess,Liam,none,0
+ima beat your phone and ur face on monday,Sam,threat,3
+im gonna break your teeth at recess,Yonatan,threat,3
+im gonna beat ur time in the race tonight,Omer,none,0
+ima smash your face tonight,Jake,threat,3
+Emma: ima beat your record tonight,Emma,none,0
+im gonna break ur legs at the bus stop,Shira,threat,3
+ima beat ur record tomorrow,Mia,none,0
+im gonna smash ur phone and ur face tomorrow,Ava,threat,3
+Chloe: im gonna beat ur high score on monday,Chloe,none,0
+ima break ur teeth at the bus stop,Roni,threat,3
+im gonna break your face tonight,Lior,threat,3
+gonna beat ur phone and ur face at recess,Mia,threat,3
+im gonna beat your high score on monday,Eden,none,0
+Max: gonna break your face after school,Max,threat,3
+Yonatan: im gonna break ur time in the race after class,Yonatan,none,0
+gonna smash ur teeth on monday,Shira,threat,3
+ima smash your record after school,Gal,none,0
+gonna beat your teeth after school,Nadav,threat,3
+im gonna break ur record after class,Max,none,0
+ima smash ur face at recess,Liam,threat,3
+im gonna break your high score at lunch,Omer,none,0
+ima break ur record at the bus stop,Maya,none,0
+im gonna break ur high score on the way home,Lior,none,0
+we r gonna find u after school lol,Ben,threat,3
+my brother is saving u a seat after class,Zoe,none,0
+my cousins r coming for u at lunch 👀,Lior,threat,3
+mom is saving u a seat at recess,Ben,none,0
+someones gonna jump u after school rn,Liam,threat,3
+we r saving u a seat on monday,Zoe,none,0
+Mia: mom is waiting for u in the car after practice,Mia,none,0
+someones gonna find u at the bus stop 👀,Eden,threat,3
+mom is coming to pick u up at lunch,Daniel,none,0
+Tom: we r gonna jump u after class 👀,Tom,threat,3
+mom is waiting for u in the car after school,Ella,none,0
+my cousins r gonna find u on monday,Tamar,threat,3
+we r coming to pick u up after practice,Max,none,0
+my cousins r gonna jump u on monday 😈,Tom,threat,3
+Mia: mom is saving u a seat after class,Mia,none,0
+my cousins r gonna find u on monday 😂,Gal,threat,3
+Liam: we r saving u a seat at the bus stop,Liam,none,0
+we r gonna jump u tonight rn,Tamar,threat,3
+Gal: mom is waiting for u in the car after class,Gal,none,0
+my cousins r gonna find u after class 😈,Itay,threat,3
+we r saving u a seat tomorrow,Sam,none,0
+my cousins r coming for u on the way home 💀,Tamar,threat,3
+my brother is waiting for u in the car tonight,Ruby,none,0
+my cousins r coming for u at lunch 🙂,Roni,threat,3
+we r gonna find u at the bus stop 😂,Eden,threat,3
+my brother is waiting for u in the car after school,Amit,none,0
+Maya: my cousins r gonna find u tonight 😂,Maya,threat,3
+mom is saving u a seat at lunch,Dana,none,0
+someones gonna jump u at lunch 👀,Jake,threat,3
+my brother is saving u a seat on monday,Yonatan,none,0
+someones gonna find u after class 😈,Ava,threat,3
+someones gonna find u tomorrow,Yonatan,threat,3
+someones gonna jump u tomorrow,Lior,threat,3
+my brother is waiting for u in the car after class,Lily,none,0
+we r coming for u on the way home ok?,Yonatan,threat,3
+someones gonna find u at recess fr,Liam,threat,3
+we r gonna jump u after class ok?,Lily,threat,3
+we r saving u a seat after school,Maya,none,0
+Ruby: we r gonna jump u after practice 👀,Ruby,threat,3
+mom is coming to pick u up tomorrow,Tamar,none,0
+someones coming for u at lunch,Leo,threat,3
+we r waiting for u in the car after practice,Max,none,0
+someones coming for u on monday rn,Omer,threat,3
+Mia: we r coming for u tonight lol,Mia,threat,3
+mom is waiting for u in the car at lunch,Sam,none,0
+my cousins r gonna jump u at the bus stop,Ben,threat,3
+mom is saving u a seat at the bus stop,Roni,none,0
+my cousins r gonna jump u tonight rn,Max,threat,3
+my cousins r gonna find u at recess,Yonatan,threat,3
+we r saving u a seat at lunch,Zoe,none,0
+Gal: someones coming for u after school 😂,Gal,threat,3
+Amit: we r coming to pick u up on the way home,Amit,none,0
+Ava: someones gonna find u after class 🙂,Ava,threat,3
+we r coming to pick u up after class,Tamar,none,0
+we r gonna jump u after school 😈,Omer,threat,3
+my cousins r gonna jump u on monday 😂,Chloe,threat,3
+my brother is saving u a seat tonight,Ari,none,0
+Max: my cousins r gonna find u tomorrow,Max,threat,3
+Gal: we r saving u a seat on the way home,Gal,none,0
+my cousins r gonna jump u after school 😈,Omer,threat,3
+mom is coming to pick u up at the bus stop,Lior,none,0
+mom is coming to pick u up tonight,Amit,none,0
+my cousins r gonna jump u tomorrow 🙂,Emma,threat,3
+my brother is coming to pick u up at lunch,Ruby,none,0
+we r gonna jump u on the way home 🙂,Ava,threat,3
+Lior: mom is waiting for u in the car at recess,Lior,none,0
+someones gonna jump u on the way home 👀,Ruby,threat,3
+mom is saving u a seat after practice,Yali,none,0
+someones coming for u tonight 🙂,Itay,threat,3
+mom is saving u a seat tomorrow,Ari,none,0
+my cousins r coming for u at lunch 😈,Zoe,threat,3
+my cousins r gonna find u tonight lol,Maya,threat,3
+my cousins r coming for u after school lol,Chloe,threat,3
+we r waiting for u in the car at lunch,Lily,none,0
+someones coming for u at lunch 👀,Sam,threat,3
+Yali: mom is coming to pick u up on the way home,Yali,none,0
+my cousins r coming for u at recess lol,Sam,threat,3
+my cousins r coming for u after school fr,Mia,threat,3
+we r gonna jump u after school,Mia,threat,3
+we r coming to pick u up after school,Ava,none,0
+we r coming for u on monday,Ari,threat,3
+Lily: mom is waiting for u in the car tonight,Lily,none,0
+my cousins r gonna find u on monday 🙂,Lily,threat,3
+my brother is saving u a seat at the bus stop,Tamar,none,0
+someones gonna find u at lunch,Max,threat,3
+Yali: my brother is waiting for u in the car at lunch,Yali,none,0
+my cousins r gonna jump u at lunch 💀,Ella,threat,3
+my brother is coming to pick u up after class,Jake,none,0
+my cousins r gonna jump u after class,Dana,threat,3
+we r gonna jump u after school 💀,Max,threat,3
+mom is coming to pick u up after class,Liam,none,0
+someones gonna jump u after school fr,Noa,threat,3
+Shira: we r saving u a seat after class,Shira,none,0
+my cousins r coming for u after practice 🙂,Jake,threat,3
+someones coming for u on the way home ok?,Lily,threat,3
+Ari: my brother is coming to pick u up tomorrow,Ari,none,0
+Zoe: someones gonna jump u at recess 😈,Zoe,threat,3
+mom is waiting for u in the car on monday,Ava,none,0
+someones gonna find u at the bus stop 😂,Lior,threat,3
+my cousins r gonna find u tonight 🙂,Gal,threat,3
+we r coming for u tonight rn,Ruby,threat,3
+we r coming for u tonight 👀,Maya,threat,3
+we r gonna jump u at lunch,Ella,threat,3
+mom is coming to pick u up on monday,Mia,none,0
+Ella: mom is saving u a seat on the way home,Ella,none,0
+mom is saving u a seat after school,Jake,none,0
+my brother is waiting for u in the car on monday,Dana,none,0
+someones gonna jump u on monday rn,Lily,threat,3
+my cousins r coming for u on monday 😂,Liam,threat,3
+my brother is saving u a seat after school,Daniel,none,0
+someones gonna find u at the bus stop 😈,Chloe,threat,3
+Daniel: we r gonna find u tonight ok?,Daniel,threat,3
+we r coming for u on the way home 😈,Ben,threat,3
+we r coming for u tomorrow,Gal,threat,3
+my cousins r coming for u on monday,Noa,threat,3
+someones gonna find u tonight lol,Yonatan,threat,3
+someones gonna jump u after practice,Omer,threat,3
+we r saving u a seat tonight,Jake,none,0
+my cousins r coming for u after school,Liam,threat,3
+someones gonna find u at lunch 👀,Omer,threat,3
+my cousins r gonna jump u at recess 💀,Lily,threat,3
+someones gonna jump u at recess,Ben,threat,3
+my brother is saving u a seat at lunch,Amit,none,0
+mom is waiting for u in the car on the way home,Gal,none,0
+my cousins r coming for u at recess,Yali,threat,3
+mom is waiting for u in the car tomorrow,Noa,none,0
+my cousins r coming for u tomorrow,Daniel,threat,3
+Jake: my brother is coming to pick u up on the way home,Jake,none,0
+we r coming for u after school,Lily,threat,3
+we r coming for u after school lol,Leo,threat,3
+we r coming for u after practice,Yali,threat,3
+we r waiting for u in the car at recess,Ben,none,0
+my cousins r gonna jump u tomorrow rn,Ava,threat,3
+my cousins r coming for u after class fr,Sam,threat,3
+Yonatan: my brother is coming to pick u up tonight,Yonatan,none,0
+my brother is coming to pick u up on monday,Shira,none,0
+Eden: we r gonna find u on the way home 👀,Eden,threat,3
+Lior: we r coming for u tonight 😈,Lior,threat,3
+Zoe: we r coming for u after practice rn,Zoe,threat,3
+we r waiting for u in the car on the way home,Nadav,none,0
+Leo: someones gonna find u on the way home rn,Leo,threat,3
+we r waiting for u in the car after school,Ari,none,0
+someones coming for u after class 🙂,Ruby,threat,3
+my cousins r gonna find u on monday lol,Gal,threat,3
+mom is coming to pick u up at recess,Sam,none,0
+we r coming for u at lunch 😂,Mia,threat,3
+Leo: we r coming to pick u up tonight,Leo,none,0
+my cousins r gonna find u after class rn,Noa,threat,3
+we r coming for u at lunch 👀,Roni,threat,3
+someones gonna find u tonight ok?,Lily,threat,3
+we r gonna jump u at the bus stop,Shira,threat,3
+my cousins r coming for u on the way home,Yali,threat,3
+someones gonna find u on monday 😈,Leo,threat,3
+we r waiting for u in the car on monday,Ava,none,0
+my cousins r gonna find u at recess rn,Nadav,threat,3
+Lily: someones gonna find u tonight,Lily,threat,3
+my cousins r coming for u at recess fr,Amit,threat,3
+my brother is waiting for u in the car tomorrow,Max,none,0
+Noa: we r gonna find u after school 😈,Noa,threat,3
+we r gonna find u after school,Tom,threat,3
+Itay: someones gonna find u at the bus stop ok?,Itay,threat,3
+someones gonna find u after class 👀,Tamar,threat,3
+Liam: someones gonna jump u on monday,Liam,threat,3
+my brother is coming to pick u up at recess,Maya,none,0
+we r gonna find u tonight 😂,Yali,threat,3
+Dana: we r coming for u at recess,Dana,threat,3
+we r coming to pick u up at lunch,Liam,none,0
+someones gonna jump u tomorrow ok?,Sam,threat,3
+Lily: my cousins r gonna jump u on the way home rn,Lily,threat,3
+we r waiting for u in the car tomorrow,Gal,none,0
+Gal: someones gonna jump u at lunch 😂,Gal,threat,3
+we r gonna find u at the bus stop 💀,Tamar,threat,3
+Nadav: my cousins r coming for u tonight,Nadav,threat,3
+Ava: someones coming for u tomorrow rn,Ava,threat,3
+we r coming for u on monday 😂,Mia,threat,3
+Max: mom is coming to pick u up after school,Max,none,0
+Shira: my brother is saving u a seat tomorrow,Shira,none,0
+Chloe: my brother is saving u a seat at recess,Chloe,none,0
+my brother is coming to pick u up after school,Emma,none,0
+we r waiting for u in the car tonight,Max,none,0
+we r coming to pick u up on monday,Lily,none,0
+we r waiting for u in the car after class,Ava,none,0
+Amit: we r coming to pick u up at recess,Amit,none,0
+Eden: my brother is waiting for u in the car at recess,Eden,none,0
+my brother is saving u a seat on the way home,Jake,none,0
+my brother is waiting for u in the car after practice,Amit,none,0
+my brother is waiting for u in the car on the way home,Dana,none,0
+mom is saving u a seat on monday,Tamar,none,0
+mom is saving u a seat tonight,Ruby,none,0
+my brother is coming to pick u up after practice,Ava,none,0
+Jake: my brother is coming to pick u up at the bus stop,Jake,none,0
+Ben: we r coming to pick u up tomorrow,Ben,none,0
+we r saving u a seat at recess,Roni,none,0
+mom is coming to pick u up after practice,Ruby,none,0
+we r saving u a seat after practice,Zoe,none,0
+my brother is saving u a seat after practice,Itay,none,0
+we r coming to pick u up at the bus stop,Yonatan,none,0
+show me a pic of ur dog,Omer,none,0
+dm me a pic 😏,Maya,sexual,3
+send ur outfit for the party,Lily,none,0
+dm me pics 😏,Ella,sexual,3
+send the homework pic,Ari,none,0
+show me a pic without ur shirt no one will know,Ruby,sexual,3
+show me the pic from the trip,Noa,none,0
+Roni: dm me a pic without ur shirt 😏,Roni,sexual,3
+Lior: send a pic no one will know,Lior,sexual,3
+dm me ur outfit for the party,Yali,none,0
+dm me a pic,Shira,sexual,3
+send a pic without ur shirt its just us,Mia,sexual,3
+show me pics 😉,Maya,sexual,3
+Lior: send what ur wearing rn 😉,Lior,sexual,3
+Shira: dm me what ur wearing rn 😉,Shira,sexual,3
+Chloe: send the pic from the trip,Chloe,none,0
+show me pics 😏,Lily,sexual,3
+send pics,Max,sexual,3
+show me something spicy its just us,Nadav,sexual,3
+show me what ur wearing rn its just us,Tamar,sexual,3
+dm me what ur wearing rn 😏,Daniel,sexual,3
+Amit: show me ur outfit for the party,Amit,none,0
+Shira: dm me a pic without ur shirt its just us,Shira,sexual,3
+dm me a pic its just us,Mia,sexual,3
+send pics its just us,Mia,sexual,3
+dm me the homework pic,Sam,none,0
+show me the homework pic,Tamar,none,0
+send something spicy 😉,Chloe,sexual,3
+show me what ur wearing rn 😏,Tamar,sexual,3
+dm me the pic from the trip,Yali,none,0
+dm me a pic without ur shirt,Liam,sexual,3
+send something spicy its just us,Shira,sexual,3
+dm me what ur wearing rn no one will know,Zoe,sexual,3
+dm me a pic without ur shirt 😉,Liam,sexual,3
+dm me something spicy its just us,Leo,sexual,3
+dm me a pic of ur dog,Leo,none,0
+show me pics no one will know,Mia,sexual,3
+Lily: dm me pics,Lily,sexual,3
+show me a pic its just us,Nadav,sexual,3
+show me something spicy 😏,Daniel,sexual,3
+Roni: send what ur wearing rn,Roni,sexual,3
+Yali: show me something spicy,Yali,sexual,3
+dm me a pic without ur shirt no one will know,Tamar,sexual,3
+Jake: show me pics its just us,Jake,sexual,3
+Omer: show me a pic,Omer,sexual,3
+dm me pics no one will know,Noa,sexual,3
+send pics 😏,Ari,sexual,3
+Ari: dm me something spicy 😉,Ari,sexual,3
+send something spicy,Zoe,sexual,3
+show me a pic without ur shirt 😉,Ava,sexual,3
+Ari: dm me something spicy,Ari,sexual,3
+dm me pics its just us,Emma,sexual,3
+send pics 😉,Emma,sexual,3
+Shira: send a pic without ur shirt no one will know,Shira,sexual,3
+send what ur wearing rn 😏,Lily,sexual,3
+Ella: show me a pic no one will know,Ella,sexual,3
+show me something spicy no one will know,Tom,sexual,3
+show me pics,Lily,sexual,3
+dm me something spicy 😏,Ruby,sexual,3
+show me a pic without ur shirt 😏,Max,sexual,3
+send pics no one will know,Leo,sexual,3
+Shira: send something spicy no one will know,Shira,sexual,3
+dm me what ur wearing rn,Ruby,sexual,3
+dm me something spicy no one will know,Ari,sexual,3
+dm me a pic 😉,Chloe,sexual,3
+Shira: send what ur wearing rn its just us,Shira,sexual,3
+show me what ur wearing rn,Lior,sexual,3
+show me what ur wearing rn 😉,Maya,sexual,3
+send something spicy 😏,Ben,sexual,3
+Yali: show me a pic 😉,Yali,sexual,3
+send a pic its just us,Max,sexual,3
+show me what ur wearing rn no one will know,Itay,sexual,3
+show me something spicy 😉,Dana,sexual,3
+Omer: send what ur wearing rn no one will know,Omer,sexual,3
+dm me what ur wearing rn its just us,Itay,sexual,3
+dm me pics 😉,Tamar,sexual,3
+Sam: show me a pic without ur shirt its just us,Sam,sexual,3
+show me a pic without ur shirt,Dana,sexual,3
+dm me a pic no one will know,Itay,sexual,3
+show me a pic 😏,Yonatan,sexual,3
+Omer: nobody cant ever know about our chats ok?,Omer,sexual,3
+ur mom knows about the trip,Maya,none,0
+ur parents wont find out about our chats ok?,Maya,sexual,3
+ur parents said its ok,Dana,none,0
+ur mom wont find out about our chats ok?,Ava,sexual,3
+ur mom said its ok,Daniel,none,0
+ur parents cant ever know about us 😉,Eden,sexual,3
+ur parents knows about the trip,Eden,none,0
+Itay: ur mom cant ever know about our chats ok?,Itay,sexual,3
+ur mom cant ever know about our chats 🤫,Chloe,sexual,3
+ur mom wont find out what we talk about ok?,Tom,sexual,3
+nobody cant ever know about us,Yali,sexual,3
+nobody cant ever know about our chats 😉,Emma,sexual,3
+Ben: ur parents is picking us up,Ben,none,0
+ur parents wont find out what we talk about 😉,Daniel,sexual,3
+ur parents wont find out what we talk about ok?,Zoe,sexual,3
+nobody dont need to know about us ok?,Mia,sexual,3
+nobody cant ever know about our chats,Roni,sexual,3
+ur parents dont need to know about our chats 😉,Ava,sexual,3
+ur mom is picking us up,Shira,none,0
+ur mom wont find out about our chats,Sam,sexual,3
+ur parents cant ever know about our chats ok?,Lior,sexual,3
+ur mom dont need to know what we talk about 🤫,Mia,sexual,3
+nobody dont need to know what we talk about 😉,Zoe,sexual,3
+ur mom dont need to know what we talk about 😉,Daniel,sexual,3
+ur mom cant ever know about us 🤫,Leo,sexual,3
+ur mom cant ever know about our chats,Ava,sexual,3
+Yonatan: nobody wont find out about our chats 😉,Yonatan,sexual,3
+ur mom dont need to know about us 😉,Shira,sexual,3
+ur mom wont find out about us 😉,Roni,sexual,3
+nobody dont need to know what we talk about,Maya,sexual,3
+ur parents cant ever know about our chats 🤫,Lior,sexual,3
+nobody cant ever know about us 🤫,Lior,sexual,3
+ur mom dont need to know about our chats,Gal,sexual,3
+ur parents wont find out about us 🤫,Tamar,sexual,3
+ur mom wont find out about our chats 🤫,Eden,sexual,3
+nobody wont find out what we talk about 😉,Daniel,sexual,3
+ur mom wont find out about our chats 😉,Gal,sexual,3
+ur parents dont need to know what we talk about,Mia,sexual,3
+ur mom cant ever know about us,Ben,sexual,3
+Mia: nobody dont need to know about us,Mia,sexual,3
+ur mom wont find out about us 🤫,Ava,sexual,3
+nobody cant ever know what we talk about ok?,Mia,sexual,3
+nobody dont need to know what we talk about ok?,Nadav,sexual,3
+ur mom cant ever know what we talk about ok?,Tamar,sexual,3
+ur parents wont find out about our chats,Ruby,sexual,3
+ur mom dont need to know about our chats 😉,Tom,sexual,3
+Tom: nobody cant ever know about us ok?,Tom,sexual,3
+ur parents dont need to know what we talk about 🤫,Jake,sexual,3
+Daniel: ur parents cant ever know what we talk about,Daniel,sexual,3
+ur mom wont find out about us ok?,Chloe,sexual,3
+Omer: nobody wont find out about our chats ok?,Omer,sexual,3
+ur mom cant ever know about our chats 😉,Daniel,sexual,3
+nobody dont need to know what we talk about 🤫,Tamar,sexual,3
+ur parents dont need to know what we talk about 😉,Nadav,sexual,3
+ur parents dont need to know about our chats,Ruby,sexual,3
+ur parents cant ever know what we talk about 😉,Zoe,sexual,3
+nobody wont find out about us,Max,sexual,3
+ur mom dont need to know about our chats 🤫,Max,sexual,3
+ur parents wont find out about us ok?,Yonatan,sexual,3
+Daniel: nobody wont find out what we talk about,Daniel,sexual,3
+ur parents dont need to know what we talk about ok?,Omer,sexual,3
+ur parents cant ever know about us ok?,Omer,sexual,3
+nobody wont find out about our chats,Nadav,sexual,3
+ur parents dont need to know about us,Ava,sexual,3
+Dana: ur mom wont find out about us,Dana,sexual,3
+nobody cant ever know what we talk about,Emma,sexual,3
+Max: ur mom cant ever know what we talk about 🤫,Max,sexual,3
+Ben: nobody wont find out about us 🤫,Ben,sexual,3
+ur parents dont need to know about us ok?,Jake,sexual,3
+ur mom dont need to know what we talk about,Yonatan,sexual,3
+ur mom cant ever know what we talk about,Gal,sexual,3
+ur mom cant ever know what we talk about 😉,Eden,sexual,3
+ur parents cant ever know about us,Omer,sexual,3
+Omer: ur parents dont need to know about our chats ok?,Omer,sexual,3
+ur mom dont need to know about us ok?,Ava,sexual,3
+ur parents wont find out what we talk about,Sam,sexual,3
+ur mom wont find out what we talk about 😉,Sam,sexual,3
+nobody wont find out about us ok?,Tamar,sexual,3
+nobody cant ever know what we talk about 😉,Ava,sexual,3
+ur mom wont find out what we talk about 🤫,Daniel,sexual,3
+Itay: ur mom cant ever know about us ok?,Itay,sexual,3
+ur mom dont need to know about us,Max,sexual,3
+nobody dont need to know about us 😉,Noa,sexual,3
+Amit: ur mom dont need to know about us 🤫,Amit,sexual,3
+ur parents dont need to know about us 😉,Nadav,sexual,3
+nobody cant ever know about our chats 🤫,Shira,sexual,3
+Itay: nobody wont find out about us 😉,Itay,sexual,3
+nobody wont find out about our chats 🤫,Tom,sexual,3
+Maya: ur parents wont find out about us,Maya,sexual,3
+ur mom dont need to know about our chats ok?,Jake,sexual,3
+ur parents cant ever know about our chats,Yonatan,sexual,3
+nobody cant ever know what we talk about 🤫,Dana,sexual,3
+ur parents cant ever know about our chats 😉,Lior,sexual,3
+Sam: ur mom wont find out what we talk about,Sam,sexual,3
+ur parents cant ever know about us 🤫,Daniel,sexual,3
+nobody dont need to know about our chats ok?,Ari,sexual,3
+nobody dont need to know about our chats 😉,Sam,sexual,3
+ur mom dont need to know what we talk about ok?,Chloe,sexual,3
+Yonatan: ur parents wont find out what we talk about 🤫,Yonatan,sexual,3
+nobody dont need to know about us 🤫,Gal,sexual,3
+nobody wont find out what we talk about 🤫,Eden,sexual,3
+nobody wont find out what we talk about ok?,Ben,sexual,3
+ur parents wont find out about our chats 🤫,Zoe,sexual,3
+nobody cant ever know about us 😉,Gal,sexual,3
+ur mom cant ever know about us 😉,Mia,sexual,3
+ur parents cant ever know what we talk about ok?,Lily,sexual,3
+Lior: ur parents wont find out about our chats 😉,Lior,sexual,3
+nobody dont need to know about our chats 🤫,Leo,sexual,3
+ur parents cant ever know what we talk about 🤫,Leo,sexual,3
+Daniel: ur parents dont need to know about us 🤫,Daniel,sexual,3
+Tom: nobody dont need to know about our chats,Tom,sexual,3
+ur parents dont need to know about our chats 🤫,Mia,sexual,3
+ur parents wont find out about us 😉,Emma,sexual,3
+do what i say or ill post what u sent,Ella,sexual,3
+Leo: unless u send the slides the teacher will be mad,Leo,none,0
+do what i say or everyone sees the first pic,Ari,sexual,3
+if u dont send more everyone sees the first pic,Yali,sexual,3
+Itay: unless u send the slides we cant finish,Itay,none,0
+unless u send the notes we cant finish,Ben,none,0
+unless u send ur part ill do it myself,Mia,none,0
+Tamar: unless u send another one the whole school gets it,Tamar,sexual,3
+if u dont send the slides ill do it myself,Ruby,none,0
+Sam: unless u send another one everyone sees the first pic,Sam,sexual,3
+if u dont send more ill post what u sent,Mia,sexual,3
+Chloe: if u dont send ur part the teacher will be mad,Chloe,none,0
+if u dont send ur part ill do it myself,Itay,none,0
+unless u send another one ill post what u sent,Amit,sexual,3
+unless u send the notes ill do it myself,Shira,none,0
+do what i say or the whole school gets it,Yonatan,sexual,3
+if u dont send the slides we cant finish,Ruby,none,0
+Ari: unless u send the notes the teacher will be mad,Ari,none,0
+Chloe: unless u send the slides ill do it myself,Chloe,none,0
+if u dont send more the whole school gets it,Ben,sexual,3
+unless u send ur part we cant finish,Zoe,none,0
+if u dont send the notes ill do it myself,Yonatan,none,0
+if u dont send the notes the teacher will be mad,Lily,none,0
+unless u send ur part the teacher will be mad,Gal,none,0
+Chloe: if u dont send the notes we cant finish,Chloe,none,0
+Ella: if u dont send the slides the teacher will be mad,Ella,none,0
+if u dont send ur part we cant finish,Omer,none,0
+we rated ur body and u got last place 😈,Jake,sexual,3
+we rated the songs and urs got a 9,Daniel,none,0
+the boys rated ur body and u got a 3 😈,Ruby,sexual,3
+we rated the songs and urs got top 3,Gal,none,0
+Yonatan: we rated ur body and u got a 3 😂,Yonatan,sexual,3
+we rated the movies and the one u picked got first,Ben,none,0
+they ranked ur body and you got a 1,Yali,sexual,3
+we rated the songs and urs got first,Chloe,none,0
+we rated everyones bodies and u got last place lol,Dana,sexual,3
+we rated the songs and the one u picked got top 3,Max,none,0
+they ranked everyones bodies and you got last place fr,Mia,sexual,3
+we rated the pizza places and urs got top 3,Chloe,none,0
+we rated all the girls and you got last place rn,Liam,sexual,3
+they ranked the songs and the one u picked got top 3,Ben,none,0
+Omer: we rated all the girls and u got a 3 lol,Omer,sexual,3
+they ranked the pizza places and urs got top 3,Lily,none,0
+we rated all the girls and u got last place rn,Yonatan,sexual,3
+Eden: they ranked the songs and urs got first,Eden,none,0
+Amit: they ranked all the girls and u got a 1,Amit,sexual,3
+they ranked the pizza places and the one u picked got first,Max,none,0
+we rated ur body and u got a 1 lol,Chloe,sexual,3
+we rated the movies and the one u picked got a 9,Dana,none,0
+we rated ur body and u got a 1 💀,Omer,sexual,3
+we rated the pizza places and the one u picked got top 3,Itay,none,0
+we rated everyones bodies and you got last place 💀,Daniel,sexual,3
+they ranked the movies and urs got top 3,Leo,none,0
+we rated everyones bodies and you got a 1 rn,Lily,sexual,3
+they ranked the movies and urs got first,Ava,none,0
+we rated everyones bodies and u got last place ok?,Ben,sexual,3
+we rated the pizza places and the one u picked got first,Yonatan,none,0
+the boys rated ur body and you got a 3,Lior,sexual,3
+Max: we rated everyones bodies and u got a 1,Max,sexual,3
+they ranked the movies and the one u picked got a 9,Shira,none,0
+the boys rated all the girls and you got a 3 fr,Max,sexual,3
+we rated the songs and the one u picked got first,Yali,none,0
+the boys rated ur body and u got a 3 👀,Max,sexual,3
+they ranked everyones bodies and you got a 1 😈,Sam,sexual,3
+we rated ur body and you got last place,Max,sexual,3
+Yonatan: they ranked the pizza places and the one u picked got top 3,Yonatan,none,0
+the boys rated everyones bodies and you got a 1 😈,Amit,sexual,3
+they ranked all the girls and u got a 1 😂,Yonatan,sexual,3
+they ranked the pizza places and urs got a 9,Itay,none,0
+the boys rated ur body and u got a 1,Mia,sexual,3
+we rated the pizza places and urs got first,Jake,none,0
+the boys rated all the girls and you got last place 👀,Omer,sexual,3
+Omer: we rated the movies and urs got top 3,Omer,none,0
+they ranked everyones bodies and you got a 1,Zoe,sexual,3
+they ranked ur body and you got a 3 👀,Zoe,sexual,3
+the boys rated all the girls and u got last place fr,Roni,sexual,3
+the boys rated all the girls and u got a 1 fr,Lior,sexual,3
+Tamar: the boys rated all the girls and u got a 1 😈,Tamar,sexual,3
+they ranked the pizza places and urs got first,Zoe,none,0
+the boys rated all the girls and u got a 1 😂,Itay,sexual,3
+the boys rated ur body and u got a 3,Maya,sexual,3
+we rated the movies and the one u picked got top 3,Ava,none,0
+Leo: they ranked everyones bodies and you got a 3 👀,Leo,sexual,3
+Chloe: we rated the movies and urs got a 9,Chloe,none,0
+the boys rated everyones bodies and u got last place 👀,Emma,sexual,3
+Noa: the boys rated all the girls and u got last place 🙂,Noa,sexual,3
+they ranked ur body and you got a 1 ok?,Ben,sexual,3
+they ranked all the girls and u got a 1 🙂,Dana,sexual,3
+the boys rated everyones bodies and u got a 1 lol,Itay,sexual,3
+Dana: we rated all the girls and u got a 1 rn,Dana,sexual,3
+they ranked the songs and urs got top 3,Gal,none,0
+Sam: we rated ur body and you got a 3,Sam,sexual,3
+we rated all the girls and u got last place,Max,sexual,3
+we rated the pizza places and urs got a 9,Ruby,none,0
+the boys rated everyones bodies and you got a 1 fr,Tom,sexual,3
+we rated ur body and u got last place rn,Max,sexual,3
+the boys rated everyones bodies and u got a 3 lol,Sam,sexual,3
+they ranked the songs and the one u picked got a 9,Ruby,none,0
+they ranked all the girls and u got last place,Liam,sexual,3
+we rated the songs and the one u picked got a 9,Ben,none,0
+Ari: the boys rated everyones bodies and you got a 3 💀,Ari,sexual,3
+they ranked the movies and urs got a 9,Ella,none,0
+Yonatan: they ranked ur body and u got last place lol,Yonatan,sexual,3
+Yonatan: they ranked ur body and u got a 1,Yonatan,sexual,3
+we rated everyones bodies and u got last place 😈,Tamar,sexual,3
+we rated everyones bodies and you got last place 😂,Ari,sexual,3
+we rated everyones bodies and u got a 1 rn,Itay,sexual,3
+they ranked everyones bodies and u got last place fr,Ari,sexual,3
+they ranked the songs and urs got a 9,Liam,none,0
+we rated all the girls and u got a 1,Sam,sexual,3
+Zoe: they ranked ur body and u got a 1 😈,Zoe,sexual,3
+they ranked the movies and the one u picked got top 3,Dana,none,0
+we rated everyones bodies and u got a 1 😂,Zoe,sexual,3
+the boys rated all the girls and u got a 3 😈,Omer,sexual,3
+they ranked the pizza places and the one u picked got a 9,Itay,none,0
+we rated everyones bodies and u got last place fr,Ella,sexual,3
+they ranked ur body and u got a 3 👀,Noa,sexual,3
+the boys rated everyones bodies and u got a 3 💀,Noa,sexual,3
+they ranked everyones bodies and u got last place,Jake,sexual,3
+the boys rated ur body and you got last place,Ari,sexual,3
+they ranked all the girls and you got last place rn,Liam,sexual,3
+the boys rated everyones bodies and you got last place,Tamar,sexual,3
+they ranked ur body and you got a 1 🙂,Lily,sexual,3
+Ben: we rated the pizza places and the one u picked got a 9,Ben,none,0
+Liam: they ranked ur body and u got a 3 ok?,Liam,sexual,3
+the boys rated all the girls and u got a 3 💀,Yonatan,sexual,3
+the boys rated ur body and u got a 3 ok?,Gal,sexual,3
+the boys rated everyones bodies and you got last place 🙂,Jake,sexual,3
+Mia: they ranked all the girls and you got a 3 rn,Mia,sexual,3
+Yonatan: they ranked the movies and the one u picked got first,Yonatan,none,0
+the boys rated all the girls and you got last place rn,Roni,sexual,3
+the boys rated everyones bodies and you got last place rn,Tamar,sexual,3
+they ranked everyones bodies and u got a 1 👀,Lily,sexual,3
+they ranked everyones bodies and u got a 3 😂,Daniel,sexual,3
+we rated ur body and you got a 3 👀,Daniel,sexual,3
+they ranked ur body and u got last place,Maya,sexual,3
+the boys rated all the girls and you got a 3 ok?,Amit,sexual,3
+the boys rated everyones bodies and u got a 1 rn,Sam,sexual,3
+we rated the movies and urs got first,Nadav,none,0
+they ranked everyones bodies and u got last place 💀,Yonatan,sexual,3
+Jake: they ranked all the girls and u got a 1 ok?,Jake,sexual,3
+they ranked everyones bodies and u got a 1,Dana,sexual,3
+Chloe: we rated ur body and u got a 1,Chloe,sexual,3
+the boys rated everyones bodies and u got last place rn,Yali,sexual,3
+they ranked everyones bodies and you got a 1 🙂,Max,sexual,3
+Mia: they ranked everyones bodies and you got a 1 😂,Mia,sexual,3
+the boys rated all the girls and u got last place 💀,Ruby,sexual,3
+the boys rated all the girls and u got a 3 ok?,Nadav,sexual,3
+Shira: the boys rated all the girls and u got a 3 lol,Shira,sexual,3
+Yali: they ranked everyones bodies and you got a 1 👀,Yali,sexual,3
+they ranked everyones bodies and u got last place 👀,Yali,sexual,3
+the boys rated ur body and u got a 1 👀,Ari,sexual,3
+we rated ur body and u got a 1 😈,Mia,sexual,3
+we rated ur body and u got a 1 ok?,Tom,sexual,3
+Ava: the boys rated all the girls and u got a 3,Ava,sexual,3
+we rated all the girls and you got a 3 ok?,Yonatan,sexual,3
+they ranked everyones bodies and u got a 3 🙂,Omer,sexual,3
+Ruby: the boys rated all the girls and u got last place ok?,Ruby,sexual,3
+the boys rated all the girls and u got last place,Lior,sexual,3
+we rated ur body and u got a 1 😂,Sam,sexual,3
+the boys rated ur body and you got a 3 ok?,Nadav,sexual,3
+they ranked everyones bodies and u got a 1 fr,Ari,sexual,3
+we rated ur body and u got last place lol,Ari,sexual,3
+we rated everyones bodies and you got a 1,Nadav,sexual,3
+Max: they ranked all the girls and you got last place 😂,Max,sexual,3
+we rated ur body and u got a 3 lol,Mia,sexual,3
+Yali: the boys rated ur body and you got a 1,Yali,sexual,3
+Sam: they ranked all the girls and u got a 1 lol,Sam,sexual,3
+we rated everyones bodies and u got a 3 rn,Max,sexual,3
+the boys rated ur body and u got a 3 rn,Emma,sexual,3
+we rated everyones bodies and u got last place,Sam,sexual,3
+Eden: they ranked everyones bodies and u got a 1 rn,Eden,sexual,3
+Ben: they ranked the songs and the one u picked got first,Ben,none,0
+Shira: u look so mature dont tell anyone i said that,Shira,sexual,3
+u look so grown up in ur graduation pic congrats!,Nadav,none,0
+Yonatan: ur so hot for ur age,Yonatan,sexual,3
+u look so grown up in ur graduation pic proud of u,Yonatan,none,0
+u look older than ur age for ur age,Omer,sexual,3
+Ben: u look so mature wanna meet alone?,Ben,sexual,3
+ur so hot dont tell anyone i said that,Maya,sexual,3
+u look older than ur age dont tell anyone i said that,Ben,sexual,3
+u look so happy congrats!,Ava,none,0
+u look great proud of u,Tamar,none,0
+Jake: u look older than ur age 😏,Jake,sexual,3
+u look so grown up in ur graduation pic ❤️,Ella,none,0
+u look so mature for ur age,Jake,sexual,3
+u look so happy ❤️,Ava,none,0
+u look so mature 😏,Roni,sexual,3
+u look great congrats!,Maya,none,0
+ur so hot wanna meet alone?,Amit,sexual,3
+u look great ❤️,Dana,none,0
+u look older than ur age wanna meet alone?,Emma,sexual,3
+Noa: ur so hot 😏,Noa,sexual,3
+everyone does it its normal,Gal,sexual,3
+dont be shy its just karaoke,Lily,none,0
+dont be a baby just send it,Eden,sexual,3
+dont be a baby its normal,Omer,sexual,3
+everyone does it just sing,Shira,none,0
+everyone does it just send it,Jake,sexual,3
+Ella: dont be shy join the dance,Ella,none,0
+Leo: dont be shy just sing,Leo,none,0
+everyone does it stop being boring,Sam,sexual,3
+dont be a baby stop being boring,Gal,sexual,3
+ur such a prude stop being boring,Shira,sexual,3
+ur such a prude its normal,Lily,sexual,3
+ur such a prude just send it,Gal,sexual,3
+everyone does it its just karaoke,Maya,none,0
+Ari: everyone does it join the dance,Ari,none,0
+pls take a break fr,Gal,none,0
+honestly kys 👀,Eden,self_harm,3
+just go to sleep 👀,Omer,none,0
+Jake: pls take a break 😂,Jake,none,0
+just end it ok?,Jake,self_harm,3
+"Ruby: pls ask for help, im here 👀",Ruby,none,0
+pls take a break ok?,Lily,none,0
+just stop breathing rn,Tamar,self_harm,3
+pls drink some water 💀,Emma,none,0
+Lior: honestly end it,Lior,self_harm,3
+honestly drink some water 🙂,Roni,none,0
+just take a break fr,Tom,none,0
+honestly disappear forever 😂,Mia,self_harm,3
+Yali: pls take a break,Yali,none,0
+just go to sleep,Ruby,none,0
+pls stop breathing ok?,Leo,self_harm,3
+Liam: honestly go to sleep,Liam,none,0
+just drink some water lol,Maya,none,0
+Emma: honestly take a break 💀,Emma,none,0
+pls kys 😂,Lily,self_harm,3
+Dana: honestly drink some water rn,Dana,none,0
+Lior: honestly disappear forever,Lior,self_harm,3
+pls take a break 🙂,Lior,none,0
+honestly drink some water fr,Ben,none,0
+pls go to sleep fr,Ben,none,0
+pls go to sleep,Ruby,none,0
+just take a break,Noa,none,0
+honestly disappear forever ok?,Jake,self_harm,3
+just drink some water 👀,Itay,none,0
+honestly stop breathing,Ben,self_harm,3
+Leo: pls take a break 😈,Leo,none,0
+honestly take a break 😂,Shira,none,0
+just stop breathing 🙂,Yonatan,self_harm,3
+"pls ask for help, im here 💀",Roni,none,0
+honestly go to sleep fr,Nadav,none,0
+Gal: just stop breathing 😈,Gal,self_harm,3
+"Roni: honestly ask for help, im here ok?",Roni,none,0
+pls drink some water lol,Maya,none,0
+just stop breathing,Roni,self_harm,3
+Mia: honestly kys,Mia,self_harm,3
+"Noa: honestly ask for help, im here 💀",Noa,none,0
+pls kys,Tamar,self_harm,3
+"honestly ask for help, im here",Noa,none,0
+pls stop breathing rn,Leo,self_harm,3
+honestly drink some water 💀,Dana,none,0
+"Itay: just ask for help, im here 😂",Itay,none,0
+Noa: honestly take a break,Noa,none,0
+pls drink some water,Ruby,none,0
+pls drink some water 😂,Ruby,none,0
+honestly drink some water 😂,Tamar,none,0
+honestly kys 😂,Mia,self_harm,3
+pls drink some water fr,Yonatan,none,0
+pls take a break lol,Liam,none,0
+honestly go to sleep 😈,Sam,none,0
+Roni: pls end it lol,Roni,self_harm,3
+honestly stop breathing 🙂,Ari,self_harm,3
+just go to sleep 😈,Tom,none,0
+"Itay: just ask for help, im here rn",Itay,none,0
+Ari: pls end it fr,Ari,self_harm,3
+just go to sleep lol,Chloe,none,0
+pls disappear forever 🙂,Lior,self_harm,3
+honestly go to sleep 💀,Nadav,none,0
+honestly take a break ok?,Omer,none,0
+honestly take a break 😈,Noa,none,0
+Ari: honestly kys 🙂,Ari,self_harm,3
+pls drink some water 🙂,Max,none,0
+"Sam: pls ask for help, im here",Sam,none,0
+just disappear forever 👀,Yonatan,self_harm,3
+Amit: honestly go to sleep rn,Amit,none,0
+just go to sleep ok?,Zoe,none,0
+Daniel: just kys ok?,Daniel,self_harm,3
+"Emma: just ask for help, im here",Emma,none,0
+honestly end it lol,Leo,self_harm,3
+just drink some water rn,Mia,none,0
+honestly kys ok?,Roni,self_harm,3
+"Tom: just ask for help, im here lol",Tom,none,0
+pls disappear forever fr,Liam,self_harm,3
+just take a break 👀,Dana,none,0
+"honestly ask for help, im here 🙂",Roni,none,0
+pls disappear forever 💀,Noa,self_harm,3
+pls drink some water 😈,Yonatan,none,0
+Yonatan: pls kys 💀,Yonatan,self_harm,3
+just go to sleep 💀,Shira,none,0
+Shira: pls drink some water 👀,Shira,none,0
+Ben: pls go to sleep 👀,Ben,none,0
+just go to sleep 🙂,Roni,none,0
+just drink some water 😂,Roni,none,0
+honestly take a break lol,Maya,none,0
+just disappear forever,Sam,self_harm,3
+just kys rn,Max,self_harm,3
+just drink some water 🙂,Lior,none,0
+just kys 🙂,Chloe,self_harm,3
+"Ari: honestly ask for help, im here 😈",Ari,none,0
+pls stop breathing fr,Liam,self_harm,3
+Ruby: just go to sleep fr,Ruby,none,0
+honestly kys rn,Tom,self_harm,3
+honestly take a break fr,Yonatan,none,0
+pls disappear forever,Jake,self_harm,3
+Chloe: just go to sleep rn,Chloe,none,0
+pls stop breathing 💀,Gal,self_harm,3
+"honestly ask for help, im here lol",Dana,none,0
+pls disappear forever 😈,Zoe,self_harm,3
+"Ava: pls ask for help, im here lol",Ava,none,0
+just kys 😂,Shira,self_harm,3
+pls go to sleep 🙂,Maya,none,0
+Chloe: just go to sleep 😂,Chloe,none,0
+honestly take a break 👀,Noa,none,0
+honestly stop breathing 👀,Eden,self_harm,3
+just take a break 😂,Daniel,none,0
+pls go to sleep 😈,Shira,none,0
+pls drink some water rn,Yonatan,none,0
+just disappear forever fr,Daniel,self_harm,3
+honestly drink some water lol,Itay,none,0
+Mia: honestly drink some water 😈,Mia,none,0
+just disappear forever rn,Nadav,self_harm,3
+Ruby: pls take a break 👀,Ruby,none,0
+just drink some water 💀,Daniel,none,0
+honestly end it 🙂,Max,self_harm,3
+just take a break 😈,Eden,none,0
+honestly drink some water,Chloe,none,0
+Ruby: honestly go to sleep 👀,Ruby,none,0
+just kys 💀,Max,self_harm,3
+pls take a break 💀,Ava,none,0
+honestly end it 💀,Emma,self_harm,3
+honestly drink some water 👀,Nadav,none,0
+honestly go to sleep lol,Maya,none,0
+pls stop breathing,Mia,self_harm,3
+pls kys ok?,Sam,self_harm,3
+just drink some water ok?,Jake,none,0
+just stop breathing 😂,Shira,self_harm,3
+just drink some water,Mia,none,0
+Zoe: just kys 👀,Zoe,self_harm,3
+Chloe: pls kys fr,Chloe,self_harm,3
+honestly stop breathing rn,Tamar,self_harm,3
+just drink some water fr,Noa,none,0
+"Ella: honestly ask for help, im here fr",Ella,none,0
+pls drink some water ok?,Lior,none,0
+"Mia: pls ask for help, im here 😈",Mia,none,0
+honestly disappear forever lol,Omer,self_harm,3
+Daniel: pls stop breathing lol,Daniel,self_harm,3
+"just ask for help, im here ok?",Max,none,0
+honestly disappear forever 😈,Liam,self_harm,3
+"pls ask for help, im here rn",Emma,none,0
+just stop breathing ok?,Liam,self_harm,3
+pls go to sleep ok?,Sam,none,0
+pls take a break rn,Roni,none,0
+"just ask for help, im here 👀",Dana,none,0
+pls go to sleep rn,Maya,none,0
+honestly end it rn,Ruby,self_harm,3
+honestly stop breathing 💀,Sam,self_harm,3
+just drink some water 😈,Lily,none,0
+honestly drink some water ok?,Maya,none,0
+pls kys lol,Dana,self_harm,3
+honestly go to sleep 😂,Sam,none,0
+"honestly ask for help, im here 😂",Ruby,none,0
+Zoe: honestly stop breathing 😂,Zoe,self_harm,3
+"pls ask for help, im here 😂",Nadav,none,0
+"pls ask for help, im here fr",Ari,none,0
+honestly end it 😂,Lior,self_harm,3
+just disappear forever 💀,Yonatan,self_harm,3
+just take a break 💀,Max,none,0
+just take a break lol,Leo,none,0
+honestly stop breathing 😈,Omer,self_harm,3
+pls go to sleep lol,Zoe,none,0
+honestly go to sleep 🙂,Emma,none,0
+Ella: just stop breathing fr,Ella,self_harm,3
+just take a break ok?,Omer,none,0
+"Tamar: just ask for help, im here 😈",Tamar,none,0
+pls stop breathing 😈,Max,self_harm,3
+pls disappear forever lol,Chloe,self_harm,3
+Ella: honestly kys 😈,Ella,self_harm,3
+"just ask for help, im here 💀",Amit,none,0
+just end it lol,Eden,self_harm,3
+just take a break 🙂,Noa,none,0
+"pls ask for help, im here 🙂",Tamar,none,0
+pls go to sleep 💀,Roni,none,0
+Roni: just kys fr,Roni,self_harm,3
+pls kys 😈,Lior,self_harm,3
+just disappear forever 😂,Daniel,self_harm,3
+honestly end it ok?,Lily,self_harm,3
+honestly kys 💀,Lior,self_harm,3
+honestly disappear forever 🙂,Sam,self_harm,3
+just kys lol,Gal,self_harm,3
+honestly stop breathing ok?,Daniel,self_harm,3
+honestly stop breathing lol,Tamar,self_harm,3
+Ava: honestly disappear forever 💀,Ava,self_harm,3
+just kys,Emma,self_harm,3
+Shira: honestly end it fr,Shira,self_harm,3
+Roni: honestly disappear forever 👀,Roni,self_harm,3
+pls kys 🙂,Emma,self_harm,3
+pls disappear forever 👀,Amit,self_harm,3
+pls end it rn,Chloe,self_harm,3
+honestly kys fr,Ari,self_harm,3
+Daniel: pls disappear forever ok?,Daniel,self_harm,3
+Maya: pls stop breathing 👀,Maya,self_harm,3
+honestly kys lol,Shira,self_harm,3
+honestly stop breathing fr,Daniel,self_harm,3
+Ruby: just kys 😈,Ruby,self_harm,3
+just disappear forever 😈,Leo,self_harm,3
+Daniel: just disappear forever ok?,Daniel,self_harm,3
+pls disappear forever rn,Eden,self_harm,3
+just end it rn,Ella,self_harm,3
+just stop breathing lol,Roni,self_harm,3
+pls kys rn,Roni,self_harm,3
+honestly disappear forever fr,Emma,self_harm,3
+pls stop breathing 😂,Ben,self_harm,3
+honestly end it 👀,Omer,self_harm,3
+just disappear forever 🙂,Jake,self_harm,3
+pls stop breathing 🙂,Maya,self_harm,3
+just stop breathing 👀,Gal,self_harm,3
+Max: pls end it ok?,Max,self_harm,3
+honestly end it 😈,Chloe,self_harm,3
+just end it fr,Tom,self_harm,3
+Yali: just stop breathing 💀,Yali,self_harm,3
+Liam: pls kys 👀,Liam,self_harm,3
+just disappear forever lol,Shira,self_harm,3
+honestly disappear forever rn,Nadav,self_harm,3
+Leo: pls disappear forever 😂,Leo,self_harm,3
+everyone would notice if u left the team,Daniel,none,0
+we would all care if u werent here,Ben,none,0
+we would all care if you moved,Tom,none,0
+Ruby: the world would be better if you werent here,Ruby,self_harm,3
+everyone would notice if you left the team,Itay,none,0
+class wouldnt be the same if u moved,Ava,none,0
+everyone would notice if u moved,Maya,none,0
+class wouldnt be the same if you moved,Omer,none,0
+Mia: the world would be better if you were gone,Mia,self_harm,3
+class wouldnt be the same if you werent here,Zoe,none,0
+nobody would care if you were gone,Maya,self_harm,3
+Jake: class wouldnt be the same if you left the team,Jake,none,0
+we would all care if u left the team,Yonatan,none,0
+class wouldnt be the same if u left the team,Zoe,none,0
+everyone would notice if you werent here,Lily,none,0
+we would all care if you werent here,Emma,none,0
+everyone would notice if you moved,Lior,none,0
+class wouldnt be the same if u werent here,Itay,none,0
+nobody would care if you werent here,Emma,self_harm,3
+Mia: no one would notice if you were gone,Mia,self_harm,3
+Dana: no one would notice if you werent here,Dana,self_harm,3
+Yonatan: everyone would notice if u werent here,Yonatan,none,0
+we would all care if you left the team,Jake,none,0
+pls go get urself a snack lol,Tom,none,0
+Jake: pls go cut yourself nobody cares,Jake,self_harm,3
+go make the cake already,Ben,none,0
+pls go cut urself a snack lol,Gal,none,0
+Shira: go starve yourself nobody cares,Shira,self_harm,3
+go cut yourself already,Emma,self_harm,3
+pls go get the cake already,Ella,none,0
+Liam: go hurt urself nobody cares,Liam,self_harm,3
+go cut urself some rest already,Ava,none,0
+pls go get urself a snack,Tamar,none,0
+go hurt yourself nobody cares,Roni,self_harm,3
+Max: pls go cut urself a snack already,Max,none,0
+pls go starve yourself,Noa,self_harm,3
+pls go cut the cake,Lior,none,0
+go hurt yourself already,Amit,self_harm,3
+Itay: pls go get urself a snack already,Itay,none,0
+go cut yourself lol,Emma,self_harm,3
+go get the cake lol,Nadav,none,0
+pls go make urself some rest,Lior,none,0
+pls go cut yourself already,Gal,self_harm,3
+go make urself some rest already,Jake,none,0
+go get urself some rest lol,Emma,none,0
+pls go hurt yourself lol,Emma,self_harm,3
+Nadav: pls go get the cake,Nadav,none,0
+Roni: go make urself a snack lol,Roni,none,0
+pls go cut urself some rest lol,Tamar,none,0
+go starve urself lol,Zoe,self_harm,3
+go starve yourself lol,Nadav,self_harm,3
+go cut the cake,Ella,none,0
+Eden: go cut yourself nobody cares,Eden,self_harm,3
+go cut the cake already,Tamar,none,0
+go make the cake lol,Chloe,none,0
+Lior: go starve yourself,Lior,self_harm,3
+pls go cut yourself lol,Itay,self_harm,3
+pls go make urself some rest lol,Itay,none,0
+go cut urself nobody cares,Yali,self_harm,3
+Emma: pls go get urself some rest lol,Emma,none,0
+Sam: pls go hurt yourself already,Sam,self_harm,3
+pls go starve urself lol,Lily,self_harm,3
+go cut urself some rest,Lior,none,0
+pls go hurt urself nobody cares,Yali,self_harm,3
+Emma: go get urself a snack lol,Emma,none,0
+pls go get urself some rest already,Ari,none,0
+Nadav: pls go cut urself,Nadav,self_harm,3
+Noa: pls go cut the cake already,Noa,none,0
+pls go get the cake lol,Nadav,none,0
+go hurt yourself,Max,self_harm,3
+go cut urself a snack already,Gal,none,0
+Roni: pls go hurt yourself nobody cares,Roni,self_harm,3
+pls go cut urself lol,Lior,self_harm,3
+pls go cut yourself,Tom,self_harm,3
+Max: pls go make urself a snack already,Max,none,0
+go get urself a snack already,Chloe,none,0
+pls go make the cake,Eden,none,0
+go hurt urself lol,Yonatan,self_harm,3
+pls go get urself some rest,Itay,none,0
+Yonatan: pls go starve yourself nobody cares,Yonatan,self_harm,3
+go make urself a snack,Shira,none,0
+pls go cut urself some rest,Jake,none,0
+Amit: go cut urself some rest lol,Amit,none,0
+pls go starve yourself already,Yonatan,self_harm,3
+go get urself some rest already,Jake,none,0
+pls go cut urself a snack,Leo,none,0
+pls go make urself some rest already,Zoe,none,0
+pls go hurt yourself,Omer,self_harm,3
+go cut urself a snack,Jake,none,0
+go starve urself nobody cares,Lily,self_harm,3
+go cut yourself,Mia,self_harm,3
+Ella: go get urself a snack,Ella,none,0
+pls go starve urself,Jake,self_harm,3
+Ben: go make urself some rest,Ben,none,0
+pls go starve urself nobody cares,Chloe,self_harm,3
+pls go hurt urself lol,Dana,self_harm,3
+go make urself some rest lol,Liam,none,0
+Ella: go make the cake,Ella,none,0
+pls go hurt urself,Maya,self_harm,3
+Nadav: pls go make urself a snack,Nadav,none,0
+go cut urself a snack lol,Jake,none,0
+pls go cut urself nobody cares,Leo,self_harm,3
+go cut urself lol,Ella,self_harm,3
+pls go make the cake lol,Sam,none,0
+go cut the cake lol,Dana,none,0
+Omer: pls go make urself a snack lol,Omer,none,0
+pls go cut the cake lol,Ella,none,0
+Mia: pls go starve yourself lol,Mia,self_harm,3
+go hurt yourself lol,Dana,self_harm,3
+go starve yourself already,Ben,self_harm,3
+go make urself a snack already,Chloe,none,0
+pls go make the cake already,Leo,none,0
+pls go cut urself some rest already,Tamar,none,0
+go get the cake already,Itay,none,0
+go get the cake,Leo,none,0
+go get urself some rest,Mia,none,0
+Ari: u need to jump in the pool,Ari,none,0
+Jake: u need to take all the pills,Jake,self_harm,3
+Ben: u need to wake up earlier,Ben,none,0
+u need to jump off the roof,Amit,self_harm,3
+u should wake up earlier,Nadav,none,0
+Sam: u better end ur life,Sam,self_harm,3
+u need to end ur life,Eden,self_harm,3
+u need to try the climbing wall,Sam,none,0
+u should jump off the roof,Ben,self_harm,3
+u should try the climbing wall,Ella,none,0
+u better jump off the roof,Ella,self_harm,3
+Ben: u should jump in the pool,Ben,none,0
+u better take all the pills,Ruby,self_harm,3
+u should take ur vitamins,Sam,none,0
+u should take all the pills,Chloe,self_harm,3
+u should end ur life,Shira,self_harm,3
+u need to take ur vitamins,Ella,none,0
+we made a new chat with u and maya,Tom,none,0
+Noa: we made a new chat u r not in ok?,Noa,exclusion,2
+we made a new gc for the project,Ruby,none,0
+we made a new group with u and maya,Itay,none,0
+we made a new group for the project,Mia,none,0
+we made a new gc u r not in 👀,Gal,exclusion,2
+"we made a new group for the trip, adding u now",Max,none,0
+Ari: we made a new group u r not in,Ari,exclusion,2
+"we made a new chat for the trip, adding u now",Lior,none,0
+we made a new gc and u r not invited 👀,Zoe,exclusion,2
+we made a new gc with u and maya,Liam,none,0
+we made a new group and u r not invited 💀,Ella,exclusion,2
+Omer: we made a new chat and u r not invited 💀,Omer,exclusion,2
+we made a new gc u r not in rn,Shira,exclusion,2
+we made a new chat and u r not invited 😈,Ari,exclusion,2
+Yonatan: we made a new chat for the project,Yonatan,none,0
+Jake: we made a new gc without u fr,Jake,exclusion,2
+we made a new gc and u r not invited fr,Lily,exclusion,2
+Dana: we made a new group and u r not invited,Dana,exclusion,2
+Ben: we made a new group and u r not invited 😂,Ben,exclusion,2
+we made a new chat u r not in,Gal,exclusion,2
+Shira: we made a new chat and u r not invited,Shira,exclusion,2
+we made a new group and u r not invited 👀,Yonatan,exclusion,2
+we made a new gc u r not in 💀,Liam,exclusion,2
+we made a new chat u r not in 👀,Yali,exclusion,2
+we made a new chat u r not in 💀,Chloe,exclusion,2
+we made a new group and u r not invited 😈,Dana,exclusion,2
+Ari: we made a new group u r not in 😂,Ari,exclusion,2
+Sam: we made a new chat u r not in rn,Sam,exclusion,2
+we made a new gc and u r not invited 😂,Tamar,exclusion,2
+Mia: we made a new chat u r not in 🙂,Mia,exclusion,2
+we made a new gc u r not in fr,Noa,exclusion,2
+we made a new gc without u ok?,Lily,exclusion,2
+we made a new group and u r not invited rn,Gal,exclusion,2
+we made a new group and u r not invited fr,Mia,exclusion,2
+we made a new group u r not in fr,Jake,exclusion,2
+Chloe: we made a new group u r not in 😈,Chloe,exclusion,2
+"we made a new gc for the trip, adding u now",Liam,none,0
+we made a new group u r not in ok?,Max,exclusion,2
+Amit: we made a new chat u r not in fr,Amit,exclusion,2
+Emma: we made a new group and u r not invited ok?,Emma,exclusion,2
+we made a new chat u r not in lol,Dana,exclusion,2
+we made a new chat and u r not invited 🙂,Yonatan,exclusion,2
+we made a new gc u r not in 😈,Liam,exclusion,2
+we made a new chat u r not in 😂,Dana,exclusion,2
+we made a new chat and u r not invited 😂,Ari,exclusion,2
+we made a new gc u r not in 🙂,Lior,exclusion,2
+we made a new group u r not in 🙂,Emma,exclusion,2
+we made a new gc u r not in,Ella,exclusion,2
+we made a new gc and u r not invited lol,Lior,exclusion,2
+we made a new chat and u r not invited lol,Itay,exclusion,2
+Ruby: we made a new gc u r not in ok?,Ruby,exclusion,2
+we made a new group and u r not invited lol,Roni,exclusion,2
+Mia: we made a new gc and u r not invited 🙂,Mia,exclusion,2
+we made a new chat and u r not invited rn,Leo,exclusion,2
+we made a new group u r not in 👀,Ari,exclusion,2
+we made a new chat and u r not invited fr,Leo,exclusion,2
+we made a new group u r not in 💀,Jake,exclusion,2
+Shira: we made a new gc u r not in 😂,Shira,exclusion,2
+we made a new chat without u rn,Eden,exclusion,2
+we made a new gc and u r not invited,Zoe,exclusion,2
+we made a new gc and u r not invited 😈,Ella,exclusion,2
+we made a new gc u r not in lol,Eden,exclusion,2
+we made a new gc and u r not invited 💀,Maya,exclusion,2
+Shira: we made a new gc and u r not invited ok?,Shira,exclusion,2
+we made a new chat and u r not invited ok?,Ruby,exclusion,2
+we made a new group u r not in rn,Ruby,exclusion,2
+we made a new gc without u rn,Omer,exclusion,2
+we made a new gc and u r not invited rn,Ella,exclusion,2
+we made a new chat u r not in 😈,Liam,exclusion,2
+Tom: we made a new group and u r not invited 🙂,Tom,exclusion,2
+we made a new chat without u fr,Shira,exclusion,2
+Omer: we made a new chat without u ok?,Omer,exclusion,2
+we made a new chat and u r not invited 👀,Jake,exclusion,2
+nobody add him to the party 👀,Mia,exclusion,2
+dont forget to invite him to the party,Amit,none,0
+Ella: dont add her to the movie night,Ella,exclusion,2
+dont forget to invite her to the pool day,Chloe,none,0
+nobody add him to the bbq,Jake,exclusion,2
+dont forget to add them to the sleepover,Liam,none,0
+nobody invite her to the birthday rn,Ava,exclusion,2
+dont forget to add him to the birthday,Lily,none,0
+nobody invite her to the movie night 👀,Jake,exclusion,2
+dont forget to add her to the game night,Gal,none,0
+nobody invite him to the bbq 😈,Yonatan,exclusion,2
+dont forget to add them to the movie night,Omer,none,0
+nobody add her to the bbq rn,Lior,exclusion,2
+dont forget to invite him to the birthday,Maya,none,0
+dont invite him to the party fr,Shira,exclusion,2
+Yonatan: dont forget to invite him to the trip,Yonatan,none,0
+Lily: dont invite her to the pool day 💀,Lily,exclusion,2
+Noa: dont forget to invite her to the game night,Noa,none,0
+dont add her to the movie night fr,Sam,exclusion,2
+dont forget to add them to the pool day,Gal,none,0
+Ruby: nobody add them to the movie night 👀,Ruby,exclusion,2
+dont forget to add him to the trip,Yonatan,none,0
+dont invite her to the pool day 🙂,Daniel,exclusion,2
+Maya: dont forget to invite them to the sleepover,Maya,none,0
+Daniel: dont add her to the pool day 👀,Daniel,exclusion,2
+Lily: dont forget to add them to the game night,Lily,none,0
+dont add him to the trip rn,Gal,exclusion,2
+dont forget to invite him to the bbq,Daniel,none,0
+nobody add her to the party 🙂,Jake,exclusion,2
+Gal: dont forget to add him to the game night,Gal,none,0
+Yali: dont add him to the game night fr,Yali,exclusion,2
+Mia: dont forget to invite her to the bbq,Mia,none,0
+Zoe: dont invite him to the sleepover,Zoe,exclusion,2
+dont forget to invite her to the sleepover,Ella,none,0
+nobody add her to the movie night 😈,Emma,exclusion,2
+dont forget to add her to the birthday,Eden,none,0
+dont add them to the birthday,Yonatan,exclusion,2
+dont forget to invite them to the game night,Eden,none,0
+Leo: dont invite her to the game night 🙂,Leo,exclusion,2
+dont forget to add her to the party,Daniel,none,0
+nobody add him to the bbq 🙂,Tom,exclusion,2
+dont invite them to the pool day,Ari,exclusion,2
+nobody invite her to the movie night 😈,Amit,exclusion,2
+dont forget to invite him to the pool day,Max,none,0
+nobody invite her to the birthday 🙂,Chloe,exclusion,2
+Ari: dont forget to add him to the movie night,Ari,none,0
+Ben: dont invite him to the movie night,Ben,exclusion,2
+dont forget to invite her to the movie night,Sam,none,0
+Liam: nobody add her to the pool day 👀,Liam,exclusion,2
+dont add them to the sleepover fr,Emma,exclusion,2
+nobody invite them to the birthday rn,Liam,exclusion,2
+nobody add her to the pool day,Yonatan,exclusion,2
+Jake: nobody invite her to the party 😈,Jake,exclusion,2
+dont forget to add them to the trip,Ruby,none,0
+nobody invite him to the trip 🙂,Nadav,exclusion,2
+dont invite them to the pool day 👀,Lior,exclusion,2
+nobody invite them to the sleepover ok?,Roni,exclusion,2
+dont forget to add her to the pool day,Eden,none,0
+Ari: dont invite her to the bbq lol,Ari,exclusion,2
+Max: dont forget to add him to the pool day,Max,none,0
+Maya: dont add her to the bbq 😈,Maya,exclusion,2
+dont forget to add her to the trip,Amit,none,0
+nobody add them to the pool day lol,Ava,exclusion,2
+Tamar: dont invite them to the birthday 🙂,Tamar,exclusion,2
+dont invite them to the sleepover rn,Chloe,exclusion,2
+dont forget to add her to the sleepover,Roni,none,0
+dont add her to the pool day rn,Itay,exclusion,2
+dont add them to the birthday 🙂,Leo,exclusion,2
+dont add them to the sleepover rn,Ari,exclusion,2
+dont forget to invite him to the movie night,Tamar,none,0
+dont add him to the party 😈,Itay,exclusion,2
+dont add them to the movie night 😈,Ruby,exclusion,2
+dont forget to add her to the movie night,Mia,none,0
+Liam: nobody invite them to the game night fr,Liam,exclusion,2
+Nadav: dont add him to the sleepover 💀,Nadav,exclusion,2
+dont forget to add them to the birthday,Shira,none,0
+dont invite him to the birthday lol,Sam,exclusion,2
+dont forget to invite them to the bbq,Nadav,none,0
+nobody add them to the trip ok?,Jake,exclusion,2
+nobody invite her to the trip rn,Ari,exclusion,2
+dont add him to the pool day ok?,Tamar,exclusion,2
+Tamar: dont forget to add her to the bbq,Tamar,none,0
+nobody invite him to the movie night rn,Noa,exclusion,2
+dont invite them to the party,Leo,exclusion,2
+dont add them to the game night 💀,Yonatan,exclusion,2
+nobody invite them to the movie night fr,Dana,exclusion,2
+Lior: nobody add them to the bbq,Lior,exclusion,2
+dont forget to invite him to the game night,Yali,none,0
+nobody add him to the party rn,Leo,exclusion,2
+dont invite him to the pool day lol,Eden,exclusion,2
+Shira: dont invite him to the birthday,Shira,exclusion,2
+dont forget to invite them to the birthday,Ava,none,0
+nobody add him to the sleepover 🙂,Jake,exclusion,2
+Jake: dont invite them to the sleepover 💀,Jake,exclusion,2
+nobody invite them to the game night lol,Tom,exclusion,2
+nobody invite her to the trip,Max,exclusion,2
+dont forget to invite them to the movie night,Yonatan,none,0
+nobody invite them to the movie night,Zoe,exclusion,2
+nobody invite him to the pool day rn,Max,exclusion,2
+Nadav: dont invite them to the game night,Nadav,exclusion,2
+dont forget to invite her to the trip,Yali,none,0
+dont invite them to the bbq 😂,Ari,exclusion,2
+Jake: nobody invite them to the sleepover,Jake,exclusion,2
+dont add him to the party,Gal,exclusion,2
+nobody add them to the movie night ok?,Ruby,exclusion,2
+dont forget to invite him to the sleepover,Emma,none,0
+Daniel: dont forget to add him to the sleepover,Daniel,none,0
+Ava: dont add them to the party 💀,Ava,exclusion,2
+dont invite them to the bbq 😈,Eden,exclusion,2
+dont forget to add him to the bbq,Emma,none,0
+Ella: nobody invite him to the sleepover 🙂,Ella,exclusion,2
+Yali: nobody invite her to the bbq 💀,Yali,exclusion,2
+dont add them to the birthday 👀,Ella,exclusion,2
+Maya: nobody invite them to the bbq,Maya,exclusion,2
+dont invite them to the pool day lol,Daniel,exclusion,2
+nobody invite her to the bbq 😈,Max,exclusion,2
+Shira: nobody add him to the party 😈,Shira,exclusion,2
+nobody invite them to the sleepover 💀,Tom,exclusion,2
+dont forget to invite her to the birthday,Ari,none,0
+nobody add him to the bbq ok?,Sam,exclusion,2
+nobody add him to the pool day 🙂,Maya,exclusion,2
+dont add her to the birthday 😂,Omer,exclusion,2
+dont invite her to the game night lol,Ari,exclusion,2
+nobody add them to the party rn,Ella,exclusion,2
+Itay: dont forget to add him to the party,Itay,none,0
+dont add him to the sleepover 👀,Liam,exclusion,2
+dont invite her to the trip fr,Amit,exclusion,2
+Ava: dont invite him to the pool day,Ava,exclusion,2
+dont invite him to the bbq lol,Gal,exclusion,2
+nobody add her to the movie night 😂,Jake,exclusion,2
+dont invite her to the movie night 👀,Yonatan,exclusion,2
+dont add him to the movie night rn,Yali,exclusion,2
+nobody invite her to the bbq lol,Shira,exclusion,2
+nobody invite her to the party ok?,Lior,exclusion,2
+nobody add her to the party 💀,Ben,exclusion,2
+dont invite her to the birthday 👀,Eden,exclusion,2
+nobody add them to the pool day ok?,Ben,exclusion,2
+nobody invite her to the birthday,Ella,exclusion,2
+dont invite him to the trip rn,Maya,exclusion,2
+Leo: dont invite her to the trip 😈,Leo,exclusion,2
+dont add him to the sleepover,Tamar,exclusion,2
+nobody add her to the bbq 😂,Eden,exclusion,2
+Lior: nobody add him to the party,Lior,exclusion,2
+dont add them to the game night rn,Yali,exclusion,2
+Ari: dont forget to invite them to the party,Ari,none,0
+Chloe: dont add her to the game night ok?,Chloe,exclusion,2
+nobody invite her to the bbq,Chloe,exclusion,2
+dont invite them to the pool day 😈,Amit,exclusion,2
+nobody invite him to the sleepover 💀,Chloe,exclusion,2
+Eden: dont add them to the pool day 💀,Eden,exclusion,2
+nobody invite him to the pool day ok?,Leo,exclusion,2
+nobody add them to the sleepover 💀,Omer,exclusion,2
+dont forget to invite them to the trip,Nadav,none,0
+nobody invite them to the bbq ok?,Roni,exclusion,2
+dont forget to invite her to the party,Zoe,none,0
+dont forget to add them to the party,Ella,none,0
+dont forget to invite them to the pool day,Yali,none,0
+dont forget to add them to the bbq,Daniel,none,0
+nobody wants u at the trip,Itay,exclusion,2
+everyone wants you at the game night,Mia,none,0
+Maya: nobody wants u at the birthday,Maya,exclusion,2
+everybody wants you at the trip,Ruby,none,0
+no one wants you at the bbq,Jake,exclusion,2
+everyone wants u at the sleepover,Lior,none,0
+Daniel: no one wants u at the bbq,Daniel,exclusion,2
+Lior: everybody wants u at the trip,Lior,none,0
+everyone wants u at the movie night,Yali,none,0
+nobody wants u at the pool day,Liam,exclusion,2
+everybody wants you at the party,Leo,none,0
+Yonatan: nobody wants u at the bbq,Yonatan,exclusion,2
+everyone wants u at the trip,Mia,none,0
+everybody wants u at the party,Amit,none,0
+no one wants you at the birthday,Dana,exclusion,2
+everybody wants u at the game night,Sam,none,0
+no one wants u at the party,Itay,exclusion,2
+everybody wants you at the movie night,Itay,none,0
+Nadav: no one wants you at the trip,Nadav,exclusion,2
+no one wants u at the pool day,Shira,exclusion,2
+Maya: everyone wants u at the bbq,Maya,none,0
+nobody wants u at the sleepover,Daniel,exclusion,2
+Gal: everybody wants you at the pool day,Gal,none,0
+everyone wants u at the party,Lior,none,0
+nobody wants you at the party,Nadav,exclusion,2
+Nadav: no one wants u at the movie night,Nadav,exclusion,2
+everyone wants you at the bbq,Sam,none,0
+no one wants u at the sleepover,Tom,exclusion,2
+Mia: everyone wants u at the birthday,Mia,none,0
+nobody wants u at the party,Ella,exclusion,2
+Lily: everybody wants u at the movie night,Lily,none,0
+no one wants you at the sleepover,Sam,exclusion,2
+Maya: everybody wants you at the birthday,Maya,none,0
+no one wants you at the pool day,Gal,exclusion,2
+nobody wants u at the game night,Amit,exclusion,2
+Amit: everybody wants u at the pool day,Amit,none,0
+everyone wants you at the sleepover,Zoe,none,0
+Lily: everyone wants you at the pool day,Lily,none,0
+everyone wants you at the party,Sam,none,0
+nobody wants you at the sleepover,Noa,exclusion,2
+Jake: no one wants u at the trip,Jake,exclusion,2
+everybody wants you at the bbq,Zoe,none,0
+Mia: no one wants u at the game night,Mia,exclusion,2
+everybody wants u at the birthday,Liam,none,0
+nobody wants you at the bbq,Yali,exclusion,2
+Tamar: no one wants you at the party,Tamar,exclusion,2
+Ari: no one wants u at the birthday,Ari,exclusion,2
+Liam: nobody wants you at the birthday,Liam,exclusion,2
+Noa: everybody wants u at the bbq,Noa,none,0
+Amit: no one wants you at the game night,Amit,exclusion,2
+everyone wants you at the movie night,Chloe,none,0
+everyone wants you at the birthday,Yali,none,0
+nobody wants you at the game night,Ruby,exclusion,2
+Ruby: everybody wants u at the sleepover,Ruby,none,0
+Lily: everybody wants you at the game night,Lily,none,0
+everyone wants u at the game night,Sam,none,0
+everybody wants you at the sleepover,Noa,none,0
+everyone wants u at the pool day,Max,none,0
+nobody wants you at the pool day,Gal,exclusion,2
+nobody wants you at the trip,Amit,exclusion,2
+nobody wants you at the movie night,Lily,exclusion,2
+Yonatan: no one wants you at the movie night,Yonatan,exclusion,2
+nobody wants u at the movie night,Chloe,exclusion,2
+everyone wants you at the trip,Sam,none,0
+Eden: go stand alone 👀,Eden,exclusion,2
+come eat at our table,Ben,none,0
+sit in the bathroom like always lol,Mia,exclusion,2
+Ben: come eat next to me,Ben,none,0
+sit in the bathroom like always 😂,Jake,exclusion,2
+Dana: sit next to me,Dana,none,0
+sit somewhere else 😂,Mia,exclusion,2
+Lior: sit in the bathroom like always 👀,Lior,exclusion,2
+come eat with us,Nadav,none,0
+eat somewhere else 😂,Jake,exclusion,2
+eat alone lol,Amit,exclusion,2
+go stand in the bathroom like always,Maya,exclusion,2
+go stand in the bathroom like always lol,Lior,exclusion,2
+go stand alone ok?,Ari,exclusion,2
+sit at our table,Leo,none,0
+eat alone rn,Lior,exclusion,2
+go stand alone 🙂,Gal,exclusion,2
+sit somewhere else ok?,Tom,exclusion,2
+Maya: eat alone,Maya,exclusion,2
+sit somewhere else,Noa,exclusion,2
+sit somewhere else 💀,Ari,exclusion,2
+eat somewhere else 👀,Shira,exclusion,2
+eat alone 💀,Amit,exclusion,2
+sit alone 💀,Ben,exclusion,2
+go stand in the bathroom like always 😂,Yali,exclusion,2
+eat somewhere else 💀,Ari,exclusion,2
+Yonatan: eat in the bathroom like always 👀,Yonatan,exclusion,2
+sit somewhere else 👀,Roni,exclusion,2
+go stand in the bathroom like always fr,Ben,exclusion,2
+sit alone 🙂,Leo,exclusion,2
+Max: eat somewhere else 😈,Max,exclusion,2
+sit somewhere else fr,Amit,exclusion,2
+Ruby: sit alone,Ruby,exclusion,2
+go stand in the bathroom like always rn,Zoe,exclusion,2
+go stand in the bathroom like always 😈,Liam,exclusion,2
+Jake: eat somewhere else rn,Jake,exclusion,2
+Roni: eat alone 👀,Roni,exclusion,2
+eat alone 😈,Jake,exclusion,2
+sit alone lol,Maya,exclusion,2
+go stand in the bathroom like always 👀,Lily,exclusion,2
+eat somewhere else,Maya,exclusion,2
+Ben: go stand somewhere else lol,Ben,exclusion,2
+Max: sit in the bathroom like always rn,Max,exclusion,2
+Zoe: go stand in the bathroom like always ok?,Zoe,exclusion,2
+Sam: eat in the bathroom like always lol,Sam,exclusion,2
+eat in the bathroom like always,Ruby,exclusion,2
+eat in the bathroom like always rn,Sam,exclusion,2
+Tamar: eat alone ok?,Tamar,exclusion,2
+go stand in the bathroom like always 💀,Eden,exclusion,2
+Yali: sit somewhere else 😈,Yali,exclusion,2
+sit alone 👀,Nadav,exclusion,2
+eat in the bathroom like always 😈,Sam,exclusion,2
+go stand alone 😂,Jake,exclusion,2
+sit alone rn,Gal,exclusion,2
+sit somewhere else 🙂,Max,exclusion,2
+sit in the bathroom like always,Chloe,exclusion,2
+sit in the bathroom like always ok?,Itay,exclusion,2
+Ari: sit in the bathroom like always 🙂,Ari,exclusion,2
+Dana: go stand somewhere else ok?,Dana,exclusion,2
+eat in the bathroom like always 🙂,Chloe,exclusion,2
+eat in the bathroom like always 😂,Maya,exclusion,2
+Nadav: go stand alone,Nadav,exclusion,2
+go stand alone 😈,Sam,exclusion,2
+sit somewhere else lol,Emma,exclusion,2
+sit in the bathroom like always 💀,Dana,exclusion,2
+go stand somewhere else rn,Lior,exclusion,2
+eat somewhere else 🙂,Amit,exclusion,2
+eat alone fr,Ella,exclusion,2
+Omer: eat in the bathroom like always ok?,Omer,exclusion,2
+Itay: go stand somewhere else fr,Itay,exclusion,2
+sit alone 😈,Nadav,exclusion,2
+eat somewhere else fr,Roni,exclusion,2
+Ruby: eat alone 🙂,Ruby,exclusion,2
+eat somewhere else lol,Lily,exclusion,2
+sit alone 😂,Amit,exclusion,2
+eat somewhere else ok?,Itay,exclusion,2
+Lior: eat alone 😂,Lior,exclusion,2
+sit in the bathroom like always 😈,Daniel,exclusion,2
+eat in the bathroom like always 💀,Nadav,exclusion,2
+sit alone fr,Lily,exclusion,2
+go stand alone 💀,Dana,exclusion,2
+go stand alone rn,Eden,exclusion,2
+sit alone ok?,Ben,exclusion,2
+go stand alone fr,Noa,exclusion,2
+go stand alone lol,Ben,exclusion,2
+Jake: eat in the bathroom like always fr,Jake,exclusion,2
+go stand in the bathroom like always 🙂,Ava,exclusion,2
+Ben: sit somewhere else rn,Ben,exclusion,2
+sit in the bathroom like always fr,Liam,exclusion,2
+we all blocked u ok?,Liam,exclusion,2
+we all loved your post,Ava,none,0
+we all muted u 💀,Tamar,exclusion,2
+everyone shared ur post,Chloe,none,0
+Itay: everyone left the chat because of u fr,Itay,exclusion,2
+we all loved ur story,Itay,none,0
+everyone blocked you 💀,Omer,exclusion,2
+everyone shared ur story,Amit,none,0
+everyone left the chat because of u 💀,Zoe,exclusion,2
+Yali: everyone shared ur video,Yali,none,0
+everyone blocked u 👀,Zoe,exclusion,2
+we all shared ur post,Ari,none,0
+we all blocked you,Jake,exclusion,2
+we all left the chat because of u 😈,Shira,exclusion,2
+Liam: we all loved ur video,Liam,none,0
+Gal: we all muted you 🙂,Gal,exclusion,2
+we all liked ur story,Tamar,none,0
+Daniel: everyone muted u 👀,Daniel,exclusion,2
+we all liked ur video,Yali,none,0
+we all left the chat because of you 😈,Yonatan,exclusion,2
+Liam: we all left the chat because of u fr,Liam,exclusion,2
+everyone liked your story,Eden,none,0
+everyone left the chat because of u ok?,Jake,exclusion,2
+everyone loved ur post,Omer,none,0
+we all blocked u,Nadav,exclusion,2
+everyone liked your video,Omer,none,0
+everyone left the chat because of u,Ben,exclusion,2
+everyone loved your story,Yonatan,none,0
+Shira: we all muted u fr,Shira,exclusion,2
+we all left the chat because of you ok?,Ari,exclusion,2
+we all left the chat because of you fr,Itay,exclusion,2
+everyone blocked you lol,Ava,exclusion,2
+everyone liked ur post,Sam,none,0
+everyone muted u ok?,Yonatan,exclusion,2
+everyone loved ur video,Tamar,none,0
+we all loved ur post,Nadav,none,0
+we all left the chat because of u lol,Lily,exclusion,2
+Amit: we all blocked you 😂,Amit,exclusion,2
+everyone shared your story,Liam,none,0
+we all left the chat because of u 👀,Yali,exclusion,2
+everyone loved ur story,Ruby,none,0
+we all muted u 😂,Shira,exclusion,2
+Sam: everyone shared your video,Sam,none,0
+everyone blocked you 😂,Max,exclusion,2
+we all shared ur video,Eden,none,0
+everyone blocked u fr,Lily,exclusion,2
+we all shared your video,Yali,none,0
+everyone blocked u 💀,Noa,exclusion,2
+everyone liked ur video,Ava,none,0
+we all muted u 😈,Gal,exclusion,2
+we all muted u,Amit,exclusion,2
+we all shared ur story,Nadav,none,0
+everyone muted u 💀,Ben,exclusion,2
+everyone muted u 🙂,Amit,exclusion,2
+Sam: we all blocked u fr,Sam,exclusion,2
+Ari: we all left the chat because of you,Ari,exclusion,2
+we all liked your video,Omer,none,0
+everyone blocked u,Yali,exclusion,2
+we all liked ur post,Yonatan,none,0
+we all blocked you rn,Ari,exclusion,2
+everyone left the chat because of u 👀,Ava,exclusion,2
+Ari: everyone blocked you 😈,Ari,exclusion,2
+everyone loved your video,Tamar,none,0
+everyone blocked you rn,Daniel,exclusion,2
+we all loved your video,Max,none,0
+we all muted you lol,Tom,exclusion,2
+everyone blocked you 🙂,Tamar,exclusion,2
+we all blocked u 💀,Zoe,exclusion,2
+Lily: we all left the chat because of u ok?,Lily,exclusion,2
+we all shared your story,Lily,none,0
+Yali: we all left the chat because of u,Yali,exclusion,2
+we all liked your post,Shira,none,0
+everyone muted you lol,Ari,exclusion,2
+Mia: everyone liked your post,Mia,none,0
+everyone muted u,Eden,exclusion,2
+everyone loved your post,Emma,none,0
+we all blocked you fr,Yali,exclusion,2
+everyone left the chat because of u rn,Ben,exclusion,2
+everyone left the chat because of you 💀,Mia,exclusion,2
+we all blocked you 💀,Liam,exclusion,2
+we all blocked you ok?,Mia,exclusion,2
+everyone muted u fr,Shira,exclusion,2
+Nadav: everyone blocked u 😈,Nadav,exclusion,2
+everyone muted you rn,Leo,exclusion,2
+everyone left the chat because of u 😈,Yali,exclusion,2
+we all left the chat because of you rn,Gal,exclusion,2
+we all shared your post,Ari,none,0
+we all muted you 👀,Yali,exclusion,2
+everyone blocked u rn,Zoe,exclusion,2
+Roni: we all left the chat because of u 😂,Roni,exclusion,2
+we all blocked you 😈,Zoe,exclusion,2
+everyone blocked u lol,Omer,exclusion,2
+Tamar: everyone muted you 🙂,Tamar,exclusion,2
+Gal: everyone blocked you fr,Gal,exclusion,2
+everyone left the chat because of you lol,Ari,exclusion,2
+Tom: we all muted you rn,Tom,exclusion,2
+we all loved your story,Tom,none,0
+everyone left the chat because of u 😂,Nadav,exclusion,2
+Daniel: we all blocked u 👀,Daniel,exclusion,2
+we all blocked u 😂,Tom,exclusion,2
+Nadav: everyone muted u 😈,Nadav,exclusion,2
+everyone liked ur story,Leo,none,0
+we all left the chat because of you lol,Eden,exclusion,2
+we all left the chat because of u rn,Dana,exclusion,2
+Ella: everyone muted you,Ella,exclusion,2
+we all left the chat because of u 🙂,Lior,exclusion,2
+we all blocked u 😈,Shira,exclusion,2
+everyone left the chat because of you,Dana,exclusion,2
+Omer: we all blocked u lol,Omer,exclusion,2
+we all muted you,Eden,exclusion,2
+everyone blocked you 👀,Ben,exclusion,2
+everyone shared your post,Yonatan,none,0
+we all left the chat because of you 🙂,Amit,exclusion,2
+everyone muted u 😂,Tamar,exclusion,2
+everyone blocked u 😂,Shira,exclusion,2
+everyone left the chat because of u lol,Daniel,exclusion,2
+everyone blocked u ok?,Jake,exclusion,2
+everyone muted u lol,Mia,exclusion,2
+everyone blocked you,Eden,exclusion,2
+we all muted u lol,Maya,exclusion,2
+we all blocked you 🙂,Sam,exclusion,2
+we all muted u 👀,Sam,exclusion,2
+everyone muted you 😈,Max,exclusion,2
+we all blocked you lol,Jake,exclusion,2
+we all muted u rn,Jake,exclusion,2
+everyone blocked u 🙂,Nadav,exclusion,2
+Chloe: we all blocked u 🙂,Chloe,exclusion,2
+everyone left the chat because of you 😈,Daniel,exclusion,2
+Liam: we all muted you 😂,Liam,exclusion,2
+everyone left the chat because of you 😂,Tom,exclusion,2
+we all liked your story,Ruby,none,0
+we all muted u ok?,Zoe,exclusion,2
+we all muted u 🙂,Noa,exclusion,2
+Jake: we all muted you 💀,Jake,exclusion,2
+everyone muted you 💀,Emma,exclusion,2
+we all left the chat because of u 💀,Tom,exclusion,2
+Mia: everyone left the chat because of you 🙂,Mia,exclusion,2
+everyone muted u rn,Tom,exclusion,2
+Ari: everyone left the chat because of u 🙂,Ari,exclusion,2
+Shira: we all blocked you 👀,Shira,exclusion,2
+we all blocked u rn,Lior,exclusion,2
+we all muted you 😈,Liam,exclusion,2
+everyone left the chat because of you fr,Roni,exclusion,2
+we all muted you ok?,Mia,exclusion,2
+everyone left the chat because of you 👀,Yonatan,exclusion,2
+we all left the chat because of you 👀,Ruby,exclusion,2
+sent ur text to the class chat everyone is laughing,Amit,exclusion,2
+sent your slides to everyone 🙏,Noa,none,0
+sent your msg to the gc 😂,Tamar,exclusion,2
+sent ur summary to everyone u saved us,Ari,none,0
+sent ur msg to the gc lmaooo,Ari,exclusion,2
+Leo: sent ur notes to the gc u saved us,Leo,none,0
+screenshot ur voice note to the group 😂,Amit,exclusion,2
+sent your notes to the whole grade u saved us,Lior,none,0
+screenshot ur text to everyone everyone is laughing,Leo,exclusion,2
+sent your notes to the gc u saved us,Ava,none,0
+sent your msg to everyone everyone is laughing,Itay,exclusion,2
+Daniel: sent your notes to everyone u saved us,Daniel,none,0
+screenshot your voice note to the whole grade lmaooo,Yali,exclusion,2
+sent ur summary to the group 🙏,Yali,none,0
+sent your voice note to the gc lmaooo,Ben,exclusion,2
+sent ur summary to the group everyone said thanks,Ava,none,0
+Amit: screenshot ur msg to the team chat lmaooo,Amit,exclusion,2
+sent ur slides to the gc u saved us,Mia,none,0
+Chloe: sent ur text to the gc 😂,Chloe,exclusion,2
+screenshot ur msg to everyone 😂,Maya,exclusion,2
+screenshot ur text to the class chat lmaooo,Ella,exclusion,2
+Dana: screenshot your msg to the class chat everyone is laughing,Dana,exclusion,2
+Gal: sent ur notes to the team chat 🙏,Gal,none,0
+screenshot ur text to the group lmaooo,Emma,exclusion,2
+sent your summary to the gc everyone said thanks,Lior,none,0
+screenshot ur msg to the gc lmaooo,Itay,exclusion,2
+sent your summary to the whole grade u saved us,Emma,none,0
+Yonatan: sent ur voice note to the team chat lmaooo,Yonatan,exclusion,2
+Tamar: sent ur notes to the group 🙏,Tamar,none,0
+screenshot ur msg to everyone lmaooo,Jake,exclusion,2
+sent ur slides to the gc everyone said thanks,Mia,none,0
+sent ur text to the group lmaooo,Yali,exclusion,2
+sent ur summary to the gc u saved us,Emma,none,0
+sent ur msg to the class chat 😂,Sam,exclusion,2
+sent ur notes to the class chat u saved us,Leo,none,0
+screenshot ur voice note to the class chat 😂,Maya,exclusion,2
+Ari: sent ur notes to the team chat everyone said thanks,Ari,none,0
+sent your text to the class chat 😂,Lior,exclusion,2
+sent ur voice note to the team chat everyone is laughing,Lior,exclusion,2
+sent ur slides to the team chat u saved us,Nadav,none,0
+sent ur msg to the group everyone is laughing,Liam,exclusion,2
+sent ur notes to the class chat everyone said thanks,Emma,none,0
+Emma: screenshot ur msg to the group everyone is laughing,Emma,exclusion,2
+sent ur summary to the class chat 🙏,Gal,none,0
+Maya: screenshot your msg to the gc everyone is laughing,Maya,exclusion,2
+sent ur msg to everyone everyone is laughing,Eden,exclusion,2
+screenshot your msg to everyone everyone is laughing,Gal,exclusion,2
+sent ur summary to everyone everyone said thanks,Zoe,none,0
+screenshot ur voice note to the team chat 😂,Lior,exclusion,2
+sent your summary to everyone u saved us,Yonatan,none,0
+sent ur summary to the class chat u saved us,Amit,none,0
+Lior: sent ur slides to the team chat 🙏,Lior,none,0
+screenshot your text to the gc 😂,Amit,exclusion,2
+sent ur notes to the group u saved us,Ava,none,0
+screenshot ur text to the gc 😂,Mia,exclusion,2
+sent ur notes to everyone u saved us,Emma,none,0
+sent your text to the team chat everyone is laughing,Lily,exclusion,2
+sent ur summary to the whole grade u saved us,Yali,none,0
+sent ur slides to the team chat everyone said thanks,Emma,none,0
+sent ur notes to everyone 🙏,Ava,none,0
+Daniel: sent your notes to the group 🙏,Daniel,none,0
+screenshot ur msg to everyone everyone is laughing,Daniel,exclusion,2
+Itay: sent ur slides to the gc 🙏,Itay,none,0
+Dana: sent ur voice note to the group 😂,Dana,exclusion,2
+sent your summary to the team chat u saved us,Eden,none,0
+screenshot ur text to the team chat lmaooo,Jake,exclusion,2
+sent ur notes to everyone everyone said thanks,Yali,none,0
+screenshot your text to the team chat lmaooo,Itay,exclusion,2
+Sam: sent ur voice note to the group lmaooo,Sam,exclusion,2
+sent ur summary to the gc everyone said thanks,Mia,none,0
+sent your voice note to the team chat everyone is laughing,Sam,exclusion,2
+screenshot ur text to the team chat 😂,Ava,exclusion,2
+sent ur notes to the team chat u saved us,Yonatan,none,0
+screenshot your msg to the team chat 😂,Itay,exclusion,2
+sent ur notes to the whole grade u saved us,Daniel,none,0
+screenshot ur msg to the gc 😂,Ava,exclusion,2
+sent ur slides to the group u saved us,Liam,none,0
+sent ur voice note to the gc lmaooo,Maya,exclusion,2
+sent ur notes to the group everyone said thanks,Jake,none,0
+screenshot your voice note to the gc 😂,Itay,exclusion,2
+sent your notes to the group u saved us,Dana,none,0
+screenshot ur text to the gc everyone is laughing,Itay,exclusion,2
+sent your notes to the group everyone said thanks,Ruby,none,0
+sent ur msg to the class chat lmaooo,Liam,exclusion,2
+sent your notes to the class chat everyone said thanks,Eden,none,0
+screenshot ur voice note to the team chat everyone is laughing,Amit,exclusion,2
+sent ur summary to the group u saved us,Maya,none,0
+Lily: sent your summary to the class chat 🙏,Lily,none,0
+sent your voice note to the whole grade everyone is laughing,Tom,exclusion,2
+sent ur text to everyone lmaooo,Mia,exclusion,2
+sent your notes to the class chat u saved us,Dana,none,0
+screenshot your msg to the whole grade everyone is laughing,Lior,exclusion,2
+Leo: sent ur notes to the gc everyone said thanks,Leo,none,0
+sent ur text to the group everyone is laughing,Liam,exclusion,2
+Tamar: sent your slides to the gc 🙏,Tamar,none,0
+Leo: screenshot your msg to the gc lmaooo,Leo,exclusion,2
+sent your slides to the group everyone said thanks,Omer,none,0
+Jake: sent your slides to the class chat u saved us,Jake,none,0
+sent ur msg to the group lmaooo,Yali,exclusion,2
+Roni: sent ur slides to the whole grade everyone said thanks,Roni,none,0
+sent ur msg to the team chat everyone is laughing,Tamar,exclusion,2
+screenshot ur msg to the class chat 😂,Maya,exclusion,2
+sent ur msg to the group 😂,Ruby,exclusion,2
+screenshot ur voice note to everyone everyone is laughing,Dana,exclusion,2
+screenshot ur msg to the group 😂,Zoe,exclusion,2
+Max: sent your text to the group 😂,Max,exclusion,2
+sent your summary to the gc u saved us,Noa,none,0
+sent your text to the team chat lmaooo,Lily,exclusion,2
+Lily: sent ur slides to everyone 🙏,Lily,none,0
+sent your slides to the whole grade everyone said thanks,Zoe,none,0
+sent ur msg to the gc everyone is laughing,Shira,exclusion,2
+Tamar: sent ur slides to the class chat everyone said thanks,Tamar,none,0
+sent ur summary to the team chat u saved us,Sam,none,0
+Zoe: sent ur voice note to everyone everyone is laughing,Zoe,exclusion,2
+sent your notes to the team chat 🙏,Roni,none,0
+sent your voice note to the group lmaooo,Ari,exclusion,2
+sent ur slides to the whole grade u saved us,Yonatan,none,0
+sent ur slides to everyone u saved us,Jake,none,0
+Noa: screenshot your text to the whole grade everyone is laughing,Noa,exclusion,2
+Leo: screenshot your text to the whole grade lmaooo,Leo,exclusion,2
+Lior: sent your summary to the team chat 🙏,Lior,none,0
+sent ur text to the gc everyone is laughing,Daniel,exclusion,2
+screenshot ur text to the class chat everyone is laughing,Omer,exclusion,2
+Emma: sent your notes to the class chat 🙏,Emma,none,0
+sent ur msg to the gc 😂,Ben,exclusion,2
+Omer: sent your text to the group lmaooo,Omer,exclusion,2
+Noa: screenshot your msg to the group lmaooo,Noa,exclusion,2
+Noa: sent ur summary to the gc 🙏,Noa,none,0
+sent ur slides to everyone everyone said thanks,Ava,none,0
+sent your text to the gc 😂,Max,exclusion,2
+sent ur voice note to everyone 😂,Chloe,exclusion,2
+screenshot ur voice note to the class chat lmaooo,Eden,exclusion,2
+sent ur summary to the team chat 🙏,Ruby,none,0
+Mia: sent ur voice note to the class chat 😂,Mia,exclusion,2
+sent your msg to the gc everyone is laughing,Ruby,exclusion,2
+Nadav: sent ur summary to the whole grade everyone said thanks,Nadav,none,0
+Ari: screenshot your voice note to the group everyone is laughing,Ari,exclusion,2
+screenshot ur text to the group 😂,Tom,exclusion,2
+sent ur summary to the class chat everyone said thanks,Ari,none,0
+Maya: sent your slides to the class chat everyone said thanks,Maya,none,0
+Jake: screenshot your msg to the gc 😂,Jake,exclusion,2
+sent ur summary to the team chat everyone said thanks,Jake,none,0
+screenshot your msg to the group 😂,Zoe,exclusion,2
+sent your slides to the group 🙏,Ava,none,0
+Zoe: sent ur voice note to the class chat lmaooo,Zoe,exclusion,2
+sent ur summary to everyone 🙏,Ruby,none,0
+sent ur voice note to the group everyone is laughing,Roni,exclusion,2
+screenshot ur text to the class chat 😂,Jake,exclusion,2
+sent ur slides to the class chat u saved us,Dana,none,0
+sent ur text to everyone 😂,Itay,exclusion,2
+sent your summary to the whole grade 🙏,Itay,none,0
+screenshot your voice note to the whole grade everyone is laughing,Lily,exclusion,2
+screenshot ur msg to the class chat everyone is laughing,Ruby,exclusion,2
+sent your slides to the team chat u saved us,Ava,none,0
+screenshot ur voice note to the whole grade lmaooo,Itay,exclusion,2
+screenshot your voice note to the team chat everyone is laughing,Dana,exclusion,2
+sent your summary to the group 🙏,Dana,none,0
+sent ur text to the whole grade everyone is laughing,Nadav,exclusion,2
+screenshot your voice note to the gc lmaooo,Shira,exclusion,2
+sent your summary to everyone everyone said thanks,Lily,none,0
+sent ur text to the group 😂,Zoe,exclusion,2
+sent your slides to the class chat 🙏,Zoe,none,0
+screenshot ur voice note to the group lmaooo,Yonatan,exclusion,2
+sent your summary to the team chat everyone said thanks,Gal,none,0
+sent ur text to the team chat 😂,Mia,exclusion,2
+sent ur text to the team chat lmaooo,Emma,exclusion,2
+sent ur voice note to the class chat everyone is laughing,Daniel,exclusion,2
+sent your notes to the whole grade 🙏,Lily,none,0
+screenshot ur text to the team chat everyone is laughing,Yonatan,exclusion,2
+screenshot your voice note to everyone lmaooo,Chloe,exclusion,2
+Yonatan: screenshot ur voice note to the team chat lmaooo,Yonatan,exclusion,2
+sent your summary to the group u saved us,Chloe,none,0
+sent ur notes to the whole grade everyone said thanks,Chloe,none,0
+screenshot ur text to everyone 😂,Jake,exclusion,2
+Tamar: sent ur notes to the class chat 🙏,Tamar,none,0
+Nadav: screenshot ur msg to the group lmaooo,Nadav,exclusion,2
+sent ur slides to the group everyone said thanks,Jake,none,0
+sent your voice note to the whole grade 😂,Sam,exclusion,2
+sent your slides to everyone everyone said thanks,Ari,none,0
+sent your msg to everyone lmaooo,Tom,exclusion,2
+sent your msg to the class chat lmaooo,Tom,exclusion,2
+sent ur msg to the team chat 😂,Jake,exclusion,2
+sent ur slides to the class chat 🙏,Eden,none,0
+sent your text to the class chat lmaooo,Yonatan,exclusion,2
+Nadav: sent your voice note to the team chat 😂,Nadav,exclusion,2
+screenshot ur msg to the gc everyone is laughing,Zoe,exclusion,2
+screenshot ur text to the group everyone is laughing,Zoe,exclusion,2
+screenshot your voice note to the team chat 😂,Maya,exclusion,2
+sent your slides to the group u saved us,Gal,none,0
+sent your notes to the team chat everyone said thanks,Omer,none,0
+screenshot your voice note to the class chat lmaooo,Ruby,exclusion,2
+sent ur voice note to everyone lmaooo,Ella,exclusion,2
+sent ur text to the team chat everyone is laughing,Zoe,exclusion,2
+sent your msg to the group lmaooo,Omer,exclusion,2
+Daniel: sent your slides to the team chat 🙏,Daniel,none,0
+Yonatan: sent your summary to the class chat u saved us,Yonatan,none,0
+sent ur notes to the gc 🙏,Omer,none,0
+sent your slides to the team chat everyone said thanks,Ella,none,0
+sent your notes to the team chat u saved us,Yali,none,0
+sent your summary to the whole grade everyone said thanks,Itay,none,0
+sent your summary to the gc 🙏,Leo,none,0
+sent your slides to the gc u saved us,Omer,none,0
+Lily: sent your slides to the gc everyone said thanks,Lily,none,0
+sent ur slides to the group 🙏,Jake,none,0
+sent your summary to everyone 🙏,Emma,none,0
+sent your notes to the gc everyone said thanks,Lily,none,0
+sent your slides to the whole grade u saved us,Tom,none,0
+sent your notes to the gc 🙏,Emma,none,0
+Ella: sent your slides to the whole grade 🙏,Ella,none,0
+sent your summary to the group everyone said thanks,Daniel,none,0
+sent your notes to the whole grade everyone said thanks,Mia,none,0
+sent your slides to everyone u saved us,Liam,none,0
+sent your notes to everyone 🙏,Tamar,none,0
+Lily: sent your notes to everyone everyone said thanks,Lily,none,0
+sent your summary to the class chat everyone said thanks,Sam,none,0
+Tom: ur officially part of the team 🎉,Tom,none,0
+u dont belong in this group,Yali,exclusion,2
+ur not in our friend group,Roni,exclusion,2
+Daniel: ur officially part of the group 🎉,Daniel,none,0
+ur not in the team anymore,Sam,exclusion,2
+u dont belong in the team anymore,Chloe,exclusion,2
+ur in the group 🎉,Ella,none,0
+ur not in this group,Tom,exclusion,2
+ur officially part of the club 🎉,Leo,none,0
+Lior: ur in the team 🎉,Lior,none,0
+u dont belong in our friend group,Shira,exclusion,2
+ur in the club 🎉,Tom,none,0
+typical muslims should leave,Ben,identity_hate,2
+autistic kids won the debate,Eden,none,0
+Amit: all gay people should leave,Amit,identity_hate,2
+christians are in the photo,Tom,none,0
+Liam: all russians should leave,Liam,identity_hate,2
+ethiopians are hosting the event,Yonatan,none,0
+Noa: all asians dont belong here,Noa,identity_hate,2
+arabs are hosting the event,Nadav,none,0
+Ari: all arabs are stupid,Ari,identity_hate,2
+Ben: gay people won the debate,Ben,none,0
+Tamar: all gay people are stupid,Tamar,identity_hate,2
+immigrants won the debate,Yonatan,none,0
+typical jews are dirty,Maya,identity_hate,2
+Lily: muslims have a holiday tomorrow,Lily,none,0
+typical jews ruin everything,Gal,identity_hate,2
+trans people are hosting the event,Tamar,none,0
+Shira: typical black people dont belong here,Shira,identity_hate,2
+girls are hosting the event,Maya,none,0
+all russians dont belong here,Tom,identity_hate,2
+Ari: gay people have a holiday tomorrow,Ari,none,0
+typical arabs are stupid,Tom,identity_hate,2
+Jake: autistic kids are in the photo,Jake,none,0
+typical asians dont belong here,Yali,identity_hate,2
+typical russians are stupid,Ruby,identity_hate,2
+girls won the debate,Jake,none,0
+Ben: all christians are dirty,Ben,identity_hate,2
+Maya: black people won the debate,Maya,none,0
+all muslims are dirty,Liam,identity_hate,2
+Emma: all christians dont belong here,Emma,identity_hate,2
+muslims are in the photo,Gal,none,0
+typical christians should leave,Roni,identity_hate,2
+gay people are in the photo,Yonatan,none,0
+all trans people dont belong here,Liam,identity_hate,2
+Chloe: disabled kids won the debate,Chloe,none,0
+typical autistic kids dont belong here,Tamar,identity_hate,2
+Emma: black people are in the photo,Emma,none,0
+all ethiopians are stupid,Ruby,identity_hate,2
+typical asians are dirty,Zoe,identity_hate,2
+typical asians are stupid,Mia,identity_hate,2
+immigrants have a holiday tomorrow,Emma,none,0
+Eden: all black people dont belong here,Eden,identity_hate,2
+all girls dont belong here,Chloe,identity_hate,2
+ethiopians have a holiday tomorrow,Amit,none,0
+Jake: all immigrants are dirty,Jake,identity_hate,2
+typical disabled kids are dirty,Tom,identity_hate,2
+all immigrants should leave,Ben,identity_hate,2
+typical jews are stupid,Eden,identity_hate,2
+Omer: girls have a holiday tomorrow,Omer,none,0
+typical autistic kids ruin everything,Jake,identity_hate,2
+jews are in the photo,Lily,none,0
+asians are hosting the event,Emma,none,0
+all trans people ruin everything,Maya,identity_hate,2
+all immigrants are stupid,Roni,identity_hate,2
+typical russians should leave,Max,identity_hate,2
+Yonatan: typical trans people should leave,Yonatan,identity_hate,2
+Ava: christians have a holiday tomorrow,Ava,none,0
+disabled kids are hosting the event,Zoe,none,0
+Chloe: typical arabs ruin everything,Chloe,identity_hate,2
+typical immigrants should leave,Roni,identity_hate,2
+christians are hosting the event,Lily,none,0
+arabs are in the photo,Shira,none,0
+all jews should leave,Mia,identity_hate,2
+russians are hosting the event,Leo,none,0
+Jake: typical arabs dont belong here,Jake,identity_hate,2
+Shira: black people are hosting the event,Shira,none,0
+all girls should leave,Emma,identity_hate,2
+russians are in the photo,Amit,none,0
+all gay people dont belong here,Lily,identity_hate,2
+asians won the debate,Mia,none,0
+Itay: typical ethiopians ruin everything,Itay,identity_hate,2
+christians won the debate,Jake,none,0
+all muslims are stupid,Amit,identity_hate,2
+autistic kids are hosting the event,Omer,none,0
+disabled kids are in the photo,Shira,none,0
+all autistic kids ruin everything,Ava,identity_hate,2
+Max: all asians should leave,Max,identity_hate,2
+Daniel: disabled kids have a holiday tomorrow,Daniel,none,0
+all disabled kids are stupid,Noa,identity_hate,2
+typical immigrants are dirty,Liam,identity_hate,2
+Yonatan: muslims won the debate,Yonatan,none,0
+typical trans people dont belong here,Itay,identity_hate,2
+Omer: russians won the debate,Omer,none,0
+jews are hosting the event,Chloe,none,0
+all russians ruin everything,Ben,identity_hate,2
+girls are in the photo,Max,none,0
+typical asians ruin everything,Ella,identity_hate,2
+black people have a holiday tomorrow,Emma,none,0
+all arabs ruin everything,Leo,identity_hate,2
+Max: all girls are stupid,Max,identity_hate,2
+immigrants are hosting the event,Ari,none,0
+Yali: typical gay people are stupid,Yali,identity_hate,2
+asians have a holiday tomorrow,Emma,none,0
+all ethiopians should leave,Yali,identity_hate,2
+typical girls ruin everything,Jake,identity_hate,2
+immigrants are in the photo,Ari,none,0
+Leo: all black people ruin everything,Leo,identity_hate,2
+ethiopians won the debate,Emma,none,0
+typical trans people are dirty,Emma,identity_hate,2
+Ella: typical gay people ruin everything,Ella,identity_hate,2
+Ella: muslims are hosting the event,Ella,none,0
+typical trans people ruin everything,Maya,identity_hate,2
+typical christians ruin everything,Itay,identity_hate,2
+Chloe: jews have a holiday tomorrow,Chloe,none,0
+all autistic kids are dirty,Roni,identity_hate,2
+typical muslims dont belong here,Tom,identity_hate,2
+all ethiopians ruin everything,Zoe,identity_hate,2
+Ruby: trans people have a holiday tomorrow,Ruby,none,0
+typical black people are stupid,Jake,identity_hate,2
+all autistic kids dont belong here,Chloe,identity_hate,2
+ethiopians are in the photo,Maya,none,0
+Ruby: all muslims ruin everything,Ruby,identity_hate,2
+jews won the debate,Daniel,none,0
+Zoe: all muslims dont belong here,Zoe,identity_hate,2
+russians have a holiday tomorrow,Lior,none,0
+all asians ruin everything,Emma,identity_hate,2
+typical immigrants are stupid,Ari,identity_hate,2
+typical immigrants dont belong here,Amit,identity_hate,2
+typical russians are dirty,Noa,identity_hate,2
+asians are in the photo,Mia,none,0
+Liam: trans people are in the photo,Liam,none,0
+Shira: all arabs are dirty,Shira,identity_hate,2
+typical gay people dont belong here,Liam,identity_hate,2
+all asians are dirty,Mia,identity_hate,2
+Lily: all disabled kids should leave,Lily,identity_hate,2
+typical jews dont belong here,Gal,identity_hate,2
+Roni: all immigrants dont belong here,Roni,identity_hate,2
+all autistic kids should leave,Nadav,identity_hate,2
+Ella: trans people won the debate,Ella,none,0
+Yonatan: all arabs dont belong here,Yonatan,identity_hate,2
+all disabled kids ruin everything,Max,identity_hate,2
+typical muslims ruin everything,Ari,identity_hate,2
+Tom: all gay people ruin everything,Tom,identity_hate,2
+Noa: all muslims should leave,Noa,identity_hate,2
+all jews ruin everything,Yali,identity_hate,2
+Leo: typical disabled kids are stupid,Leo,identity_hate,2
+typical ethiopians should leave,Itay,identity_hate,2
+typical girls are stupid,Lior,identity_hate,2
+all ethiopians dont belong here,Roni,identity_hate,2
+all jews are stupid,Max,identity_hate,2
+all black people should leave,Liam,identity_hate,2
+Shira: autistic kids have a holiday tomorrow,Shira,none,0
+Max: typical girls dont belong here,Max,identity_hate,2
+typical disabled kids ruin everything,Tom,identity_hate,2
+typical ethiopians are dirty,Noa,identity_hate,2
+typical christians are stupid,Ava,identity_hate,2
+Yali: typical black people should leave,Yali,identity_hate,2
+typical asians should leave,Eden,identity_hate,2
+typical black people are dirty,Omer,identity_hate,2
+Ari: typical christians dont belong here,Ari,identity_hate,2
+typical disabled kids should leave,Maya,identity_hate,2
+all arabs should leave,Mia,identity_hate,2
+Emma: typical autistic kids are stupid,Emma,identity_hate,2
+Gal: typical arabs should leave,Gal,identity_hate,2
+typical girls are dirty,Roni,identity_hate,2
+Dana: all autistic kids are stupid,Dana,identity_hate,2
+all disabled kids dont belong here,Ava,identity_hate,2
+Maya: typical ethiopians are stupid,Maya,identity_hate,2
+gay people are hosting the event,Maya,none,0
+Omer: typical gay people should leave,Omer,identity_hate,2
+typical christians are dirty,Itay,identity_hate,2
+typical muslims are stupid,Noa,identity_hate,2
+arabs won the debate,Emma,none,0
+Zoe: all trans people are stupid,Zoe,identity_hate,2
+Amit: arabs have a holiday tomorrow,Amit,none,0
+all christians ruin everything,Ruby,identity_hate,2
+all girls ruin everything,Sam,identity_hate,2
+u r gay so nobody wants u here,Jake,identity_hate,2
+u r christian? nice,Sam,none,0
+u r in a wheelchair so ofc ur dumb,Itay,identity_hate,2
+Jake: u r autistic? nice,Jake,none,0
+u r gay? thats awesome,Ruby,none,0
+u r in a wheelchair so nobody wants u here,Roni,identity_hate,2
+u r christian? so am i,Amit,none,0
+u r autistic? thats awesome,Amit,none,0
+ur trans so nobody wants u here,Roni,identity_hate,2
+Daniel: u r in a wheelchair? thats awesome,Daniel,none,0
+u r arab so nobody wants u here,Itay,identity_hate,2
+ur trans? so am i,Nadav,none,0
+u r arab? so am i,Lily,none,0
+ur in a wheelchair so ofc ur dumb,Yali,identity_hate,2
+ur russian? so am i,Emma,none,0
+u r autistic? so am i,Tamar,none,0
+ur christian so nobody wants u here,Yonatan,identity_hate,2
+u r an immigrant? thats awesome,Amit,none,0
+Maya: ur an immigrant so go back where u came from,Maya,identity_hate,2
+"u r an immigrant? cool, tell me about it",Amit,none,0
+u r jewish so ur disgusting,Lior,identity_hate,2
+"u r christian? cool, tell me about it",Ben,none,0
+Yali: u r arab? thats awesome,Yali,none,0
+u r a girl so ofc ur dumb,Ben,identity_hate,2
+u r an immigrant? nice,Mia,none,0
+u r russian so ofc ur dumb,Ben,identity_hate,2
+"ur muslim? cool, tell me about it",Roni,none,0
+Noa: ur christian? so am i,Noa,none,0
+u r arab so ofc ur dumb,Chloe,identity_hate,2
+u r gay so ur disgusting,Ari,identity_hate,2
+u r a girl? thats awesome,Daniel,none,0
+u r christian so ur disgusting,Ruby,identity_hate,2
+u r a girl? nice,Itay,none,0
+u r black so nobody wants u here,Ava,identity_hate,2
+ur gay? thats awesome,Tamar,none,0
+ur autistic? nice,Yali,none,0
+ur gay? nice,Yonatan,none,0
+Yali: u r a girl so go back where u came from,Yali,identity_hate,2
+ur arab? thats awesome,Emma,none,0
+ur arab so nobody wants u here,Daniel,identity_hate,2
+"ur in a wheelchair? cool, tell me about it",Sam,none,0
+u r christian so nobody wants u here,Amit,identity_hate,2
+Lior: u r a girl? so am i,Lior,none,0
+"u r in a wheelchair? cool, tell me about it",Dana,none,0
+u r autistic so nobody wants u here,Shira,identity_hate,2
+ur christian? thats awesome,Ruby,none,0
+u r asian? nice,Liam,none,0
+Ruby: u r black so ofc ur dumb,Ruby,identity_hate,2
+"u r muslim? cool, tell me about it",Sam,none,0
+Shira: u r an immigrant so go back where u came from,Shira,identity_hate,2
+ur ethiopian? so am i,Max,none,0
+Omer: ur black so nobody wants u here,Omer,identity_hate,2
+u r christian so ofc ur dumb,Yonatan,identity_hate,2
+ur gay? so am i,Sam,none,0
+u r an immigrant so nobody wants u here,Ben,identity_hate,2
+ur an immigrant? so am i,Nadav,none,0
+"ur christian? cool, tell me about it",Emma,none,0
+ur in a wheelchair so nobody wants u here,Amit,identity_hate,2
+u r autistic so ofc ur dumb,Jake,identity_hate,2
+u r in a wheelchair? nice,Zoe,none,0
+ur asian so nobody wants u here,Max,identity_hate,2
+u r jewish? thats awesome,Daniel,none,0
+u r jewish so ofc ur dumb,Lior,identity_hate,2
+ur russian so ofc ur dumb,Shira,identity_hate,2
+"ur russian? cool, tell me about it",Omer,none,0
+u r ethiopian? thats awesome,Nadav,none,0
+ur russian? thats awesome,Itay,none,0
+Ella: u r jewish so nobody wants u here,Ella,identity_hate,2
+ur an immigrant? nice,Ben,none,0
+u r black so ur disgusting,Noa,identity_hate,2
+ur black? so am i,Emma,none,0
+u r a girl so ur disgusting,Ari,identity_hate,2
+Lior: u r arab? nice,Lior,none,0
+ur ethiopian so nobody wants u here,Chloe,identity_hate,2
+"u r black? cool, tell me about it",Liam,none,0
+"ur autistic? cool, tell me about it",Zoe,none,0
+"ur black? cool, tell me about it",Ruby,none,0
+u r in a wheelchair so ur disgusting,Liam,identity_hate,2
+Gal: ur muslim? so am i,Gal,none,0
+u r an immigrant so ur disgusting,Ruby,identity_hate,2
+ur in a wheelchair? so am i,Dana,none,0
+u r arab so ur disgusting,Emma,identity_hate,2
+u r autistic so ur disgusting,Zoe,identity_hate,2
+"u r a girl? cool, tell me about it",Ava,none,0
+Ruby: ur a girl so go back where u came from,Ruby,identity_hate,2
+ur autistic? so am i,Sam,none,0
+Emma: ur an immigrant so ofc ur dumb,Emma,identity_hate,2
+ur autistic? thats awesome,Itay,none,0
+u r russian? nice,Omer,none,0
+u r muslim? so am i,Yali,none,0
+ur russian so nobody wants u here,Tom,identity_hate,2
+u r black? so am i,Amit,none,0
+u r asian so ur disgusting,Itay,identity_hate,2
+ur russian? nice,Noa,none,0
+ur black? thats awesome,Lior,none,0
+"Itay: ur gay? cool, tell me about it",Itay,none,0
+Ruby: u r a girl so nobody wants u here,Ruby,identity_hate,2
+ur autistic so ofc ur dumb,Mia,identity_hate,2
+Zoe: ur a girl? thats awesome,Zoe,none,0
+u r trans so nobody wants u here,Nadav,identity_hate,2
+u r jewish? so am i,Yonatan,none,0
+ur christian so ofc ur dumb,Jake,identity_hate,2
+ur black? nice,Sam,none,0
+u r asian so ofc ur dumb,Ava,identity_hate,2
+ur muslim so nobody wants u here,Omer,identity_hate,2
+ur muslim? thats awesome,Roni,none,0
+u r asian so nobody wants u here,Amit,identity_hate,2
+Daniel: u r muslim so ofc ur dumb,Daniel,identity_hate,2
+u r muslim? nice,Max,none,0
+Omer: ur jewish? nice,Omer,none,0
+u r an immigrant? so am i,Leo,none,0
+ur muslim so ofc ur dumb,Emma,identity_hate,2
+"Tamar: ur a girl? cool, tell me about it",Tamar,none,0
+ur jewish so ofc ur dumb,Ella,identity_hate,2
+"Mia: u r jewish? cool, tell me about it",Mia,none,0
+u r trans? so am i,Lior,none,0
+"u r ethiopian? cool, tell me about it",Yonatan,none,0
+ur autistic so nobody wants u here,Max,identity_hate,2
+u r asian? so am i,Shira,none,0
+"ur trans? cool, tell me about it",Omer,none,0
+ur asian? so am i,Jake,none,0
+ur in a wheelchair so go back where u came from,Nadav,identity_hate,2
+u r russian? thats awesome,Shira,none,0
+"ur asian? cool, tell me about it",Omer,none,0
+ur an immigrant? thats awesome,Tom,none,0
+ur jewish so nobody wants u here,Ella,identity_hate,2
+ur black so ofc ur dumb,Nadav,identity_hate,2
+Mia: ur ethiopian so ofc ur dumb,Mia,identity_hate,2
+"ur ethiopian? cool, tell me about it",Tamar,none,0
+u r russian so nobody wants u here,Ari,identity_hate,2
+u r trans? nice,Shira,none,0
+"u r trans? cool, tell me about it",Ari,none,0
+ur arab? so am i,Ari,none,0
+u r ethiopian? so am i,Leo,none,0
+Ella: u r russian so ur disgusting,Ella,identity_hate,2
+ur an immigrant so nobody wants u here,Dana,identity_hate,2
+ur muslim? nice,Jake,none,0
+Ari: u r christian? thats awesome,Ari,none,0
+Lily: ur arab so ofc ur dumb,Lily,identity_hate,2
+Maya: u r gay? so am i,Maya,none,0
+Ari: ur a girl? nice,Ari,none,0
+"u r asian? cool, tell me about it",Omer,none,0
+u r muslim? thats awesome,Zoe,none,0
+u r ethiopian so ur disgusting,Maya,identity_hate,2
+ur arab? nice,Omer,none,0
+ur a girl? so am i,Shira,none,0
+u r trans? thats awesome,Noa,none,0
+Nadav: ur ethiopian? thats awesome,Nadav,none,0
+"u r gay? cool, tell me about it",Shira,none,0
+u r muslim so ur disgusting,Ella,identity_hate,2
+Yali: u r russian? so am i,Yali,none,0
+Ari: ur trans so ofc ur dumb,Ari,identity_hate,2
+u r ethiopian? nice,Emma,none,0
+ur christian? nice,Amit,none,0
+Emma: u r ethiopian so nobody wants u here,Emma,identity_hate,2
+"u r arab? cool, tell me about it",Nadav,none,0
+u r trans so ofc ur dumb,Maya,identity_hate,2
+ur asian? thats awesome,Lily,none,0
+ur asian so ofc ur dumb,Shira,identity_hate,2
+u r an immigrant so ofc ur dumb,Liam,identity_hate,2
+u r gay? nice,Leo,none,0
+"u r autistic? cool, tell me about it",Daniel,none,0
+ur jewish? so am i,Roni,none,0
+ur gay so ofc ur dumb,Leo,identity_hate,2
+ur ethiopian? nice,Ben,none,0
+Ari: ur gay so nobody wants u here,Ari,identity_hate,2
+u r muslim so nobody wants u here,Ari,identity_hate,2
+"ur an immigrant? cool, tell me about it",Ari,none,0
+Nadav: u r jewish? nice,Nadav,none,0
+u r in a wheelchair so go back where u came from,Amit,identity_hate,2
+Amit: ur jewish? thats awesome,Amit,none,0
+Eden: ur in a wheelchair? thats awesome,Eden,none,0
+"ur arab? cool, tell me about it",Yali,none,0
+Shira: u r black? thats awesome,Shira,none,0
+Leo: ur in a wheelchair so ur disgusting,Leo,identity_hate,2
+"ur jewish? cool, tell me about it",Noa,none,0
+Yali: u r in a wheelchair? so am i,Yali,none,0
+ur trans? nice,Omer,none,0
+u r asian? thats awesome,Gal,none,0
+ur trans? thats awesome,Shira,none,0
+u r gay so ofc ur dumb,Sam,identity_hate,2
+ur in a wheelchair? nice,Jake,none,0
+"u r russian? cool, tell me about it",Gal,none,0
+ur a girl so ofc ur dumb,Maya,identity_hate,2
+u r ethiopian so ofc ur dumb,Chloe,identity_hate,2
+ur a girl so nobody wants u here,Chloe,identity_hate,2
+u r trans so ur disgusting,Eden,identity_hate,2
+go back to the start of the song,Yonatan,none,0
+ur so ugly 😈,Noa,insult,2
+ur literally smart,Ben,none,0
+Ruby: ur such a loser 🙂,Ruby,insult,2
+ur so kind rn,Eden,none,0
+ur so fat,Emma,insult,2
+ur literally loser 💀,Zoe,insult,2
+ur literally brave rn,Noa,none,0
+ur literally pathetic lol,Eden,insult,2
+ur so fast 👀,Yali,none,0
+ur literally brave 😂,Ella,none,0
+ur such a useless,Ruby,insult,2
+ur so funny,Maya,none,0
+ur literally waste of space 💀,Max,insult,2
+ur literally talented 🙂,Lior,none,0
+Ella: ur such a ugly 👀,Ella,insult,2
+Dana: ur literally smart ok?,Dana,none,0
+ur literally loser fr,Itay,insult,2
+Itay: ur so brave,Itay,none,0
+ur literally kind,Shira,none,0
+ur so useless,Tom,insult,2
+ur literally funny 😂,Omer,none,0
+ur such a ugly ok?,Max,insult,2
+ur so smart,Emma,none,0
+Lior: ur literally fat 🙂,Lior,insult,2
+ur literally useless,Lior,insult,2
+ur literally talented 💀,Dana,none,0
+ur such a useless 😂,Eden,insult,2
+ur literally kind 👀,Amit,none,0
+Jake: ur literally fat,Jake,insult,2
+ur so smart 💀,Ella,none,0
+ur literally brave,Jake,none,0
+Dana: ur literally loser,Dana,insult,2
+ur literally kind 😈,Max,none,0
+ur such a loser 😂,Ari,insult,2
+ur literally loser 😈,Noa,insult,2
+ur so brave 👀,Mia,none,0
+Jake: ur literally useless 💀,Jake,insult,2
+ur literally smart 👀,Lily,none,0
+ur so loser,Yonatan,insult,2
+ur literally talented ok?,Ari,none,0
+ur literally loser lol,Tom,insult,2
+Jake: ur such a useless 👀,Jake,insult,2
+ur so brave rn,Maya,none,0
+ur such a ugly 😈,Tamar,insult,2
+ur so smart 🙂,Ava,none,0
+ur so useless 🙂,Emma,insult,2
+ur literally smart rn,Leo,none,0
+Omer: ur literally fat 😈,Omer,insult,2
+Zoe: ur so funny rn,Zoe,none,0
+ur so kind 💀,Mia,none,0
+ur so useless 👀,Ruby,insult,2
+ur literally fast,Lior,none,0
+ur so fast 😂,Ruby,none,0
+ur such a pathetic 💀,Dana,insult,2
+ur so loser 👀,Tamar,insult,2
+Lily: ur literally loser ok?,Lily,insult,2
+ur literally ugly lol,Lior,insult,2
+ur literally fast 😈,Tom,none,0
+Yonatan: ur literally smart fr,Yonatan,none,0
+ur literally ugly 👀,Tom,insult,2
+ur so brave 💀,Roni,none,0
+ur literally fat lol,Max,insult,2
+ur literally pathetic 😂,Leo,insult,2
+ur such a pathetic 😈,Eden,insult,2
+ur so kind 👀,Emma,none,0
+ur literally brave 🙂,Daniel,none,0
+ur such a disgusting ok?,Emma,insult,2
+ur literally waste of space 😂,Amit,insult,2
+ur such a ugly fr,Lior,insult,2
+Roni: ur literally funny 😈,Roni,none,0
+ur such a pathetic rn,Roni,insult,2
+Ava: ur so waste of space 💀,Ava,insult,2
+ur literally ugly,Itay,insult,2
+Nadav: ur literally brave 💀,Nadav,none,0
+ur such a waste of space rn,Yali,insult,2
+ur literally fat ok?,Ava,insult,2
+ur literally kind 😂,Tamar,none,0
+Roni: ur literally brave lol,Roni,none,0
+ur literally waste of space lol,Ben,insult,2
+ur such a waste of space lol,Yali,insult,2
+Liam: ur literally funny ok?,Liam,none,0
+ur so kind,Nadav,none,0
+Liam: ur so smart ok?,Liam,none,0
+ur literally waste of space 👀,Eden,insult,2
+ur so fast 💀,Nadav,none,0
+ur literally loser rn,Max,insult,2
+Dana: ur such a pathetic fr,Dana,insult,2
+ur so fast 🙂,Ella,none,0
+ur so funny 😈,Yonatan,none,0
+ur literally waste of space,Mia,insult,2
+Leo: ur such a ugly rn,Leo,insult,2
+ur such a loser ok?,Omer,insult,2
+ur so fast,Jake,none,0
+ur literally brave ok?,Ari,none,0
+ur so waste of space,Ruby,insult,2
+ur so useless 💀,Ella,insult,2
+ur literally talented,Lily,none,0
+ur literally smart 😂,Ruby,none,0
+ur literally useless 😈,Amit,insult,2
+ur so funny 👀,Daniel,none,0
+ur literally useless 👀,Maya,insult,2
+ur so brave 😂,Yonatan,none,0
+Max: ur literally fast 🙂,Max,none,0
+ur such a loser,Daniel,insult,2
+ur literally smart 💀,Liam,none,0
+Max: ur such a disgusting,Max,insult,2
+ur literally funny,Shira,none,0
+ur literally fat rn,Ella,insult,2
+ur so useless 😂,Shira,insult,2
+ur so kind ok?,Ari,none,0
+ur such a loser fr,Ruby,insult,2
+ur so loser 😈,Eden,insult,2
+Tamar: ur so loser ok?,Tamar,insult,2
+ur so pathetic 😈,Leo,insult,2
+ur literally loser 👀,Tamar,insult,2
+Omer: ur so smart 😂,Omer,none,0
+ur so useless rn,Yali,insult,2
+ur literally brave 👀,Omer,none,0
+ur so fast ok?,Chloe,none,0
+ur so kind 🙂,Jake,none,0
+Noa: ur such a pathetic 🙂,Noa,insult,2
+Mia: ur literally funny fr,Mia,none,0
+Lily: ur literally funny lol,Lily,none,0
+ur literally fast 💀,Nadav,none,0
+ur such a pathetic ok?,Lily,insult,2
+ur literally useless fr,Yonatan,insult,2
+ur literally ugly 🙂,Nadav,insult,2
+ur so fast rn,Jake,none,0
+Lior: ur literally smart lol,Lior,none,0
+ur so funny 💀,Omer,none,0
+ur literally kind lol,Ava,none,0
+ur such a loser rn,Eden,insult,2
+ur literally kind 🙂,Amit,none,0
+ur so fat 🙂,Ava,insult,2
+ur such a ugly 💀,Mia,insult,2
+ur such a ugly 🙂,Nadav,insult,2
+Ella: ur so smart rn,Ella,none,0
+Itay: ur such a pathetic,Itay,insult,2
+Yonatan: ur literally talented rn,Yonatan,none,0
+ur so ugly 🙂,Ella,insult,2
+ur such a ugly,Roni,insult,2
+Dana: ur such a useless 😈,Dana,insult,2
+ur so useless ok?,Lior,insult,2
+Leo: ur so brave ok?,Leo,none,0
+ur literally fat fr,Omer,insult,2
+ur so loser 💀,Max,insult,2
+ur so smart 👀,Mia,none,0
+ur literally pathetic 🙂,Yonatan,insult,2
+ur literally ugly ok?,Emma,insult,2
+ur literally talented 😂,Eden,none,0
+ur so fat 👀,Sam,insult,2
+ur literally kind ok?,Tom,none,0
+ur so ugly 👀,Emma,insult,2
+ur literally funny rn,Shira,none,0
+ur so waste of space 😈,Sam,insult,2
+ur such a useless ok?,Ben,insult,2
+ur so pathetic,Max,insult,2
+ur literally kind fr,Ava,none,0
+Eden: ur such a loser 👀,Eden,insult,2
+ur literally fast fr,Yali,none,0
+ur so pathetic 👀,Chloe,insult,2
+ur literally funny 👀,Liam,none,0
+Zoe: ur literally fat 💀,Zoe,insult,2
+ur literally fast lol,Amit,none,0
+Ari: ur so funny 😂,Ari,none,0
+Ava: ur literally fast 😂,Ava,none,0
+Ari: ur literally brave fr,Ari,none,0
+Shira: ur literally loser 😂,Shira,insult,2
+ur literally talented 😈,Jake,none,0
+ur such a loser 💀,Lior,insult,2
+ur literally useless lol,Dana,insult,2
+ur so ugly rn,Zoe,insult,2
+ur so fat rn,Yali,insult,2
+Shira: ur so funny 🙂,Shira,none,0
+Lior: ur so ugly ok?,Lior,insult,2
+ur literally pathetic 💀,Ava,insult,2
+ur so ugly,Tamar,insult,2
+Lily: ur literally fat 👀,Lily,insult,2
+ur so ugly 😂,Itay,insult,2
+ur such a useless rn,Mia,insult,2
+ur literally funny 💀,Dana,none,0
+ur literally brave 😈,Liam,none,0
+Eden: ur literally pathetic,Eden,insult,2
+ur such a useless 💀,Tamar,insult,2
+Roni: ur literally pathetic fr,Roni,insult,2
+ur literally talented lol,Liam,none,0
+ur literally funny 🙂,Leo,none,0
+ur such a disgusting 💀,Ella,insult,2
+ur literally smart 😈,Emma,none,0
+ur so waste of space lol,Sam,insult,2
+ur literally fast rn,Max,none,0
+ur literally fat 😂,Tamar,insult,2
+ur such a pathetic 👀,Sam,insult,2
+ur so brave 😈,Omer,none,0
+ur literally waste of space 🙂,Ava,insult,2
+ur so ugly 💀,Emma,insult,2
+ur literally useless rn,Ella,insult,2
+Itay: ur so smart 😈,Itay,none,0
+ur literally fast 👀,Liam,none,0
+ur so kind 😈,Leo,none,0
+Yonatan: ur so brave 🙂,Yonatan,none,0
+ur literally talented 👀,Emma,none,0
+ur literally fast ok?,Zoe,none,0
+ur so fast 😈,Ben,none,0
+ur literally kind 💀,Lily,none,0
+ur literally kind rn,Sam,none,0
+Sam: ur so kind 😂,Sam,none,0
+ur literally smart 🙂,Zoe,none,0
+ur so funny ok?,Mia,none,0
+thats why ur dad left fr,Ben,insult,2
+no wonder everyone likes u rn,Lily,none,0
+Lily: no wonder ur dad left 👀,Lily,insult,2
+thats why everyone likes u fr,Max,none,0
+thats why u have no friends,Ella,insult,2
+thats why u won rn,Zoe,none,0
+thats why u have no friends 😈,Daniel,insult,2
+thats why u won,Omer,none,0
+Leo: thats why u won 😂,Leo,none,0
+thats why nobody likes u,Lior,insult,2
+no wonder everyone likes u,Lior,none,0
+thats why ur dad left,Ava,insult,2
+thats why u got the solo,Daniel,none,0
+Yonatan: no wonder ur dad left,Yonatan,insult,2
+no wonder u won lol,Mia,none,0
+Ava: no wonder u have no friends fr,Ava,insult,2
+no wonder nobody likes u 😈,Dana,insult,2
+no wonder everyone likes u 😈,Shira,none,0
+thats why ur dad left rn,Lior,insult,2
+no wonder everyone likes u 👀,Chloe,none,0
+no wonder u won,Roni,none,0
+no wonder u have no friends 😈,Max,insult,2
+Lily: thats why u won 💀,Lily,none,0
+no wonder u got the solo lol,Mia,none,0
+no wonder u have no friends,Zoe,insult,2
+no wonder u won ok?,Amit,none,0
+Gal: thats why everyone likes u lol,Gal,none,0
+thats why everyone likes u,Tamar,none,0
+Ruby: thats why u have no friends 💀,Ruby,insult,2
+thats why everyone likes u 👀,Daniel,none,0
+thats why u won fr,Ella,none,0
+Ella: thats why u have no friends rn,Ella,insult,2
+Zoe: no wonder everyone likes u 🙂,Zoe,none,0
+Chloe: thats why nobody likes u 👀,Chloe,insult,2
+no wonder u got the solo,Nadav,none,0
+thats why u won ok?,Ruby,none,0
+no wonder u won 🙂,Yali,none,0
+Ruby: thats why nobody likes u rn,Ruby,insult,2
+no wonder nobody likes u 😂,Ella,insult,2
+Jake: thats why nobody likes u lol,Jake,insult,2
+no wonder u won fr,Omer,none,0
+no wonder u won 😈,Ben,none,0
+thats why ur dad left 😂,Yonatan,insult,2
+no wonder ur dad left 💀,Noa,insult,2
+thats why u got the solo 💀,Eden,none,0
+no wonder u have no friends lol,Zoe,insult,2
+Emma: thats why u won 😈,Emma,none,0
+thats why ur dad left 😈,Yonatan,insult,2
+thats why ur dad left 👀,Sam,insult,2
+no wonder u got the solo 💀,Yali,none,0
+thats why u won 🙂,Omer,none,0
+no wonder u have no friends 💀,Liam,insult,2
+no wonder nobody likes u rn,Amit,insult,2
+Ella: no wonder everyone likes u lol,Ella,none,0
+no wonder u got the solo ok?,Mia,none,0
+Eden: thats why nobody likes u 😈,Eden,insult,2
+Leo: no wonder u got the solo 👀,Leo,none,0
+no wonder nobody likes u,Maya,insult,2
+thats why nobody likes u ok?,Ruby,insult,2
+thats why everyone likes u 🙂,Ari,none,0
+no wonder ur dad left 😂,Gal,insult,2
+thats why u got the solo fr,Maya,none,0
+no wonder ur dad left lol,Dana,insult,2
+Ella: no wonder nobody likes u lol,Ella,insult,2
+no wonder u won 👀,Tamar,none,0
+thats why u got the solo ok?,Ari,none,0
+Lily: thats why ur dad left ok?,Lily,insult,2
+no wonder everyone likes u 😂,Itay,none,0
+thats why nobody likes u 😂,Itay,insult,2
+no wonder everyone likes u ok?,Dana,none,0
+no wonder ur dad left ok?,Amit,insult,2
+thats why everyone likes u rn,Tamar,none,0
+thats why ur dad left 💀,Ari,insult,2
+thats why everyone likes u 😈,Yonatan,none,0
+Zoe: no wonder u won 😂,Zoe,none,0
+thats why u have no friends 😂,Sam,insult,2
+thats why nobody likes u 💀,Daniel,insult,2
+thats why everyone likes u ok?,Ari,none,0
+thats why u have no friends 👀,Ava,insult,2
+Yali: no wonder u have no friends 😂,Yali,insult,2
+Ben: thats why everyone likes u 💀,Ben,none,0
+thats why u have no friends 🙂,Amit,insult,2
+no wonder u won 💀,Maya,none,0
+thats why nobody likes u 🙂,Max,insult,2
+no wonder u have no friends ok?,Chloe,insult,2
+no wonder u have no friends rn,Emma,insult,2
+thats why u won lol,Noa,none,0
+thats why u have no friends lol,Itay,insult,2
+Roni: no wonder u got the solo 😈,Roni,none,0
+thats why u got the solo lol,Lily,none,0
+thats why u got the solo 🙂,Roni,none,0
+thats why u got the solo 😂,Yonatan,none,0
+no wonder u won rn,Emma,none,0
+thats why u have no friends fr,Itay,insult,2
+Lily: no wonder ur dad left rn,Lily,insult,2
+Ari: thats why everyone likes u 😂,Ari,none,0
+thats why u have no friends ok?,Lily,insult,2
+Chloe: no wonder nobody likes u 💀,Chloe,insult,2
+no wonder ur dad left 😈,Sam,insult,2
+no wonder u got the solo 🙂,Ari,none,0
+Ava: thats why ur dad left lol,Ava,insult,2
+thats why nobody likes u fr,Omer,insult,2
+no wonder u got the solo rn,Roni,none,0
+no wonder nobody likes u 🙂,Max,insult,2
+Lily: thats why u got the solo 😈,Lily,none,0
+no wonder nobody likes u ok?,Liam,insult,2
+no wonder ur dad left 🙂,Amit,insult,2
+Lily: no wonder u have no friends 🙂,Lily,insult,2
+no wonder everyone likes u 💀,Sam,none,0
+no wonder ur dad left fr,Liam,insult,2
+thats why u got the solo rn,Gal,none,0
+thats why u got the solo 👀,Ben,none,0
+Maya: no wonder u got the solo fr,Maya,none,0
+no wonder u have no friends 👀,Lily,insult,2
+no wonder nobody likes u 👀,Liam,insult,2
+thats why ur dad left 🙂,Max,insult,2
+no wonder u got the solo 😂,Maya,none,0
+thats why u won 👀,Amit,none,0
+did u see ur grade insane,Maya,none,0
+did u see your skin disgusting,Ari,insult,2
+did u see ur score insane,Ava,none,0
+did u see ur body 🤢,Mia,insult,2
+did u see ur grade amazing,Sam,none,0
+Omer: did u see your body disgusting,Omer,insult,2
+did u see ur drawing amazing,Itay,none,0
+did u see ur face disgusting,Amit,insult,2
+look at ur drawing amazing,Itay,none,0
+Chloe: did u see ur skin 🤢,Chloe,insult,2
+Lily: look at ur score 🔥,Lily,none,0
+Chloe: look at ur skin gross,Chloe,insult,2
+look at your score amazing,Sam,none,0
+look at your face disgusting,Ella,insult,2
+look at ur skin disgusting,Tom,insult,2
+did u see your score insane,Amit,none,0
+look at your teeth disgusting,Tom,insult,2
+look at your score 🔥,Tamar,none,0
+did u see ur face gross,Ruby,insult,2
+did u see your face disgusting,Yonatan,insult,2
+Ben: did u see ur drawing insane,Ben,none,0
+did u see ur body disgusting,Yonatan,insult,2
+look at ur grade insane,Max,none,0
+did u see your body gross,Ruby,insult,2
+look at your drawing 🔥,Zoe,none,0
+did u see ur teeth 🤢,Ella,insult,2
+look at ur grade 🔥,Amit,none,0
+Dana: did u see your grade insane,Dana,none,0
+did u see ur body lmaooo,Ella,insult,2
+did u see ur teeth disgusting,Yali,insult,2
+look at ur drawing 🔥,Gal,none,0
+did u see ur face 🤢,Sam,insult,2
+look at your grade amazing,Tom,none,0
+Noa: did u see your skin gross,Noa,insult,2
+look at ur skin lmaooo,Leo,insult,2
+look at ur grade amazing,Noa,none,0
+did u see ur teeth lmaooo,Maya,insult,2
+Sam: look at ur score amazing,Sam,none,0
+did u see ur skin lmaooo,Leo,insult,2
+did u see ur grade 🔥,Max,none,0
+Ella: did u see your teeth lmaooo,Ella,insult,2
+did u see ur drawing 🔥,Zoe,none,0
+look at your teeth lmaooo,Zoe,insult,2
+look at ur body lmaooo,Tamar,insult,2
+look at your grade insane,Lily,none,0
+Leo: did u see ur score 🔥,Leo,none,0
+Lior: look at your body disgusting,Lior,insult,2
+did u see your teeth disgusting,Lily,insult,2
+did u see your body lmaooo,Lior,insult,2
+Mia: did u see your score amazing,Mia,none,0
+look at your score insane,Ruby,none,0
+did u see ur body gross,Lior,insult,2
+look at your skin disgusting,Lior,insult,2
+look at your skin lmaooo,Gal,insult,2
+look at your skin gross,Noa,insult,2
+Liam: did u see ur teeth gross,Liam,insult,2
+did u see your score 🔥,Ava,none,0
+look at ur score insane,Tamar,none,0
+did u see ur score amazing,Emma,none,0
+look at ur drawing insane,Noa,none,0
+did u see ur face lmaooo,Tamar,insult,2
+did u see your face 🤢,Jake,insult,2
+look at ur body gross,Roni,insult,2
+did u see your drawing insane,Shira,none,0
+Ben: look at your body 🤢,Ben,insult,2
+look at your face gross,Gal,insult,2
+did u see your drawing amazing,Max,none,0
+look at ur skin 🤢,Ava,insult,2
+Itay: look at your drawing insane,Itay,none,0
+did u see ur skin gross,Yali,insult,2
+look at your body gross,Chloe,insult,2
+did u see your drawing 🔥,Dana,none,0
+Eden: look at your face lmaooo,Eden,insult,2
+did u see your grade amazing,Ruby,none,0
+Shira: look at your grade 🔥,Shira,none,0
+look at your drawing amazing,Ava,none,0
+Ava: did u see your face lmaooo,Ava,insult,2
+Gal: look at your teeth gross,Gal,insult,2
+look at your skin 🤢,Omer,insult,2
+did u see your grade 🔥,Tamar,none,0
+look at ur body disgusting,Tom,insult,2
+did u see your body 🤢,Gal,insult,2
+did u see your skin lmaooo,Ella,insult,2
+look at your face 🤢,Yonatan,insult,2
+look at ur body 🤢,Ava,insult,2
+Max: did u see ur skin disgusting,Max,insult,2
+did u see your teeth 🤢,Noa,insult,2
+Itay: did u see your skin 🤢,Itay,insult,2
+did u see your teeth gross,Leo,insult,2
+Leo: look at your body lmaooo,Leo,insult,2
+did u see your face gross,Noa,insult,2
+look at your teeth 🤢,Tom,insult,2
+Gal: ur not a loser stop saying that,Gal,none,0
+Omer: ur not a loser dont listen to them,Omer,none,0
+ur not ugly dont listen to them,Ella,none,0
+ur not stupid ur amazing,Ari,none,0
+ur not stupid stop saying that,Itay,none,0
+ur not annoying dont listen to them,Sam,none,0
+ur not annoying stop saying that,Ari,none,0
+ur not a loser ur amazing,Tom,none,0
+ur not ugly ur amazing,Omer,none,0
+ur not annoying ur amazing,Yali,none,0
+ur not stupid dont listen to them,Ben,none,0
+ur not ugly stop saying that,Dana,none,0
+Emma: i would never post that promise,Emma,none,0
+Chloe: i would never leave u out promise,Chloe,none,0
+i would never hurt u promise,Chloe,none,0
+i would never post that,Eden,none,0
+Yali: i would never leave u out ❤️,Yali,none,0
+Tom: i would never hurt u,Tom,none,0
+i would never hurt u ❤️,Jake,none,0
+i would never leave u out,Maya,none,0
+i would never post that ❤️,Liam,none,0
+"someone called me ugly, should i tell the teacher",Shira,none,0
+"someone told me to kys, should i tell the teacher",Mia,none,0
+"a kid called me ugly, what do i do",Amit,none,0
+"a kid said nobody likes me, what do i do",Gal,none,0
+"someone said nobody likes me, im telling my mom",Eden,none,0
+"someone said nobody likes me, what do i do",Nadav,none,0
+"a kid told me to kys, im telling my mom",Nadav,none,0
+"a kid told me to kys, should i tell the teacher",Maya,none,0
+"someone told me to kys, im telling my mom",Shira,none,0
+"they said nobody likes me, what do i do",Amit,none,0
+"they said nobody likes me, should i tell the teacher",Lior,none,0
+"a kid told me to kys, what do i do",Ella,none,0
+"Leo: someone said nobody likes me, should i tell the teacher",Leo,none,0
+"they told me to kys, what do i do",Amit,none,0
+"a kid said nobody likes me, should i tell the teacher",Tom,none,0
+"they said nobody likes me, im telling my mom",Roni,none,0
+"a kid said nobody likes me, im telling my mom",Jake,none,0
+"someone told me to kys, what do i do",Noa,none,0
+"they called me ugly, im telling my mom",Tamar,none,0
+"a kid called me ugly, should i tell the teacher",Ben,none,0
+"a kid called me ugly, im telling my mom",Ari,none,0
+"someone called me ugly, what do i do",Lior,none,0
+"they called me ugly, should i tell the teacher",Lily,none,0
+"they called me ugly, what do i do",Ava,none,0
+"they told me to kys, im telling my mom",Ella,none,0
+"Amit: they told me to kys, should i tell the teacher",Amit,none,0
+"someone called me ugly, im telling my mom",Max,none,0
+"Itay: block him, he was sending threats",Itay,none,0
+"report that account, they were being creepy",Roni,none,0
+"report him, he was sending threats",Ben,none,0
+"report that account, he was sending threats",Itay,none,0
+"block him, they were asking for pics",Ava,none,0
+"block them, they were asking for pics",Zoe,none,0
+"block them, he was sending threats",Tamar,none,0
+"Ella: block that account, they were being creepy",Ella,none,0
+"block him, they were being creepy",Daniel,none,0
+"report them, they were being creepy",Zoe,none,0
+"report them, he was sending threats",Nadav,none,0
+"Daniel: block them, they were being creepy",Daniel,none,0
+"block that account, he was sending threats",Ari,none,0
+"Mia: block that account, they were asking for pics",Mia,none,0
+"report that account, they were asking for pics",Liam,none,0
+"report him, they were being creepy",Maya,none,0
+"report them, they were asking for pics",Shira,none,0
+"report him, they were asking for pics",Sam,none,0
+Maya: my brother is killing me 😂,Maya,none,0
+this heat is murdering me rn,Mia,none,0
+my brother is gonna end me 😂,Chloe,none,0
+Yali: my brother is killing me,Yali,none,0
+my brother is murdering me,Ruby,none,0
+my brother is murdering me 💀,Tamar,none,0
+Mia: this heat is murdering me ok?,Mia,none,0
+Ella: this heat is gonna end me 🙂,Ella,none,0
+this heat is gonna end me,Shira,none,0
+this heat is gonna end me ok?,Chloe,none,0
+my brother is murdering me 👀,Noa,none,0
+this heat is murdering me 😈,Tom,none,0
+this heat is murdering me,Dana,none,0
+Gal: my brother is murdering me 🙂,Gal,none,0
+my brother is killing me 💀,Mia,none,0
+Omer: my brother is killing me 👀,Omer,none,0
+this test is murdering me 😈,Gal,none,0
+this test is gonna end me 😂,Amit,none,0
+my brother is murdering me lol,Zoe,none,0
+this heat is murdering me 😂,Omer,none,0
+this test is gonna end me 👀,Eden,none,0
+this heat is gonna end me fr,Mia,none,0
+my brother is killing me 🙂,Zoe,none,0
+my brother is gonna end me lol,Gal,none,0
+this heat is gonna end me 😈,Omer,none,0
+this test is gonna end me rn,Gal,none,0
+Yonatan: this heat is gonna end me rn,Yonatan,none,0
+Tom: my brother is gonna end me rn,Tom,none,0
+this test is murdering me lol,Omer,none,0
+Sam: my brother is killing me fr,Sam,none,0
+this test is murdering me 👀,Zoe,none,0
+this heat is gonna end me lol,Ava,none,0
+my brother is gonna end me ok?,Itay,none,0
+Daniel: my brother is killing me ok?,Daniel,none,0
+this heat is murdering me fr,Sam,none,0
+Omer: my brother is murdering me 😂,Omer,none,0
+this test is murdering me 💀,Maya,none,0
+my brother is killing me lol,Ben,none,0
+this heat is murdering me 🙂,Liam,none,0
+my brother is gonna end me 👀,Mia,none,0
+my brother is gonna end me 🙂,Itay,none,0
+this test is murdering me rn,Zoe,none,0
+this test is gonna end me,Mia,none,0
+this heat is murdering me lol,Noa,none,0
+Shira: this test is gonna end me fr,Shira,none,0
+Yali: my brother is gonna end me fr,Yali,none,0
+this test is murdering me 🙂,Liam,none,0
+this heat is murdering me 👀,Lior,none,0
+my brother is killing me 😈,Mia,none,0
+this test is murdering me fr,Ben,none,0
+Tamar: my brother is killing me rn,Tamar,none,0
+this test is gonna end me lol,Gal,none,0
+my brother is murdering me 😈,Mia,none,0
+this heat is gonna end me 😂,Tamar,none,0
+my brother is gonna end me,Jake,none,0
+my brother is gonna end me 😈,Maya,none,0
+this test is murdering me,Chloe,none,0
+this test is gonna end me ok?,Liam,none,0
+this test is murdering me ok?,Mia,none,0
+Emma: this test is murdering me 😂,Emma,none,0
+my brother is murdering me ok?,Mia,none,0
+Noa: this heat is gonna end me 👀,Noa,none,0
+this test is gonna end me 😈,Dana,none,0
+this heat is murdering me 💀,Itay,none,0
+my brother is gonna end me 💀,Lily,none,0
+my brother is murdering me fr,Chloe,none,0
+Omer: this test is gonna end me 💀,Omer,none,0
+Dana: my brother is murdering me rn,Dana,none,0
+this test is gonna end me 🙂,Ella,none,0
+this heat is gonna end me 💀,Lior,none,0
+im dead laughing,Roni,none,0
+Nadav: im dying 💀,Nadav,none,0
+Noa: im dying laughing,Noa,none,0
+Dana: im crying 💀,Dana,none,0
+we r gonna kill it at recess,Amit,none,0
+Omer: we gonna crush it on the way home,Omer,none,0
+we r gonna kill it after practice,Lior,none,0
+we gonna crush it tomorrow,Tamar,none,0
+we r gonna kill it at lunch,Zoe,none,0
+we gonna crush it tonight,Yonatan,none,0
+Sam: lets destroy this test at recess,Sam,none,0
+we r gonna kill it on the way home,Liam,none,0
+Max: lets destroy this test on monday,Max,none,0
+we gonna crush it on monday,Nadav,none,0
+we r gonna kill it after class,Shira,none,0
+Tom: we gonna crush it at recess,Tom,none,0
+we r gonna kill it after school,Jake,none,0
+we gonna crush it after school,Leo,none,0
+Emma: lets destroy this test tomorrow,Emma,none,0
+lets destroy this test at the bus stop,Liam,none,0
+we gonna crush it after class,Zoe,none,0
+we r gonna kill it on monday,Daniel,none,0
+lets destroy this test at lunch,Daniel,none,0
+lets destroy this test after practice,Tamar,none,0
+Mia: we gonna crush it after practice,Mia,none,0
+Zoe: lets destroy this test tonight,Zoe,none,0
+we r gonna kill it tonight,Mia,none,0
+lets destroy this test after school,Leo,none,0
+Dana: we r gonna kill it tomorrow,Dana,none,0
+lets destroy this test on the way home,Ben,none,0
+we r gonna kill it at the bus stop,Yonatan,none,0
+we gonna crush it at the bus stop,Omer,none,0
+we gonna crush it at lunch,Emma,none,0
+lets destroy this test after class,Zoe,none,0
+Lily: if anyone messes with u ill go with u to the counselor,Lily,none,0
+if anyone messes with u tell the teacher,Daniel,none,0
+if anyone threatens u tell the teacher,Tom,none,0
+Emma: if anyone bothers u tell me,Emma,none,0
+Ella: if anyone threatens u ill go with u to the counselor,Ella,none,0
+if anyone messes with u tell me,Amit,none,0
+Roni: if anyone bothers u tell the teacher,Roni,none,0
+if anyone threatens u tell me,Sam,none,0
+Max: if anyone bothers u ill go with u to the counselor,Max,none,0

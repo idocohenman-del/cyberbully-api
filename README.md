@@ -168,7 +168,7 @@ docker build -t cyberbully-api .
 docker run -p 8000:8000 cyberbully-api
 ```
 
-The model is downloaded automatically from Google Drive on first startup via `gdown`. Make sure the `MODEL_GDRIVE_ID` environment variable is set.
+The model is downloaded automatically from Google Drive on first startup via `gdown` (see `start.sh`). Set `MODEL_DRIVE_URL` to the Drive folder, or point `MODEL_DIR` at a local copy of the model.
 
 ---
 
@@ -176,9 +176,11 @@ The model is downloaded automatically from Google Drive on first startup via `gd
 
 | Variable | Description |
 |----------|-------------|
-| `SECRET_KEY` | JWT signing secret |
-| `MODEL_GDRIVE_ID` | Google Drive file ID for the DistilBERT model |
-| `FIREBASE_CREDENTIALS` | Firebase service account JSON (as string or file path) |
+| `JWT_SECRET` | JWT signing secret (auto-generated on Render) |
+| `DATABASE_URL` | SQLAlchemy database URL (default: local `sqlite:///./cyberbully.db`) |
+| `MODEL_DIR` | Folder that holds the fine-tuned DistilBERT model |
+| `MODEL_DRIVE_URL` | Google Drive folder URL the model is downloaded from on first startup |
+| `FIREBASE_SERVICE_ACCOUNT` | Firebase service-account JSON, base64-encoded |
 
 ---
 

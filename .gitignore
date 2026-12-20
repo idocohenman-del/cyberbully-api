@@ -20,3 +20,6 @@ venv/
 
 # Training data — not needed for deployment
 data/
+
+# Local tool settings
+.claude/

@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from sqlalchemy import text, inspect
 from .database import engine, Base
-from .routers import auth, classify, family, alerts
+from .routers import account, alerts, auth, checkins, classify, family, family_admin, reports
 from . import classifier as _classifier
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
@@ -18,8 +18,23 @@ _NEW_COLUMNS = {
               ("id_last3", "VARCHAR")],
     "registered_children": [("id_last3", "VARCHAR")],
     "alerts": [("sender", "VARCHAR"), ("sender_key", "VARCHAR"), ("categories", "VARCHAR"),
-               ("severity", "INTEGER"), ("repeated", "BOOLEAN"), ("pushed", "BOOLEAN")],
+               ("severity", "INTEGER"), ("repeated", "BOOLEAN"), ("pushed", "BOOLEAN"),
+               # v3: status workflow, guardian note, per-category scores
+               ("status", "VARCHAR"), ("status_changed_at", "DATETIME"), ("guardian_note", "VARCHAR"),
+               ("scores", "VARCHAR")],
 }
+# v3 (new tables refresh_tokens, family_guardians, audit_log, model_feedback and
+# checkins come from create_all; these are the new columns on existing tables)
+_NEW_COLUMNS["users"] += [("token_version", "INTEGER")]
+_NEW_COLUMNS["families"] = [("settings", "VARCHAR"), ("last_digest_at", "DATETIME"),
+                            ("guardian_invite_hash", "VARCHAR"), ("guardian_invite_expires", "DATETIME")]
+
+# Indexes that create_all() does not add to tables that already exist.
+_NEW_INDEXES = [
+    ("ix_family_members_child_id", "family_members", "child_id"),
+    ("ix_family_members_family_id", "family_members", "family_id"),
+    ("ix_alerts_child_id", "alerts", "child_id"),
+]
 
 
 def _migrate_db():
@@ -33,6 +48,9 @@ def _migrate_db():
                 if col not in existing:
                     conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {col} {type_}"))
                     log.info("Migration: added column %s.%s", table, col)
+        for name, table, col in _NEW_INDEXES:
+            if inspector.has_table(table):
+                conn.execute(text(f"CREATE INDEX IF NOT EXISTS {name} ON {table} ({col})"))
         conn.commit()
 
     # Replace any ID numbers still stored in clear with their HMAC.
@@ -61,6 +79,8 @@ async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)
     _migrate_db()
     log.info("Database tables ready.")
+    from .jobs import start_background_jobs
+    stop_jobs = start_background_jobs()
 
     try:
         _classifier._get_predictor()
@@ -69,12 +89,13 @@ async def lifespan(app: FastAPI):
         log.warning("Model not loaded at startup: %s", exc)
 
     yield
+    stop_jobs.set()
 
 
 app = FastAPI(
     title="CyberBullying Guard API",
     description="Backend for the child/guardian cyberbullying detection app",
-    version="0.3.0",
+    version="0.4.0",
     lifespan=lifespan,
 )
 
@@ -82,6 +103,10 @@ app.include_router(auth.router)
 app.include_router(classify.router)
 app.include_router(family.router)
 app.include_router(alerts.router)
+app.include_router(account.router)
+app.include_router(family_admin.router)
+app.include_router(checkins.router)
+app.include_router(reports.router)
 
 
 @app.get("/health", tags=["meta"])

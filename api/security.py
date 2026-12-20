@@ -38,18 +38,39 @@ def masked(last3: str) -> str:
 # ── rate limiting ─────────────────────────────────────────────────────────────
 # One process on Render, so an in-memory sliding window is enough.
 
+from .crypto_util import client_ip  # noqa: E402
+
+TRUSTED_PROXY_HOPS = int(os.getenv("TRUSTED_PROXY_HOPS", "0"))   # see crypto_util.client_ip
 _hits: dict = defaultdict(deque)
+_last_sweep = [0.0]
+
+
+def _sweep(now: float, max_age: int = 3600):
+    """Drop idle keys so the dict does not grow forever (every IP ever seen)."""
+    if now - _last_sweep[0] < 300:
+        return
+    _last_sweep[0] = now
+    for key in [k for k, q in _hits.items() if not q or now - q[-1] > max_age]:
+        _hits.pop(key, None)
+
+
+def hit(bucket: str, key: str, limit: int, per_seconds: int) -> bool:
+    """Count one request for (bucket, key). False = over the limit (not counted)."""
+    now = time.monotonic()
+    _sweep(now)
+    q = _hits[(bucket, key)]
+    while q and now - q[0] > per_seconds:
+        q.popleft()
+    if len(q) >= limit:
+        return False
+    q.append(now)
+    return True
 
 
 def rate_limit(bucket: str, limit: int, per_seconds: int):
     def dep(request: Request):
-        ip = request.headers.get("x-forwarded-for", request.client.host if request.client else "?")
-        key = (bucket, ip.split(",")[0].strip())
-        now = time.monotonic()
-        q = _hits[key]
-        while q and now - q[0] > per_seconds:
-            q.popleft()
-        if len(q) >= limit:
+        ip = client_ip(request.headers.get("x-forwarded-for"),
+                       request.client.host if request.client else "?", TRUSTED_PROXY_HOPS)
+        if not hit(bucket, ip, limit, per_seconds):
             raise HTTPException(429, "too many requests, slow down")
-        q.append(now)
     return dep

@@ -14,6 +14,9 @@ if len(SECRET_KEY) < 32:
     SECRET_KEY = secrets.token_urlsafe(48)
 ALGORITHM       = "HS256"
 TOKEN_TTL_HOURS = int(os.getenv("TOKEN_TTL_HOURS", "24"))
+# Refresh tokens: the child's phone must stay signed in for monitoring to keep working,
+# so sessions slide: every refresh issues a new token valid for another REFRESH_TTL_DAYS.
+REFRESH_TTL_DAYS = int(os.getenv("REFRESH_TTL_DAYS", "60"))
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto", bcrypt__truncate_error=False)
 
@@ -26,9 +29,28 @@ def verify_password(plain: str, hashed: str) -> bool:
     return pwd_context.verify(plain, hashed)
 
 
-def create_token(user_id: str, role: str) -> str:
-    expire  = datetime.now(timezone.utc) + timedelta(hours=TOKEN_TTL_HOURS)
-    payload = {"sub": user_id, "role": role, "exp": expire}
+_DUMMY_HASH = None
+
+
+def burn_password_check(plain: str) -> None:
+    """Run bcrypt on a dummy hash so 'no such email' takes as long as 'wrong
+    password' and response times don't reveal which emails are registered."""
+    global _DUMMY_HASH
+    if _DUMMY_HASH is None:
+        _DUMMY_HASH = pwd_context.hash("dummy-password-for-timing")
+    try:
+        pwd_context.verify(plain or "", _DUMMY_HASH)
+    except Exception:
+        pass
+
+
+def create_token(user_id: str, role: str, token_version: int = 0) -> str:
+    """Access token. `tv` must match users.token_version, so bumping it (password
+    change, "log out everywhere", account deletion) revokes every access token."""
+    now     = datetime.now(timezone.utc)
+    expire  = now + timedelta(hours=TOKEN_TTL_HOURS)
+    payload = {"sub": user_id, "role": role, "exp": expire, "iat": now,
+               "typ": "access", "tv": int(token_version or 0)}
     return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
 
 

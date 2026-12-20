@@ -16,10 +16,16 @@ def get_current_user(
     try:
         payload = decode_token(credentials.credentials)
         user_id: str = payload["sub"]
-    except (JWTError, KeyError):
+        token_version = int(payload.get("tv", 0))
+    except (JWTError, KeyError, TypeError, ValueError):
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "invalid or expired token")
+    if payload.get("typ", "access") != "access":
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "invalid or expired token")
 
     user = db.query(User).filter(User.id == user_id).first()
     if not user:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "user not found")
+    # Tokens issued before a password change / "log out everywhere" stop working.
+    if token_version != (user.token_version or 0):
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "session revoked, please sign in again")
     return user

@@ -1,14 +1,54 @@
+from datetime import timedelta
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import func
 from sqlalchemy.orm import Session
+
+from ..auth_utils import (REFRESH_TTL_DAYS, TOKEN_TTL_HOURS, burn_password_check, create_token,
+                          hash_password, verify_password)
+from ..crypto_util import hash_token, new_token
 from ..database import get_db
-from ..models import User
-from ..schemas import RegisterRequest, LoginRequest, TokenResponse, FCMTokenUpdate
-from ..auth_utils import hash_password, verify_password, create_token
 from ..dependencies import get_current_user
+from ..models import RefreshToken, User
+from ..schemas import (FCMTokenUpdate, LoginRequest, LogoutRequest, PasswordChangeRequest, RefreshRequest,
+                       RegisterRequest, TokenResponse)
 from ..security import id_hash, id_last3, rate_limit
+from ..timeutil import as_utc, iso, utcnow
 
 router = APIRouter(prefix="/auth", tags=["auth"])
+
+# Two refreshes racing (app resumed while a background call refreshes) both succeed
+# within this window. An already-used token coming back later = probably stolen:
+# every session of that user is ended.
+REUSE_GRACE = timedelta(seconds=60)
+MAX_SESSIONS = 10   # per user; the oldest are revoked beyond this
+
+
+def issue_session(db: Session, user: User, device: str = None) -> TokenResponse:
+    """New access token + new refresh token. Commits."""
+    raw = new_token()
+    now = utcnow()
+    db.add(RefreshToken(user_id=user.id, token_hash=hash_token(raw), device=(device or None) and device[:60],
+                        created_at=now, expires_at=now + timedelta(days=REFRESH_TTL_DAYS)))
+    db.flush()
+    active = (db.query(RefreshToken)
+              .filter(RefreshToken.user_id == user.id, RefreshToken.revoked_at.is_(None))
+              .order_by(RefreshToken.created_at.desc()).all())
+    for old in active[MAX_SESSIONS:]:
+        old.revoked_at = now
+    db.commit()
+    return TokenResponse(access_token=create_token(user.id, user.role, user.token_version or 0),
+                         role=user.role, user_id=user.id, refresh_token=raw,
+                         expires_in=TOKEN_TTL_HOURS * 3600)
+
+
+def revoke_all_sessions(db: Session, user: User) -> None:
+    """Ends every session: refresh tokens revoked, access tokens invalid (token_version+1)."""
+    now = utcnow()
+    (db.query(RefreshToken)
+     .filter(RefreshToken.user_id == user.id, RefreshToken.revoked_at.is_(None))
+     .update({"revoked_at": now}, synchronize_session=False))
+    user.token_version = (user.token_version or 0) + 1
 
 
 @router.post("/register", response_model=TokenResponse, status_code=201,
@@ -27,30 +67,114 @@ def register(body: RegisterRequest, db: Session = Depends(get_db)):
         last_name=body.last_name.strip(),
         id_number=id_hash(body.id_number),
         id_last3=id_last3(body.id_number),
+        token_version=0,
     )
     db.add(user)
     db.commit()
     db.refresh(user)
-
-    return TokenResponse(
-        access_token=create_token(user.id, user.role),
-        role=user.role,
-        user_id=user.id,
-    )
+    return issue_session(db, user)
 
 
 @router.post("/login", response_model=TokenResponse,
              dependencies=[Depends(rate_limit("login", 10, 300))])
 def login(body: LoginRequest, db: Session = Depends(get_db)):
     user = db.query(User).filter(func.lower(User.email) == body.email.strip().lower()).first()
-    if not user or not verify_password(body.password, user.password_hash):
+    if not user:
+        burn_password_check(body.password)     # same timing as a wrong password
         raise HTTPException(401, "invalid credentials")
+    if not verify_password(body.password, user.password_hash):
+        raise HTTPException(401, "invalid credentials")
+    return issue_session(db, user, body.device)
 
-    return TokenResponse(
-        access_token=create_token(user.id, user.role),
-        role=user.role,
-        user_id=user.id,
-    )
+
+@router.post("/refresh", response_model=TokenResponse,
+             dependencies=[Depends(rate_limit("refresh", 30, 300))])
+def refresh(body: RefreshRequest, db: Session = Depends(get_db)):
+    """Swap a refresh token for a new access token AND a new refresh token (rotation).
+    Store the new refresh token; the old one stops working."""
+    rt = db.query(RefreshToken).filter(RefreshToken.token_hash == hash_token(body.refresh_token)).first()
+    if not rt:
+        raise HTTPException(401, "invalid refresh token")
+    now = utcnow()
+    user = db.query(User).filter(User.id == rt.user_id).first()
+    if not user:
+        raise HTTPException(401, "invalid refresh token")
+    if rt.revoked_at is not None:
+        if rt.rotated and now - as_utc(rt.revoked_at) <= REUSE_GRACE:
+            return issue_session(db, user, rt.device)
+        if rt.rotated:
+            revoke_all_sessions(db, user)
+            db.commit()
+        raise HTTPException(401, "refresh token already used or revoked, please sign in again")
+    if as_utc(rt.expires_at) <= now:
+        raise HTTPException(401, "session expired, please sign in again")
+    rt.revoked_at, rt.rotated, rt.last_used_at = now, True, now
+    return issue_session(db, user, rt.device)
+
+
+@router.post("/logout", status_code=200)
+def logout(body: LogoutRequest, db: Session = Depends(get_db)):
+    """Ends this device's session. Works with an expired access token: holding the
+    refresh token is the proof. Send this device's fcm_token to also stop pushes to
+    it (only cleared if it is still the stored one, so another device keeps its pushes)."""
+    rt = db.query(RefreshToken).filter(RefreshToken.token_hash == hash_token(body.refresh_token)).first()
+    if rt and rt.revoked_at is None:
+        rt.revoked_at = utcnow()
+        if body.fcm_token:
+            user = db.query(User).filter(User.id == rt.user_id).first()
+            if user and user.fcm_token == body.fcm_token:
+                user.fcm_token = None
+        db.commit()
+    return {"status": "logged_out"}
+
+
+@router.post("/logout-all", status_code=200)
+def logout_all(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """'Sign out everywhere' (lost phone). Every access and refresh token stops working."""
+    revoke_all_sessions(db, current_user)
+    current_user.fcm_token = None
+    db.commit()
+    return {"status": "logged_out_everywhere"}
+
+
+@router.put("/password", response_model=TokenResponse,
+            dependencies=[Depends(rate_limit("password", 5, 600))])
+def change_password(body: PasswordChangeRequest, current_user: User = Depends(get_current_user),
+                    db: Session = Depends(get_db)):
+    """Changes the password and ends every other session. Returns a fresh session for
+    this device (store the new tokens)."""
+    if not verify_password(body.current_password, current_user.password_hash):
+        raise HTTPException(401, "current password is wrong")
+    if body.new_password == body.current_password:
+        raise HTTPException(400, "the new password must be different")
+    current_user.password_hash = hash_password(body.new_password)
+    revoke_all_sessions(db, current_user)
+    db.flush()
+    return issue_session(db, current_user)
+
+
+@router.get("/sessions")
+def list_sessions(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    now = utcnow()
+    rows = (db.query(RefreshToken)
+            .filter(RefreshToken.user_id == current_user.id, RefreshToken.revoked_at.is_(None))
+            .order_by(RefreshToken.created_at.desc()).all())
+    return [{"id": r.id, "device": r.device, "created_at": iso(r.created_at),
+             "last_used_at": iso(r.last_used_at), "expires_at": iso(r.expires_at)}
+            for r in rows if as_utc(r.expires_at) > now]
+
+
+@router.delete("/sessions/{session_id}", status_code=200)
+def revoke_session(session_id: str, current_user: User = Depends(get_current_user),
+                   db: Session = Depends(get_db)):
+    r = db.query(RefreshToken).filter(RefreshToken.id == session_id,
+                                      RefreshToken.user_id == current_user.id).first()
+    if not r:
+        raise HTTPException(404, "session not found")
+    if r.revoked_at is None:
+        r.revoked_at = utcnow()
+        db.commit()
+    return {"status": "revoked"}
 
 
 @router.put("/fcm-token", status_code=200)

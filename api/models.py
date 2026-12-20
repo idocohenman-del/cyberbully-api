@@ -21,6 +21,7 @@ class User(Base):
     id_last3      = Column(String, nullable=True)
     fcm_token     = Column(String, nullable=True)
     created_at    = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    token_version = Column(Integer, default=0)   # bump = every access token of this user is revoked
 
 
 class Family(Base):
@@ -30,6 +31,10 @@ class Family(Base):
     guardian_id = Column(String, ForeignKey("users.id"), nullable=False)
     invite_code = Column(String, unique=True, nullable=False, index=True)
     created_at  = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    settings    = Column(String, nullable=True)     # JSON, see api/policy.py
+    last_digest_at          = Column(DateTime, nullable=True)
+    guardian_invite_hash    = Column(String, nullable=True)   # sha256 of the co-guardian code
+    guardian_invite_expires = Column(DateTime, nullable=True)
 
 
 class RegisteredChild(Base):
@@ -71,3 +76,86 @@ class Alert(Base):
     pushed       = Column(Boolean, default=False)   # guardian got a push for this one
     timestamp    = Column(DateTime, default=lambda: datetime.now(timezone.utc), index=True)
     is_read      = Column(Boolean, default=False)
+    status       = Column(String, nullable=True)    # new / seen / resolved / false_positive
+    status_changed_at = Column(DateTime, nullable=True)
+    guardian_note     = Column(String, nullable=True)   # the guardian's own note, <= 200 chars
+    scores            = Column(String, nullable=True)   # JSON {category: probability}; no text
+
+
+# ── v3: sessions, multi-guardian, audit, feedback, check-ins ─────────────────
+# New tables are created by Base.metadata.create_all(); new columns on the old
+# tables above are added by main._NEW_COLUMNS.
+
+class RefreshToken(Base):
+    """Long-lived, revocable session. Only the SHA-256 of the token is stored."""
+    __tablename__ = "refresh_tokens"
+
+    id           = Column(String, primary_key=True, default=_uuid)
+    user_id      = Column(String, ForeignKey("users.id"), nullable=False, index=True)
+    token_hash   = Column(String, nullable=False, unique=True, index=True)
+    device       = Column(String, nullable=True)
+    created_at   = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    expires_at   = Column(DateTime, nullable=False)
+    last_used_at = Column(DateTime, nullable=True)
+    revoked_at   = Column(DateTime, nullable=True)
+    rotated      = Column(Boolean, default=False)   # revoked because it was exchanged for a new one
+
+
+class FamilyGuardian(Base):
+    """Extra guardians of a family. The owner stays in Family.guardian_id."""
+    __tablename__ = "family_guardians"
+
+    id          = Column(String, primary_key=True, default=_uuid)
+    family_id   = Column(String, ForeignKey("families.id"), nullable=False, index=True)
+    guardian_id = Column(String, ForeignKey("users.id"), nullable=False, unique=True, index=True)
+    added_at    = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+
+class AuditLog(Base):
+    """What guardians did. Never holds message text."""
+    __tablename__ = "audit_log"
+
+    id         = Column(String, primary_key=True, default=_uuid)
+    family_id  = Column(String, ForeignKey("families.id"), nullable=False, index=True)
+    actor_id   = Column(String, nullable=True)
+    action     = Column(String, nullable=False)
+    target_id  = Column(String, nullable=True)
+    detail     = Column(String, nullable=True)    # <= 200 chars, e.g. "status=resolved"
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), index=True)
+
+
+class ModelFeedback(Base):
+    """A guardian's verdict on an alert, for retraining. `text` only if the guardian opted in."""
+    __tablename__ = "model_feedback"
+
+    id           = Column(String, primary_key=True, default=_uuid)
+    family_id    = Column(String, ForeignKey("families.id"), nullable=False, index=True)
+    child_id     = Column(String, nullable=True, index=True)   # so deleting a child deletes this too
+    alert_id     = Column(String, nullable=True, index=True)
+    verdict      = Column(String, nullable=False)              # false_positive / confirmed
+    categories   = Column(String, nullable=True)
+    scores       = Column(String, nullable=True)
+    severity     = Column(Integer, nullable=True)
+    prob_bully   = Column(Float, nullable=True)
+    source_app   = Column(String, nullable=True)
+    model_source = Column(String, nullable=True)
+    text         = Column(String, nullable=True)
+    created_at   = Column(DateTime, default=lambda: datetime.now(timezone.utc), index=True)
+
+
+class CheckIn(Base):
+    """A guardian's gentle check-in to a child, or the child's own "I'm OK" / "I need help"."""
+    __tablename__ = "checkins"
+
+    id              = Column(String, primary_key=True, default=_uuid)
+    family_id       = Column(String, ForeignKey("families.id"), nullable=False, index=True)
+    child_id        = Column(String, ForeignKey("users.id"), nullable=False, index=True)
+    initiator       = Column(String, nullable=False)    # guardian / child
+    guardian_id     = Column(String, nullable=True)
+    message         = Column(String, nullable=True)     # guardian's check-in text, <= 200
+    response        = Column(String, nullable=True)     # ok / talk / help
+    note            = Column(String, nullable=True)     # child's optional note, <= 140
+    created_at      = Column(DateTime, default=lambda: datetime.now(timezone.utc), index=True)
+    responded_at    = Column(DateTime, nullable=True)
+    acknowledged_by = Column(String, nullable=True)
+    acknowledged_at = Column(DateTime, nullable=True)

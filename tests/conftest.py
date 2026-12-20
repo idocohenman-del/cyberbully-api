@@ -16,11 +16,13 @@ os.environ["ID_HMAC_KEY"] = "test-hmac-key"
 os.environ["MODEL_DIR"] = str(Path(_TMP, "no-model"))  # no model: the classifier is stubbed per test
 os.environ.pop("MODEL_ID", None)
 os.environ.pop("ALLOW_UNVERIFIED_JOIN", None)
+os.environ["BACKGROUND_JOBS"] = "0"      # no digest/retention thread during tests
 
 from fastapi.testclient import TestClient  # noqa: E402
 
 import api.classifier  # noqa: E402
 import api.routers.alerts as alerts_mod  # noqa: E402
+import api.routers.checkins as checkins_mod  # noqa: E402
 from api import security  # noqa: E402
 from api.database import Base, SessionLocal, engine  # noqa: E402
 from api.main import app  # noqa: E402
@@ -40,8 +42,15 @@ def client(monkeypatch):
     security._hits.clear()                      # rate limiter state
     monkeypatch.setattr(api.classifier, "classify", lambda text: SAFE)
     pushes = []
-    monkeypatch.setattr(alerts_mod, "send_push", lambda tok, title, body: pushes.append((title, body)))
+    pushes_to = []    # (device token, title): which guardian/child device got each push
+
+    def _push(tok, title, body):
+        pushes.append((title, body))
+        pushes_to.append((tok, title))
+    monkeypatch.setattr(alerts_mod, "send_push", _push)
+    monkeypatch.setattr(checkins_mod, "send_push", _push)
     with TestClient(app) as c:
+        c.pushes_to = pushes_to
         c.pushes = pushes
         yield c
 

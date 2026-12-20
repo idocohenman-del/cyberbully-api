@@ -3,11 +3,12 @@ import secrets
 import string
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
+from ..access import audit, family_of_guardian, require_family
 from ..database import get_db
 from ..models import Family, FamilyMember, RegisteredChild, User
 from ..schemas import FamilyCreateResponse, FamilyJoinRequest, RegisteredChildRequest, RegisteredChildResponse
 from ..dependencies import get_current_user
-from ..security import id_hash, id_last3, masked
+from ..security import id_hash, id_last3, masked, rate_limit
 
 router = APIRouter(prefix="/family", tags=["family"])
 
@@ -24,7 +25,8 @@ def create_family(
     if current_user.role != "guardian":
         raise HTTPException(403, "only guardians can create a family")
 
-    existing = db.query(Family).filter(Family.guardian_id == current_user.id).first()
+    # Owner or co-guardian: return the family they already belong to.
+    existing = family_of_guardian(db, current_user)
     if existing:
         return FamilyCreateResponse(family_id=existing.id, invite_code=existing.invite_code)
 
@@ -40,7 +42,7 @@ def create_family(
     return FamilyCreateResponse(family_id=family.id, invite_code=family.invite_code)
 
 
-@router.post("/join", status_code=200)
+@router.post("/join", status_code=200, dependencies=[Depends(rate_limit("join", 10, 600))])
 def join_family(
     body: FamilyJoinRequest,
     current_user: User = Depends(get_current_user),
@@ -49,9 +51,16 @@ def join_family(
     if current_user.role != "child":
         raise HTTPException(403, "only child accounts can join a family")
 
-    family = db.query(Family).filter(Family.invite_code == body.invite_code).first()
+    family = db.query(Family).filter(Family.invite_code == body.invite_code.strip().upper()).first()
     if not family:
         raise HTTPException(404, "invite code not found")
+
+    # One family per child: otherwise alerts would go to whichever family was found first.
+    other = db.query(FamilyMember).filter(FamilyMember.child_id == current_user.id,
+                                          FamilyMember.family_id != family.id).first()
+    if other:
+        raise HTTPException(409, "You are already linked to another family. "
+                                 "Ask that guardian to remove you first.")
 
     already = db.query(FamilyMember).filter(
         FamilyMember.family_id == family.id,
@@ -91,12 +100,7 @@ def list_members(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    if current_user.role != "guardian":
-        raise HTTPException(403, "guardians only")
-
-    family = db.query(Family).filter(Family.guardian_id == current_user.id).first()
-    if not family:
-        raise HTTPException(404, "no family created yet")
+    family = require_family(db, current_user)
 
     members = db.query(FamilyMember).filter(FamilyMember.family_id == family.id).all()
     children = []
@@ -123,12 +127,7 @@ def remove_child(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    if current_user.role != "guardian":
-        raise HTTPException(403, "guardians only")
-
-    family = db.query(Family).filter(Family.guardian_id == current_user.id).first()
-    if not family:
-        raise HTTPException(404, "no family found")
+    family = require_family(db, current_user)
 
     member = db.query(FamilyMember).filter(
         FamilyMember.family_id == family.id,
@@ -138,9 +137,11 @@ def remove_child(
         raise HTTPException(404, "child not found in your family")
 
     db.delete(member)
-    rc = db.query(RegisteredChild).filter(RegisteredChild.linked_child_id == child_id).first()
+    rc = db.query(RegisteredChild).filter(RegisteredChild.linked_child_id == child_id,
+                                          RegisteredChild.family_id == family.id).first()
     if rc:
         rc.linked_child_id = None
+    audit(db, family.id, current_user, "child.remove", child_id)
     db.commit()
     return {"status": "removed"}
 
@@ -166,12 +167,7 @@ def add_registered_child(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    if current_user.role != "guardian":
-        raise HTTPException(403, "guardians only")
-
-    family = db.query(Family).filter(Family.guardian_id == current_user.id).first()
-    if not family:
-        raise HTTPException(400, "create a family first")
+    family = require_family(db, current_user, missing_status=400)
 
     rc = RegisteredChild(
         family_id=family.id,
@@ -181,6 +177,8 @@ def add_registered_child(
         id_last3=id_last3(body.id_number),
     )
     db.add(rc)
+    db.flush()
+    audit(db, family.id, current_user, "registered_child.add", rc.id)
     db.commit()
     db.refresh(rc)
     return RegisteredChildResponse(id=rc.id, first_name=rc.first_name, last_name=rc.last_name,
@@ -192,10 +190,7 @@ def list_registered_children(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    if current_user.role != "guardian":
-        raise HTTPException(403, "guardians only")
-
-    family = db.query(Family).filter(Family.guardian_id == current_user.id).first()
+    family = family_of_guardian(db, current_user)
     if not family:
         return []
 
@@ -218,12 +213,7 @@ def remove_registered_child(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    if current_user.role != "guardian":
-        raise HTTPException(403, "guardians only")
-
-    family = db.query(Family).filter(Family.guardian_id == current_user.id).first()
-    if not family:
-        raise HTTPException(404, "no family found")
+    family = require_family(db, current_user)
 
     rc = db.query(RegisteredChild).filter(
         RegisteredChild.id == rc_id,
@@ -233,5 +223,6 @@ def remove_registered_child(
         raise HTTPException(404, "registered child not found")
 
     db.delete(rc)
+    audit(db, family.id, current_user, "registered_child.remove", rc_id)
     db.commit()
     return {"status": "removed"}

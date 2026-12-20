@@ -3,9 +3,17 @@ from datetime import datetime, timedelta, timezone
 from jose import jwt, JWTError
 from passlib.context import CryptContext
 
-SECRET_KEY      = os.getenv("JWT_SECRET", "change-me-in-production")
+import logging
+import secrets
+
+SECRET_KEY = os.getenv("JWT_SECRET", "")
+if len(SECRET_KEY) < 32:
+    # Never fall back to a guessable secret. Without JWT_SECRET, tokens only live
+    # until the next restart, which is safe but tells you to set it.
+    logging.getLogger(__name__).warning("JWT_SECRET missing or too short - using a random one")
+    SECRET_KEY = secrets.token_urlsafe(48)
 ALGORITHM       = "HS256"
-TOKEN_TTL_HOURS = 72
+TOKEN_TTL_HOURS = int(os.getenv("TOKEN_TTL_HOURS", "24"))
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto", bcrypt__truncate_error=False)
 

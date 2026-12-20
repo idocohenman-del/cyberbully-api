@@ -1,49 +1,48 @@
+"""Loads the model once and exposes classify() to the routes.
+
+Where the model comes from, in order:
+  1. MODEL_ID  - a Hugging Face Hub repo, e.g. "idocohenman-del/cyberbully-roberta"
+  2. MODEL_DIR - a local folder (the old Google-Drive download still works)
+"""
 import logging
 import os
-import sys
+import threading
 from pathlib import Path
+
+from .predictor import Predictor
 
 log = logging.getLogger(__name__)
 
-_predictor  = None
+_predictor = None
 _load_error = None
+_lock = threading.Lock()
 
-_MODEL_DIR = Path(
-    os.getenv(
-        "MODEL_DIR",
-        str(Path(__file__).parent.parent / "models" / "distilbert_colab" / "distilbert_cyberbullying"),
-    )
-)
+_MODEL_ID = os.getenv("MODEL_ID", "").strip()
+_MODEL_DIR = Path(os.getenv(
+    "MODEL_DIR",
+    str(Path(__file__).parent.parent / "models" / "distilbert_colab" / "distilbert_cyberbullying"),
+))
 
 
-def _get_predictor():
+def _get_predictor() -> Predictor:
     global _predictor, _load_error
-
     if _predictor is not None:
         return _predictor
-    if _load_error is not None:
-        raise _load_error
-
-    src_dir = Path(__file__).parent.parent / "src"
-    if str(src_dir) not in sys.path:
-        sys.path.insert(0, str(src_dir))
-
-    if not _MODEL_DIR.exists():
-        _load_error = FileNotFoundError(
-            f"Model not found at {_MODEL_DIR}. "
-            "Download models/distilbert_colab/distilbert_cyberbullying/ from Google Drive "
-            "and place it in the project's models/ folder."
-        )
-        raise _load_error
-
-    try:
-        from bert_trainer import BertPredictor
-        _predictor = BertPredictor(str(_MODEL_DIR))
-        log.info("BertPredictor loaded from %s", _MODEL_DIR)
-    except Exception as exc:
-        _load_error = exc
-        raise
-
+    with _lock:
+        if _predictor is not None:
+            return _predictor
+        if _load_error is not None:
+            raise _load_error
+        source = _MODEL_ID or str(_MODEL_DIR)
+        if not _MODEL_ID and not _MODEL_DIR.exists():
+            _load_error = FileNotFoundError(
+                f"No model: set MODEL_ID (Hugging Face repo) or put the model in {_MODEL_DIR}")
+            raise _load_error
+        try:
+            _predictor = Predictor(source)
+        except Exception as exc:
+            _load_error = exc
+            raise
     return _predictor
 
 

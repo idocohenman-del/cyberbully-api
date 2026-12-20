@@ -1,4 +1,5 @@
-import random
+import os
+import secrets
 import string
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
@@ -6,12 +7,13 @@ from ..database import get_db
 from ..models import Family, FamilyMember, RegisteredChild, User
 from ..schemas import FamilyCreateResponse, FamilyJoinRequest, RegisteredChildRequest, RegisteredChildResponse
 from ..dependencies import get_current_user
+from ..security import id_hash, id_last3, masked
 
 router = APIRouter(prefix="/family", tags=["family"])
 
 
 def _gen_code(length: int = 8) -> str:
-    return "".join(random.choices(string.ascii_uppercase + string.digits, k=length))
+    return "".join(secrets.choice(string.ascii_uppercase + string.digits) for _ in range(length))
 
 
 @router.post("/create", response_model=FamilyCreateResponse, status_code=201)
@@ -58,13 +60,18 @@ def join_family(
     if already:
         return {"status": "already_joined", "family_id": family.id}
 
-    if not body.skip_verification:
+    # Verification can only be switched off on the server (local testing), never by the app.
+    if os.getenv("ALLOW_UNVERIFIED_JOIN") != "1":
         registered = db.query(RegisteredChild).filter(
             RegisteredChild.family_id == family.id
         ).all()
+        if not registered:
+            raise HTTPException(
+                403, "Your guardian has to add your profile (name + ID) before you can join.")
         if registered:
             child_id_number = current_user.id_number or ""
-            match = next((r for r in registered if r.id_number == child_id_number), None)
+            match = next((r for r in registered
+                          if r.id_number == child_id_number and not r.linked_child_id), None)
             if not match:
                 raise HTTPException(
                     403,
@@ -170,12 +177,14 @@ def add_registered_child(
         family_id=family.id,
         first_name=body.first_name.strip(),
         last_name=body.last_name.strip(),
-        id_number=body.id_number.strip(),
+        id_number=id_hash(body.id_number),
+        id_last3=id_last3(body.id_number),
     )
     db.add(rc)
     db.commit()
     db.refresh(rc)
-    return rc
+    return RegisteredChildResponse(id=rc.id, first_name=rc.first_name, last_name=rc.last_name,
+                                   id_number=masked(rc.id_last3), linked_child_id=rc.linked_child_id)
 
 
 @router.get("/registered-children")
@@ -196,7 +205,7 @@ def list_registered_children(
             "id":         rc.id,
             "first_name": rc.first_name,
             "last_name":  rc.last_name,
-            "id_number":  rc.id_number,
+            "id_number":  masked(rc.id_last3),
             "linked":     rc.linked_child_id is not None,
         }
         for rc in children

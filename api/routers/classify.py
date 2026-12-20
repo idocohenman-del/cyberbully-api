@@ -8,7 +8,7 @@ router = APIRouter(prefix="/classify", tags=["classify"])
 
 
 @router.post("", response_model=ClassifyResponse,
-             dependencies=[Depends(rate_limit("classify", 20, 60))])
+             dependencies=[Depends(rate_limit("classify", 60, 60))])
 def classify_text(body: ClassifyRequest):
     """Public demo endpoint (rate-limited). The app uses /alerts/monitor instead."""
     try:

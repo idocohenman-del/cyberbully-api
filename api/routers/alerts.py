@@ -42,7 +42,8 @@ LABELS = {
 def _sender_key(sender: str | None) -> str | None:
     if not sender:
         return None
-    key = re.sub(r"\s*\(\d+ messages?\)|\s*[:@].*$", "", sender).strip().lower()
+    # Keep "group: person" whole so two kids in one group chat aren't counted as one sender.
+    key = re.sub(r"\s*\(\d+ (?:new )?messages?\)", "", sender).strip().lower()
     return key[:80] or None
 
 
@@ -148,16 +149,21 @@ def get_alerts(current_user: User = Depends(get_current_user), db: Session = Dep
     alerts = (db.query(Alert)
               .filter(Alert.family_id == family.id, Alert.is_bullying == True)  # noqa: E712
               .order_by(Alert.timestamp.desc()).limit(500).all())
-    names = {u.id: u.first_name for u in
-             db.query(User).filter(User.id.in_({a.child_id for a in alerts})).all()} if alerts else {}
-    out = []
-    for a in alerts:
-        resp = AlertResponse.model_validate(a)
-        resp.child_first_name = names.get(a.child_id) or "Child"
-        resp.categories = [c for c in (a.categories or "bullying").split(",") if c]
-        resp.severity = a.severity or 2
-        out.append(resp)
-    return out
+    ids = list({a.child_id for a in alerts})
+    names = {u.id: u.first_name for u in db.query(User).filter(User.id.in_(ids)).all()} if ids else {}
+    # Built field by field: `categories` is stored as "a,b", and rows created before
+    # v2 have NULL severity/repeated, which model_validate() would reject.
+    return [
+        AlertResponse(
+            id=a.id, child_id=a.child_id, child_first_name=names.get(a.child_id) or "Child",
+            message_text=a.message_text, source_app=a.source_app, prob_bully=a.prob_bully,
+            is_bullying=bool(a.is_bullying),
+            categories=[c for c in (a.categories or "bullying").split(",") if c],
+            severity=a.severity or 2, sender=a.sender, repeated=bool(a.repeated),
+            timestamp=a.timestamp, is_read=bool(a.is_read),
+        )
+        for a in alerts
+    ]
 
 
 @router.put("/{alert_id}/read", status_code=200)

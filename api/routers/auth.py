@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 from ..database import get_db
 from ..models import User
@@ -15,7 +16,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 def register(body: RegisterRequest, db: Session = Depends(get_db)):
     if body.role not in ("guardian", "child"):
         raise HTTPException(400, "role must be 'guardian' or 'child'")
-    if db.query(User).filter(User.email == body.email).first():
+    if db.query(User).filter(func.lower(User.email) == body.email).first():
         raise HTTPException(409, "email already registered")
 
     user = User(
@@ -41,7 +42,7 @@ def register(body: RegisterRequest, db: Session = Depends(get_db)):
 @router.post("/login", response_model=TokenResponse,
              dependencies=[Depends(rate_limit("login", 10, 300))])
 def login(body: LoginRequest, db: Session = Depends(get_db)):
-    user = db.query(User).filter(User.email == body.email.strip().lower()).first()
+    user = db.query(User).filter(func.lower(User.email) == body.email.strip().lower()).first()
     if not user or not verify_password(body.password, user.password_hash):
         raise HTTPException(401, "invalid credentials")
 

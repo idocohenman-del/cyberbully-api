@@ -26,7 +26,10 @@ Runtime → Change runtime type → **T4 GPU**, then run all cells top to bottom
 
 code(r"""# 1. GPU, Drive, settings
 MODEL_CHOICE = 'roberta'   # 'roberta' (cardiffnlp/twitter-roberta-base) or 'deberta' (microsoft/deberta-v3-base, ~1.7x slower)
-import torch, os, sys, subprocess
+MAX_TRAIN_ROWS = 160_000   # keeps a T4 run <= ~40 min; Civil Comments 'safe' rows are cut first if exceeded
+import torch, os, sys, subprocess, time
+T0 = time.time()
+def log(*a): print(f'[{(time.time() - T0) / 60:5.1f} min]', *a, flush=True)
 assert torch.cuda.is_available(), 'Runtime -> Change runtime type -> T4 GPU'
 print(torch.cuda.get_device_name(0))
 from google.colab import drive
@@ -35,10 +38,20 @@ PROJECT = '/content/drive/MyDrive/CyberBullying_2.0'
 DATA = f'{PROJECT}/data'
 OUT  = f'{PROJECT}/models/{MODEL_CHOICE}_v2_2'
 OLD_MODEL = f'{PROJECT}/models/distilbert_colab/distilbert_cyberbullying'
+PREV_MODEL = f'{PROJECT}/models/roberta_v2_1'
 os.makedirs(OUT, exist_ok=True)
-pk = ['transformers>=4.44', 'accelerate', 'openpyxl', 'datasets', 'datasketch']
-if MODEL_CHOICE == 'deberta': pk += ['sentencepiece', 'protobuf']
-subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-q'] + pk)
+def pip(*pk):
+    try:
+        subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-q', *pk]); return True
+    except Exception as e:
+        print('pip install failed for', pk, type(e).__name__); return False
+pip('transformers>=4.44', 'accelerate', 'openpyxl', 'datasets')
+HAVE_DSK = pip('datasketch')
+if HAVE_DSK:
+    try: import datasketch
+    except Exception: HAVE_DSK = False
+print('near-duplicate grouping:', 'MinHash LSH (datasketch)' if HAVE_DSK else 'FALLBACK: exact + normalized-text grouping')
+if MODEL_CHOICE == 'deberta': assert pip('sentencepiece', 'protobuf'), 'DeBERTa needs sentencepiece'
 print(sorted(os.listdir(DATA)))""")
 
 code(r"""# 2. Test sets + written teen-chat data (from the GitHub branch)
@@ -63,39 +76,67 @@ code(r"""# 4. Civil Comments (Google, ~1.8M news comments, crowd-rated 0-1 per a
 # Domain note: news-site comments, adult register - useful for real insults / identity attacks / threats,
 # not teen chat. Caps keep it from dominating.
 from datasets import load_dataset
-cc = load_dataset('google/civil_comments', split='train').to_pandas()
-cc = cc[cc.text.str.len().between(3, 300)]
 CC_MAP = {'insult': 'insult', 'identity_attack': 'identity_hate', 'threat': 'threat', 'sexual_explicit': 'sexual'}
-pos = np.column_stack([cc[k].values >= 0.5 for k in CC_MAP])
-cc['cat'] = ['|'.join(c for c, p in zip(CC_MAP.values(), row) if p) for row in pos]
-cc.loc[(cc.cat == '') & (cc.toxicity < 0.05), 'cat'] = 'safe'
-cc = cc[cc.cat != '']
-rng = np.random.default_rng(0)
-def take(mask, n): idx = np.flatnonzero(mask.values); return cc.iloc[rng.permutation(idx)[:n] if n else idx]
-has = lambda c: cc.cat.str.contains(c)
-parts = [take(has('threat'), None), take(has('sexual') & ~has('threat'), None),
-         take(has('identity_hate') & ~has('threat|sexual'), 18000),
-         take((cc.cat == 'insult'), 24000), take(cc.cat == 'safe', 30000)]
-civil = pd.concat(parts).drop_duplicates('text')[['text', 'cat']].assign(source='civil')
-print('civil comments:', len(civil)); print(civil.cat.str.split('|').explode().value_counts().to_string())""")
+CAPS = {'threat': 10**9, 'sexual': 10**9, 'identity_hate': 18000, 'insult': 24000, 'safe': 30000}
+def cc_label(r):
+    cs = [c for k, c in CC_MAP.items() if (r[k] or 0) >= 0.5]
+    return '|'.join(cs) if cs else ('safe' if (r['toxicity'] or 0) < 0.05 else '')
+def bucket(cat):   # which cap a row counts against
+    for b in ['threat', 'sexual', 'identity_hate', 'insult']:
+        if b in cat: return b
+    return 'safe'
+civil = pd.DataFrame(columns=['text', 'cat', 'source'])
+try:
+    log('Civil Comments: full download ...')
+    cc = load_dataset('google/civil_comments', split='train').to_pandas()
+    log('loaded', len(cc), 'rows')
+    cc = cc[cc.text.str.len().between(3, 300)]
+    pos = np.column_stack([cc[k].fillna(0).values >= 0.5 for k in CC_MAP])
+    cc['cat'] = ['|'.join(c for c, p in zip(CC_MAP.values(), row) if p) for row in pos]
+    cc.loc[(cc.cat == '') & (cc.toxicity < 0.05), 'cat'] = 'safe'
+    cc = cc[cc.cat != ''].sample(frac=1, random_state=0)
+    cc['b'] = cc.cat.map(bucket)
+    civil = pd.concat([g.head(CAPS[b]) for b, g in cc.groupby('b')])[['text', 'cat']].assign(source='civil')
+    del cc
+except Exception as e:
+    log('full load failed (', type(e).__name__, e, ') -> streaming fallback')
+    try:
+        got, rows = {b: 0 for b in CAPS}, []
+        stream = load_dataset('google/civil_comments', split='train', streaming=True).shuffle(seed=0, buffer_size=20000)
+        for i, r in enumerate(stream):
+            if i and i % 100_000 == 0: log(f'  streamed {i:,} rows, kept', got)
+            if i >= 1_200_000 or all(got[b] >= CAPS[b] for b in ['identity_hate', 'insult', 'safe']) and i > 600_000: break
+            t = r['text'] or ''
+            if not (3 <= len(t) <= 300): continue
+            c = cc_label(r)
+            if not c: continue
+            b = bucket(c)
+            if got[b] < CAPS[b]: got[b] += 1; rows.append((t, c))
+        civil = pd.DataFrame(rows, columns=['text', 'cat']).assign(source='civil')
+    except Exception as e2:
+        log('Civil Comments unavailable, continuing without it:', type(e2).__name__, e2)
+civil = civil.drop_duplicates('text')
+log('civil comments kept:', len(civil))
+if len(civil): print(civil.cat.str.split('|').explode().value_counts().to_string())""")
 
 code(r"""# 5. Gen-Z slang dictionary: its example sentences become SAFE hard negatives (slang used normally)
+genz = pd.DataFrame(columns=['text', 'cat', 'source'])
 try:
     gz = load_dataset('MLBtrio/genz-slang-dataset', split='train').to_pandas()
+    print(gz.columns.tolist(), len(gz))
+    BAD_DESC = re.compile(r'insult|derogat|offensive|mock|kill|suicid|\bdie\b|death|sex|hate|slur|racis|stupid|ugly|threat', re.I)
+    def harmful_like(t):
+        return bool(rr.SELF_HARM.search(t) or rr.THREAT.search(t) or rr.SEXUAL.search(t) or rr.SLUR.search(t)
+                    or rr.EXCLUSION.search(t) or (rr.INSULT.search(t) and rr.TARGET.search(t)) or rr.IDENTITY.search(t))
+    gz = gz.dropna(subset=['Example'])
+    desc = gz['Description'].fillna('') if 'Description' in gz else pd.Series('', index=gz.index)
+    keep = ~desc.str.contains(BAD_DESC) & ~gz.Example.astype(str).map(harmful_like)
+    genz = pd.DataFrame({'text': gz.Example[keep].astype(str).str.strip('"\' '), 'cat': 'safe', 'source': 'genz_slang'})
+    print('genz safe examples kept', len(genz), 'dropped', int((~keep).sum()))
 except Exception as e:
-    print('genz slang dataset unavailable:', type(e).__name__); gz = pd.DataFrame(columns=['Slang', 'Description', 'Example'])
-print(gz.columns.tolist(), len(gz))
-BAD_DESC = re.compile(r'insult|derogat|offensive|mock|kill|suicid|\bdie\b|death|sex|hate|slur|racis|stupid|ugly|threat', re.I)
-def harmful_like(t):
-    return bool(rr.SELF_HARM.search(t) or rr.THREAT.search(t) or rr.SEXUAL.search(t) or rr.SLUR.search(t)
-                or rr.EXCLUSION.search(t) or (rr.INSULT.search(t) and rr.TARGET.search(t)) or rr.IDENTITY.search(t))
-gz = gz.dropna(subset=['Example'])
-keep = ~gz.Description.fillna('').str.contains(BAD_DESC) & ~gz.Example.map(harmful_like)
-genz = pd.DataFrame({'text': gz.Example[keep].astype(str).str.strip('"\' '), 'cat': 'safe', 'source': 'genz_slang'})
-print('genz safe examples kept', len(genz), 'dropped', int((~keep).sum()))""")
+    print('WARNING: Gen-Z slang dataset skipped:', type(e).__name__, e)""")
 
 code(r"""# 6. Pool everything -> dedup -> group near-duplicates -> stratified 70/15/15 split
-from datasketch import MinHash, MinHashLSH
 syn_rows = pd.DataFrame({'text': synth.text,
                          'cat': ['|'.join(c for c, v in zip(CATS, to_vec(x)) if v) or 'safe' for x in synth.categories],
                          'source': synth.source})
@@ -107,26 +148,34 @@ pool = pool[pool.key.str.len() >= 3]
 n0 = len(pool)
 conflict = pool.groupby('key').cat.nunique()                 # same text, different labels -> drop all copies
 pool = pool[~pool.key.isin(conflict[conflict > 1].index)].drop_duplicates('key').reset_index(drop=True)
-print(f'pooled {n0} -> {len(pool)} after exact dedup / label conflicts')
+log(f'pooled {n0} -> {len(pool)} after exact dedup / label conflicts')
 
-PERMS = MinHash(num_perm=64, seed=1).permutations
-def mh(t):
-    g = {t[i:i+5] for i in range(max(1, len(t) - 4))}
-    m = MinHash(num_perm=64, permutations=PERMS); m.update_batch([x.encode() for x in g]); return m
-parent = list(range(len(pool)))
-def find(i):
-    while parent[i] != i: parent[i] = parent[parent[i]]; i = parent[i]
-    return i
-lsh = MinHashLSH(threshold=0.7, num_perm=64)
-for i, t in enumerate(pool.key):
-    m = mh(t)
-    for j in lsh.query(m): parent[find(i)] = find(j)
-    lsh.insert(i, m)
-pool['group'] = [find(i) for i in range(len(pool))]
-# anything that is a near-duplicate of a gold / gold_slang message leaves the pool entirely
-held = [key(t) for t in pd.concat([gold.text, gold_slang.text])]
-leak = {pool.group[j] for t in held for j in lsh.query(mh(t))}
-print('groups:', pool.group.nunique(), '| removed for gold/gold_slang similarity:', int(pool.group.isin(leak).sum()))
+if HAVE_DSK:
+    from datasketch import MinHash, MinHashLSH
+    PERMS = MinHash(num_perm=64, seed=1).permutations
+    def mh(t):
+        g = {t[i:i+5] for i in range(max(1, len(t) - 4))}
+        m = MinHash(num_perm=64, permutations=PERMS); m.update_batch([x.encode() for x in g]); return m
+    parent = list(range(len(pool)))
+    def find(i):
+        while parent[i] != i: parent[i] = parent[parent[i]]; i = parent[i]
+        return i
+    lsh = MinHashLSH(threshold=0.7, num_perm=64)
+    for i, t in enumerate(pool.key):
+        if i and i % 20_000 == 0: log(f'  near-dup grouping {i:,}/{len(pool):,}')
+        m = mh(t)
+        for j in lsh.query(m): parent[find(i)] = find(j)
+        lsh.insert(i, m)
+    pool['group'] = [find(i) for i in range(len(pool))]
+    held = [key(t) for t in pd.concat([gold.text, gold_slang.text])]
+    leak = {pool.group[j] for t in held for j in lsh.query(mh(t))}
+else:
+    # fallback: group rows whose normalized text matches after dropping digits and word order
+    coarse = lambda t: ' '.join(sorted(set(re.sub(r'\d+', '', key(t)).split())))
+    pool['group'] = pool.key.map(coarse).factorize()[0]
+    held = {coarse(t) for t in pd.concat([gold.text, gold_slang.text])}
+    leak = set(pool.group[pool.key.map(coarse).isin(held)])
+log('groups:', pool.group.nunique(), '| removed for gold/gold_slang similarity:', int(pool.group.isin(leak).sum()))
 pool = pool[~pool.group.isin(leak)].reset_index(drop=True)
 
 pool['primary'] = [c.split('|')[0] if c != 'safe' else 'safe' for c in pool.cat]
@@ -153,9 +202,16 @@ from transformers import (AutoTokenizer, AutoModelForSequenceClassification, Tra
                           EarlyStoppingCallback)
 tr = pool[pool.split == 'train']; dev = pool[pool.split == 'val'].reset_index(drop=True); test = pool[pool.split == 'test'].reset_index(drop=True)
 written = tr.source.str.startswith('syn_')
-train = pd.concat([tr, tr[written], tr[written]]).sample(frac=1, random_state=2).reset_index(drop=True)
+over = len(tr) + 2 * int(written.sum()) - MAX_TRAIN_ROWS
+if over > 0:   # cut Civil Comments 'safe' rows from TRAIN first (val/test untouched)
+    cs = tr.index[(tr.source == 'civil') & (tr.cat == 'safe')]
+    cut = min(over, max(0, len(cs) - 5000))
+    tr = tr.drop(pd.Series(cs).sample(cut, random_state=3)); written = tr.source.str.startswith('syn_')
+    log(f'train over {MAX_TRAIN_ROWS:,}: removed {cut:,} Civil Comments safe rows from train')
+copies = 2 if len(tr) + 2 * int(written.sum()) <= MAX_TRAIN_ROWS else 1   # still too big -> oversample x2 instead of x3
+train = pd.concat([tr] + [tr[written]] * copies).sample(frac=1, random_state=2).reset_index(drop=True)
 EPOCHS = 2 if (len(train) > 150_000 or MODEL_CHOICE == 'deberta') else 3
-print('train rows (after oversampling)', len(train), '| val', len(dev), '| test', len(test), '| epochs', EPOCHS)
+log('train rows (after oversampling)', len(train), '| val', len(dev), '| test', len(test), '| epochs', EPOCHS)
 
 BASE = {'roberta': 'cardiffnlp/twitter-roberta-base', 'deberta': 'microsoft/deberta-v3-base'}[MODEL_CHOICE]
 PREFIX = re.compile(r'^\s*[^:\n]{1,30}?:\s+(?=\S)')
@@ -186,7 +242,7 @@ args = TrainingArguments(output_dir='/content/ckpt', num_train_epochs=EPOCHS, pe
     save_total_limit=1, report_to='none', logging_steps=200, dataloader_num_workers=2)
 trainer = Trainer(model=model, args=args, train_dataset=DS(train), eval_dataset=DS(dev),
                   callbacks=[EarlyStoppingCallback(early_stopping_patience=2)])
-trainer.train()""")
+log('training ...'); trainer.train(); log('training done')""")
 
 code(r"""# 8. Per-category thresholds on VALIDATION only
 from sklearn.metrics import f1_score, precision_score, recall_score
@@ -204,6 +260,14 @@ for j, c in enumerate(CATS):
 print(TH)""")
 
 code(r"""# 9. Final report: test (in-distribution) vs gold vs gold_slang, plus the old DistilBERT
+DETAIL = {}
+def per_cat_detail(Yt, pred, flag, harmful, hn):
+    d = {c: {'P': precision_score(Yt[:, j], pred[:, j], zero_division=0), 'R': recall_score(Yt[:, j], pred[:, j], zero_division=0),
+             'F1': f1_score(Yt[:, j], pred[:, j], zero_division=0), 'n': int(Yt[:, j].sum())} for j, c in enumerate(CATS)}
+    d['_summary'] = {'macro_F1': np.mean([d[c]['F1'] for c in CATS]), 'harmful_recall': flag[harmful].mean(),
+                     'FP_safe': flag[~harmful].mean(), 'FP_hard_negative': flag[hn].mean() if hn.any() else np.nan}
+    return d
+
 def evaluate(df, labels_col):
     Yt = np.array([to_vec(x) for x in df[labels_col]]); harmful = Yt.max(1) == 1
     Pt = probs_for(list(df.text)); pred = np.column_stack([Pt[:, j] >= TH[c] for j, c in enumerate(CATS)])
@@ -215,12 +279,15 @@ def evaluate(df, labels_col):
     for j, c in enumerate(CATS):
         m = Yt[:, j] == 1
         r[f'  caught: {c}'] = pred[m, j].mean() if m.any() else np.nan
+    DETAIL[id(df)] = per_cat_detail(Yt, pred, flag, harmful, hn)
     return r, Pt, pred, flag
 
 test['labels'] = test.cat
 res_test, _, _, _ = evaluate(test, 'labels')
 res_gold, PG, predG, flagG = evaluate(gold, 'categories')
 res_slang, PS, predS, flagS = evaluate(gold_slang, 'categories')
+DET = {'test': DETAIL[id(test)], 'gold': DETAIL[id(gold)], 'gold_slang': DETAIL[id(gold_slang)]}
+log('evaluated test / gold / gold_slang')
 
 old_res = {}
 if os.path.exists(OLD_MODEL):
@@ -281,6 +348,55 @@ try:
     print('uploaded to https://huggingface.co/' + repo)
 except Exception as e:
     print('Hugging Face upload skipped:', type(e).__name__)""")
+
+
+code(r"""# 11. report.md: new model vs old DistilBERT vs roberta_v2_1 (if present)
+def md_table(df):
+    try: return df.to_markdown()
+    except Exception: return '```\n' + df.to_string() + '\n```'
+def fmt(x): return '—' if x is None or (isinstance(x, float) and np.isnan(x)) else f'{x:.3f}'
+models = {f'{MODEL_CHOICE}_v2_2': DET}
+# roberta_v2_1: same cleaner, its own thresholds. NOTE: its training data overlaps parts of the v2.2 test split.
+if os.path.exists(f'{PREV_MODEL}/config.json'):
+    log('scoring roberta_v2_1 for comparison ...')
+    ptok = AutoTokenizer.from_pretrained(PREV_MODEL); pm = AutoModelForSequenceClassification.from_pretrained(PREV_MODEL).cuda().eval()
+    pth = json.load(open(f'{PREV_MODEL}/thresholds.json'))
+    def prev_detail(df, col):
+        Yt = np.array([to_vec(x) for x in df[col]]); h = Yt.max(1) == 1
+        hn = df['hard_negative'].fillna(0).astype(bool).values if 'hard_negative' in df else np.zeros(len(df), bool)
+        out = []
+        for i in range(0, len(df), 256):
+            e = ptok([clean(t) for t in df.text[i:i+256]], truncation=True, max_length=96, padding=True, return_tensors='pt').to('cuda')
+            with torch.no_grad(): out.append(torch.sigmoid(pm(**e).logits).cpu().numpy())
+        Pp = np.vstack(out); pred = np.column_stack([Pp[:, j] >= pth.get(c, 0.5) for j, c in enumerate(CATS)])
+        return per_cat_detail(Yt, pred, pred.any(1), h, hn)
+    models['roberta_v2_1'] = {'test': prev_detail(test, 'labels'), 'gold': prev_detail(gold, 'categories'),
+                              'gold_slang': prev_detail(gold_slang, 'categories')}
+    del pm; torch.cuda.empty_cache()
+else:
+    print('roberta_v2_1 not found at', PREV_MODEL, '- skipped in report')
+
+L = [f'# CyberBully Guard {MODEL_CHOICE}_v2_2 report', '', f'Base model `{BASE}` · train rows {len(train):,} · epochs {EPOCHS} · thresholds (from validation) `{TH}`', '',
+     '## Rows per split', '', md_table(split_table), '']
+L += ['## Summary', '', '| model | set | macro F1 | harmful caught | FP on safe | FP on hard negatives |', '|---|---|---|---|---|---|']
+for mname, det in models.items():
+    for sname, d in det.items():
+        x = d['_summary']; L.append(f"| {mname} | {sname} | {fmt(x['macro_F1'])} | {fmt(x['harmful_recall'])} | {fmt(x['FP_safe'])} | {fmt(x['FP_hard_negative'])} |")
+for name, r in old_res.items():   # old model is binary: no per-category precision
+    L.append(f"| old DistilBERT | {name.split(': ')[1]} | — | {fmt(r['Harmful messages caught'])} | {fmt(r['Safe messages wrongly flagged'])} | {fmt(r['Friendly banter wrongly flagged'])} |")
+for sname in ['test', 'gold', 'gold_slang']:
+    L += ['', f'## Per category: {sname}', '', '| category | n | ' + ' | '.join(f'{m} P / R / F1' for m in models) + ' |',
+          '|---|---|' + '---|' * len(models)]
+    for c in CATS:
+        L.append(f"| {c} | {DET[sname][c]['n']} | " + ' | '.join(
+            f"{fmt(models[m][sname][c]['P'])} / {fmt(models[m][sname][c]['R'])} / {fmt(models[m][sname][c]['F1'])}" for m in models) + ' |')
+L += ['', 'Notes: test = in-distribution 15% split (same sources as training). gold / gold_slang = held-out written teen chat, '
+      'never used for training or tuning. Civil Comments are news-site comments (adult register). '
+      'roberta_v2_1 saw some of the v2.2 test-split sources during its own training, so its test column is optimistic.']
+os.makedirs(f'{PROJECT}/models/roberta_v2_2', exist_ok=True)
+for path in {f'{OUT}/report.md', f'{PROJECT}/models/roberta_v2_2/report.md'}:
+    open(path, 'w').write('\n'.join(L))
+print('\n'.join(L)); log('report written to', OUT)""")
 
 nb = {"nbformat": 4, "nbformat_minor": 5,
       "metadata": {"accelerator": "GPU", "colab": {"gpuType": "T4"},

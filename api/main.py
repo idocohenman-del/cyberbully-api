@@ -65,7 +65,7 @@ async def lifespan(app: FastAPI):
     try:
         _classifier._get_predictor()
         log.info("Model loaded and ready.")
-    except FileNotFoundError as exc:
+    except Exception as exc:  # keep auth/family/alerts up; /health shows model_ready=false
         log.warning("Model not loaded at startup: %s", exc)
 
     yield
@@ -89,4 +89,5 @@ def health():
     return {
         "status":      "ok",
         "model_ready": _classifier.is_model_ready(),
+        "model_source": _classifier.model_source(public=True),
     }

@@ -7,14 +7,22 @@ Supports two kinds of model folders (or Hugging Face Hub repos):
 * the new multi-label model, whose config.json has
   problem_type == "multi_label_classification" and one label per category
   (insult, exclusion, threat, sexual, self_harm, identity_hate).
-  An optional thresholds.json next to the weights holds a calibrated
-  threshold per category.
+  thresholds.json next to the weights holds a calibrated threshold per
+  category. If it is missing, every category falls back to 0.5 (with a
+  warning in the log) instead of crashing.
 
 Every prediction returns the same shape, so the routes do not care which
 model is loaded:
 
     {"prob_bully": float, "categories": {name: prob}, "flagged": [names],
      "severity": 0-3}
+
+Environment knobs (all optional):
+    HF_TOKEN                   token for a private Hugging Face repo
+    HF_HOME                    download cache (on Render: /data/hf, the persistent disk)
+    MAX_LENGTH                 tokenizer max_length; default 96 for multi-label (as trained), 128 binary
+    BULLY_THRESHOLD            binary (old DistilBERT) threshold, default 0.85
+    BULLY_THRESHOLD_<CATEGORY> override one multi-label threshold, e.g. BULLY_THRESHOLD_INSULT=0.6
 """
 import json
 import logging
@@ -37,13 +45,17 @@ BASE_SEVERITY = {
 }
 
 DEFAULT_THRESHOLD = 0.5
+MILD_LEVEL = 0.35          # below threshold but leaning harmful -> severity 1 (never alerts alone)
 BINARY_THRESHOLD = float(os.getenv("BULLY_THRESHOLD", "0.85"))
+MULTI_MAX_LENGTH = 96      # the v2 notebooks train and calibrate with max_length=96
+BINARY_MAX_LENGTH = 128    # the old DistilBERT was trained with 128
 
 # "Dana: you're so..." or "Dana @ Class 7B: ..." at the start of a notification
 _SENDER_PREFIX = re.compile(r"^\s*[^:\n]{1,30}?:\s+(?=\S)")
 _URL = re.compile(r"https?://\S+|www\.\S+")
 _MENTION = re.compile(r"@\w+")
 _REPEAT = re.compile(r"(.)\1{3,}")
+_GENERIC_LABEL = re.compile(r"^LABEL_\d+$")
 
 
 def clean(text: str, strip_sender: bool = True) -> str:
@@ -52,6 +64,7 @@ def clean(text: str, strip_sender: bool = True) -> str:
     Unlike the old cleaner this keeps punctuation and emoji (they carry tone),
     and only removes things that add noise: URLs, @handles, the "Name: "
     prefix that messaging apps add to notifications, and long letter runs.
+    Must stay identical to clean() in the training notebooks.
     """
     if not isinstance(text, str):
         return ""
@@ -63,34 +76,164 @@ def clean(text: str, strip_sender: bool = True) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
-class Predictor:
-    def __init__(self, source: str):
-        import torch
-        from transformers import AutoModelForSequenceClassification, AutoTokenizer
+# ── pure helpers (no torch; unit-tested in tests/test_predictor.py) ───────────
 
+def labels_from_config(cfg) -> list:
+    """Label names in logit order. Tolerates string keys in id2label and, for a
+    6-label model saved without names (LABEL_0..LABEL_5), assumes CATEGORIES order."""
+    id2label = {int(k): v for k, v in (getattr(cfg, "id2label", None) or {}).items()}
+    n = int(getattr(cfg, "num_labels", len(id2label)))
+    labels = [id2label.get(i, f"LABEL_{i}") for i in range(n)]
+    if n == len(CATEGORIES) and all(_GENERIC_LABEL.match(l) for l in labels):
+        log.warning("config.json has no label names; assuming the training order %s", CATEGORIES)
+        labels = list(CATEGORIES)
+    return labels
+
+
+def is_multi_label(cfg, labels) -> bool:
+    if getattr(cfg, "problem_type", None) == "multi_label_classification":
+        return True
+    # problem_type lost (e.g. config re-saved by hand) but the labels are our categories
+    if len(labels) > 2 and set(labels) <= set(CATEGORIES):
+        log.warning("problem_type is %r but labels are categories: treating as multi-label",
+                    getattr(cfg, "problem_type", None))
+        return True
+    return False
+
+
+def parse_thresholds(raw, labels) -> dict:
+    """Turn the content of thresholds.json into {label: threshold}.
+
+    Accepts {"insult": 0.42, ...} or {"thresholds": {...}} (metrics.json style).
+    Unknown keys and bad values are ignored with a warning; labels the file
+    does not mention get DEFAULT_THRESHOLD.
+    """
+    if isinstance(raw, dict) and isinstance(raw.get("thresholds"), dict):
+        raw = raw["thresholds"]
+    out = {lab: DEFAULT_THRESHOLD for lab in labels}
+    if not isinstance(raw, dict):
+        log.warning("thresholds.json is not a JSON object; using %.2f for every category",
+                    DEFAULT_THRESHOLD)
+        return out
+    unknown = sorted(set(raw) - set(labels))
+    if unknown:
+        log.warning("thresholds.json has keys the model does not output, ignored: %s", unknown)
+    missing = [lab for lab in labels if lab not in raw]
+    if missing:
+        log.warning("thresholds.json has no value for %s; using %.2f", missing, DEFAULT_THRESHOLD)
+    for lab in labels:
+        if lab not in raw:
+            continue
+        try:
+            v = float(raw[lab])
+        except (TypeError, ValueError):
+            v = -1.0
+        if 0.0 < v < 1.0:
+            out[lab] = v
+        else:
+            log.warning("threshold for %s is %r (must be between 0 and 1); using %.2f",
+                        lab, raw[lab], DEFAULT_THRESHOLD)
+    return out
+
+
+def env_threshold_overrides(thresholds: dict) -> dict:
+    """BULLY_THRESHOLD_<CATEGORY>=0.6 on Render overrides one category without retraining."""
+    out = dict(thresholds)
+    for lab in out:
+        v = os.getenv(f"BULLY_THRESHOLD_{lab.upper()}")
+        if v:
+            try:
+                f = float(v)
+                if 0.0 < f < 1.0:
+                    out[lab] = f
+                    log.info("threshold for %s overridden by env: %.2f", lab, f)
+                    continue
+            except ValueError:
+                pass
+            log.warning("ignoring BULLY_THRESHOLD_%s=%r (must be between 0 and 1)", lab.upper(), v)
+    return out
+
+
+def load_thresholds(source: str, labels, token=None, cache_dir=None) -> dict:
+    """thresholds.json from a local model folder or a (possibly private) Hub repo.
+    Never raises: anything wrong means 0.5 per category plus a logged warning."""
+    raw = None
+    where = None
+    local = Path(source)
+    try:
+        if local.is_dir():
+            f = local / "thresholds.json"
+            if f.exists():
+                raw, where = json.loads(f.read_text(encoding="utf-8")), str(f)
+        else:
+            from huggingface_hub import hf_hub_download
+
+            path = hf_hub_download(source, "thresholds.json", cache_dir=cache_dir, token=token)
+            raw, where = json.loads(Path(path).read_text(encoding="utf-8")), f"{source}/thresholds.json"
+    except Exception as exc:  # missing file, 401 on a private repo without token, bad JSON...
+        log.warning("could not read thresholds.json from %s (%s: %s)", source, type(exc).__name__, exc)
+        raw = None
+    if raw is None:
+        log.warning("thresholds.json not found for %s: using %.2f for every category",
+                    source, DEFAULT_THRESHOLD)
+        return env_threshold_overrides({lab: DEFAULT_THRESHOLD for lab in labels})
+    log.info("thresholds loaded from %s", where)
+    return env_threshold_overrides(parse_thresholds(raw, labels))
+
+
+def verdict_multi(cats: dict, thresholds: dict) -> dict:
+    """Probabilities per category -> flagged categories + severity 0-3."""
+    flagged = [c for c, p in cats.items() if p >= thresholds.get(c, DEFAULT_THRESHOLD)]
+    severity = max((BASE_SEVERITY.get(c, 2) for c in flagged), default=0)
+    top = max(cats.values(), default=0.0)
+    # Below threshold but clearly leaning one way: mild, never alerts on its own.
+    if not flagged and top >= MILD_LEVEL:
+        severity = 1
+    return {"prob_bully": float(top), "categories": cats, "flagged": flagged, "severity": severity}
+
+
+def verdict_binary(p_bully: float, threshold: float = None) -> dict:
+    threshold = BINARY_THRESHOLD if threshold is None else threshold
+    flagged = ["bullying"] if p_bully >= threshold else []
+    return {"prob_bully": float(p_bully), "categories": {"bullying": float(p_bully)},
+            "flagged": flagged, "severity": 2 if flagged else 0}
+
+
+# ── the model wrapper ─────────────────────────────────────────────────────────
+
+class Predictor:
+    def __init__(self, source: str, token: str = None, model=None, tokenizer=None):
+        """source: local folder or Hub repo id. model/tokenizer can be injected (tests)."""
         cache = os.getenv("HF_HOME") or None
-        self._tok = AutoTokenizer.from_pretrained(source, cache_dir=cache)
-        self._model = AutoModelForSequenceClassification.from_pretrained(source, cache_dir=cache)
-        self._model.eval()
-        torch.set_num_threads(max(1, os.cpu_count() or 1))
+        token = token if token is not None else (os.getenv("HF_TOKEN", "").strip() or None)
+        if model is None or tokenizer is None:
+            import torch
+            from transformers import AutoModelForSequenceClassification, AutoTokenizer
+
+            kw = {"cache_dir": cache}
+            if token:
+                kw["token"] = token   # private Hub repo
+            tokenizer = AutoTokenizer.from_pretrained(source, **kw)
+            model = AutoModelForSequenceClassification.from_pretrained(source, **kw)
+            model.eval()
+            torch.set_num_threads(max(1, os.cpu_count() or 1))
+        self._tok, self._model = tokenizer, model
 
         cfg = self._model.config
-        self.multi_label = getattr(cfg, "problem_type", None) == "multi_label_classification"
-        self.labels = [cfg.id2label[i] for i in range(cfg.num_labels)]
-        self.thresholds = {c: DEFAULT_THRESHOLD for c in self.labels}
-        th_file = Path(source) / "thresholds.json"
-        if th_file.exists():
-            self.thresholds.update(json.loads(th_file.read_text()))
+        self.labels = labels_from_config(cfg)
+        self.multi_label = is_multi_label(cfg, self.labels)
+        default_len = MULTI_MAX_LENGTH if self.multi_label else BINARY_MAX_LENGTH
+        self.max_length = int(os.getenv("MAX_LENGTH", default_len))
+        if self.multi_label:
+            unknown = [l for l in self.labels if l not in CATEGORIES]
+            if unknown:
+                log.warning("model outputs labels the app does not know: %s (severity 2 assumed)", unknown)
+            self.thresholds = load_thresholds(source, self.labels, token=token, cache_dir=cache)
         else:
-            try:  # thresholds.json stored in a Hub repo
-                from huggingface_hub import hf_hub_download
-
-                path = hf_hub_download(source, "thresholds.json", cache_dir=cache)
-                self.thresholds.update(json.loads(Path(path).read_text()))
-            except Exception:
-                pass
-        log.info("Model loaded from %s (%s, labels=%s)", source,
-                 "multi-label" if self.multi_label else "binary", self.labels)
+            self.thresholds = {}
+        log.info("Model loaded from %s (%s, labels=%s, max_length=%d, thresholds=%s)", source,
+                 "multi-label" if self.multi_label else "binary", self.labels, self.max_length,
+                 self.thresholds or f"binary {BINARY_THRESHOLD}")
 
     def predict(self, text: str) -> dict:
         import torch
@@ -99,23 +242,14 @@ class Predictor:
         if not cleaned:
             return {"prob_bully": 0.0, "categories": {}, "flagged": [], "severity": 0}
 
-        enc = self._tok(cleaned, return_tensors="pt", truncation=True, max_length=128)
+        enc = self._tok(cleaned, return_tensors="pt", truncation=True, max_length=self.max_length)
         with torch.no_grad():
             logits = self._model(**enc).logits[0]
 
         if not self.multi_label:
             probs = torch.softmax(logits, dim=-1).tolist()
-            p = float(probs[1])
-            flagged = ["bullying"] if p >= BINARY_THRESHOLD else []
-            return {"prob_bully": p, "categories": {"bullying": p},
-                    "flagged": flagged, "severity": 2 if flagged else 0}
+            return verdict_binary(float(probs[1]))
 
         probs = torch.sigmoid(logits).tolist()
         cats = {lab: float(p) for lab, p in zip(self.labels, probs)}
-        flagged = [c for c, p in cats.items() if p >= self.thresholds.get(c, DEFAULT_THRESHOLD)]
-        severity = max((BASE_SEVERITY.get(c, 2) for c in flagged), default=0)
-        # Below threshold but clearly leaning one way: mild, never alerts on its own.
-        if not flagged and max(cats.values(), default=0) >= 0.35:
-            severity = 1
-        return {"prob_bully": max(cats.values(), default=0.0), "categories": cats,
-                "flagged": flagged, "severity": severity}
+        return verdict_multi(cats, self.thresholds)

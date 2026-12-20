@@ -28,3 +28,4 @@ data/
 config/*.csv
 config/*.xlsx
 model/classifier.pkl
+.server_secrets.json

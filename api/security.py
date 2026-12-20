@@ -12,7 +12,11 @@ from fastapi import HTTPException, Request
 # the child's account has to match) but a database leak doesn't expose them.
 # Only the last 3 digits are kept in clear, for display.
 
-_ID_KEY = (os.getenv("ID_HMAC_KEY") or os.getenv("JWT_SECRET") or "dev-only-key").encode()
+from .secrets_store import get_secret
+
+# ID_HMAC_KEY from the environment, else a random one stored beside the database.
+# Never the public "dev-only-key" default: that would make the hashes trivially reversible.
+_ID_KEY = get_secret("ID_HMAC_KEY").encode()
 
 
 def id_hash(id_number: str) -> str:

@@ -28,11 +28,19 @@ THREAT = re.compile(
     r"(i'?ll|i will) (leak|post|share|expose) (your|ur)|(you|u) better (watch|be careful|sleep with one eye)|"
     r"(gonna|going to) (shoot|stab|bomb))", F)
 
+# Sexual = sexual requests, acts, sexualised body talk, sextortion. Misogynist slurs
+# used as insults ("slut", "whore", "hoe") are NOT sexual harassment on their own:
+# they go to insult (+ identity_hate when aimed at women/girls as a group).
 SEXUAL = re.compile(
-    r"\b(send (me )?(nudes|pics|a pic|noods|a selfie in bed)|nudes?|noods|"
-    r"(show|flash) (me )?(your|ur) (body|tits|boobs|ass)|sexy|horny|"
-    r"(suck|lick) (my|ur|your) |(tits|boobs|dick|cock|pussy|cum)\b|"
-    r"(slut|whore|thot|hoe)s?\b|rape (you|u)\b|i('?ll| will) leak (your|ur) (pics|nudes))", F)
+    r"\b(send (me )?(nudes|pics|a pic|noods|a selfie in bed|something spicy)|nudes|noods|"
+    r"(show|flash) (me )?(your|ur) (body|tits|boobs|ass)|horny|"
+    r"(suck|lick) (my|ur|your) (dick|cock|balls|tits|pussy)|"
+    r"(i'?ll|i will|gonna) (leak|post|share) (your|ur) (pics|nudes|photos)|"
+    r"rape (you|u|her|your)|(touch|grab) (your|ur) (body|ass|boobs|tits)|"
+    r"what are (you|u) wearing|(you|u) look (so )?(sexy|hot) in (that|bed))\b", F)
+
+SLUR = re.compile(r"\b(slut|whore|thot|hoe|skank|bimbo)s?\b", F)
+GENDER_GROUP = re.compile(r"\b(women|girls|females|ladies|feminists?)\b", F)
 
 EXCLUSION = re.compile(
     r"\b((nobody|no one|no1|no body) (likes|wants|loves|invited|cares about|talks to) (you|u)|"
@@ -70,6 +78,10 @@ def relabel(text: str, source_cat: str) -> list:
         cats.append("sexual")
     if EXCLUSION.search(t):
         cats.append("exclusion")
+    if SLUR.search(t) and source_cat != "safe":
+        cats.append("insult")
+        if GENDER_GROUP.search(t):
+            cats.append("identity_hate")
     if source_cat != "safe" and IDENTITY.search(t) and (source_cat == "identity_hate" or INSULT.search(t)):
         cats.append("identity_hate")
     elif source_cat == "identity_hate" and not cats:

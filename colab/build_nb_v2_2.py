@@ -153,10 +153,9 @@ log(f'pooled {n0} -> {len(pool)} after exact dedup / label conflicts')
 
 if HAVE_DSK:
     from datasketch import MinHash, MinHashLSH
-    PERMS = MinHash(num_perm=64, seed=1).permutations
-    def mh(t):
+    def mh(t):   # same seed -> same permutations; no hand-copied permutations (datasketch >= 2 rejects that)
         g = {t[i:i+5] for i in range(max(1, len(t) - 4))}
-        m = MinHash(num_perm=64, permutations=PERMS); m.update_batch([x.encode() for x in g]); return m
+        m = MinHash(num_perm=64, seed=1); m.update_batch([x.encode() for x in g]); return m
     parent = list(range(len(pool)))
     def find(i):
         while parent[i] != i: parent[i] = parent[parent[i]]; i = parent[i]

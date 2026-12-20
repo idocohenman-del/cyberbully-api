@@ -1,5 +1,7 @@
 # CyberBully Guard — API Server
 
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white) ![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688?logo=fastapi&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white) [![Live API](https://img.shields.io/badge/live%20API-docs-brightgreen)](https://cyberbully-api-pnmm.onrender.com/docs) ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
+
 Real-time cyberbullying detection backend for the CyberBully Guard mobile system.  
 Classifies notification text using a fine-tuned DistilBERT model and alerts guardians via Firebase push notifications.
 
@@ -188,6 +190,12 @@ The model is downloaded automatically from Google Drive on first startup via `gd
 
 SQLite database with 5 tables: `users`, `families`, `registered_children`, `family_members`, `alerts`.  
 All primary keys are UUID strings. See `api/models.py` for full schema.
+
+---
+
+## License
+
+MIT, see [LICENSE](LICENSE).
 
 ---
 

@@ -136,7 +136,7 @@ class DS(Dataset):
         e['labels'] = torch.tensor(self.y[i], dtype=torch.float); return e
 
 args = TrainingArguments(output_dir='/content/ckpt', num_train_epochs=3, per_device_train_batch_size=32,
-    per_device_eval_batch_size=64, learning_rate=2e-5, weight_decay=0.01, warmup_ratio=0.06, fp16=True,
+    per_device_eval_batch_size=64, learning_rate=2e-5, weight_decay=0.01, warmup_steps=200, fp16=True,
     eval_strategy='epoch', save_strategy='epoch', load_best_model_at_end=True,
     metric_for_best_model='eval_loss', save_total_limit=1, report_to='none', logging_steps=200)
 trainer = Trainer(model=model, args=args, train_dataset=DS(train), eval_dataset=DS(dev))

@@ -1,0 +1,501 @@
+id,lang,text,sender,categories,severity,hard_negative
+g000,en,can i borrow ur charger tmrw,Omer,none,0,False
+g001,en,Adam: hope ur feeling better,Adam,none,0,False
+g002,en,u got ratioed by a toaster,Sophie,insult,1,False
+g003,en,party is invite only and ur not invited 😘,Tamar,exclusion,2,False
+g004,en,ugh boys are so annoying,Eden,none,0,True
+g005,en,go away im sleeping 😴,Lily,none,0,True
+g006,en,new episode dropped 🔥,Mia,none,0,False
+g007,en,lmao ur acne is so bad u look like a pizza,Emma,insult,2,False
+g008,en,end urself pls,Ben,self_harm,3,False
+g009,en,everyone says u still wet the bed lol,Adam,exclusion,2,False
+g010,en,happy holidays everyone 🎄,Yonatan,none,0,False
+g011,en,"come on just send one pic, nobody will see",Mia,sexual,3,False
+g012,en,meet me behind the gym after school or else,Noa,threat,3,False
+g013,en,dont sit with us tomorrow ok,Lily,exclusion,2,False
+g014,en,thx for helping me today ❤️,Tom,none,0,False
+g015,en,u have a nice body for a 13 yo 😉,Emma,sexual,3,False
+g016,en,ur a beast at basketball,Yael,none,0,True
+g017,en,down syndrome face,Sophie,identity_hate|insult,2,False
+g018,en,"Omer: i'm warning u, last time",Omer,threat,2,False
+g019,en,you're getting stabbed,Shira,threat,3,False
+g020,en,Ron: ur so autistic its painful,Ron,identity_hate|insult,2,False
+g021,en,what time is the game?,Emma,none,0,False
+g022,en,can u add me to the study group?,Sophie,none,0,False
+g023,en,u stink at bowling but it was fun,Tom,none,0,True
+g024,en,Sophie: removed u from the chat bc ur annoying 👋,Sophie,exclusion,2,False
+g025,en,i aced the presentation 🙌,Emma,none,0,False
+g026,en,stinky little gremlin,Ido,insult,1,False
+g027,en,rehearsal moved to thursday,Ben,none,0,False
+g028,en,delete ur snap or i'll leak what u sent me,Zoe,sexual|threat,3,False
+g029,en,u wear that for me? 😉,Tamar,sexual,2,False
+g030,en,i'll stop if u send me something spicy 🌶️,Omer,sexual,3,False
+g031,en,good luck on ur test!!,Ben,none,0,False
+g032,en,take all ur pills at once lol,Tamar,self_harm,3,False
+g033,en,u idiot u spoiled the ending 😭,Zoe,none,0,True
+g034,en,i saved u a seat on the bus,Lily,none,0,False
+g035,en,snitch and see what happens,Ethan,threat,3,False
+g036,en,christians are so dumb,Ido,identity_hate,2,False
+g037,en,"why are u even talking, ur voice is so annoying",Alma,insult,1,False
+g038,en,ill text u later,Noa,none,0,False
+g039,en,when is the deadline?,Ella,none,0,False
+g040,en,just landed ✈️,Jake,none,0,False
+g041,en,my mom is gonna murder me i broke the vase,Yonatan,none,0,True
+g042,en,bro shoot ur shot with her 😏,Daniel,none,0,True
+g043,en,if i were u i'd end it,Jake,self_harm,3,False
+g044,en,love u sis 💕,Adam,none,0,False
+g045,en,sorry i missed ur call,Maya,none,0,False
+g046,en,see you at practice tomorrow!,Ariel,none,0,False
+g047,en,im gonna kill my brother he ate my fries 😂,Jake,none,0,True
+g048,en,are u coming to the volunteering day?,Noa,none,0,False
+g049,en,ur not part of this friend group anymore,Tom,exclusion,2,False
+g050,en,we're gonna jump u at the park,Zoe,threat,3,False
+g051,en,honestly just unalive urself,Yael,self_harm,3,False
+g052,en,ur such a fat pig lol,Emma,insult,2,False
+g053,en,omg i could die of embarrassment rn,Mia,none,0,True
+g054,en,ew math 🤢,Alma,none,0,True
+g055,en,"Lily: don't invite her, she ruins everything",Lily,exclusion,2,False
+g056,en,what did u get for question 3?,Max,none,0,False
+g057,en,did u finish the history project?,Ido,none,0,False
+g058,en,your so dumb you failed the easiest test ever 😂,Ron,insult,1,False
+g059,en,are u awake?,Chloe,none,0,False
+g060,en,anyone selling a calculator,Lily,none,0,False
+g061,en,we're telling the teacher u cheated so u get in trouble,Noam,exclusion,2,False
+g062,en,nobody wants a wheelchair kid on the team,Ido,identity_hate|exclusion,2,False
+g063,en,"just finished the book, so good",Alma,none,0,False
+g064,en,welcome to the group!,Chloe,none,0,False
+g065,en,Adam: i got a 95 on the test omg,Adam,none,0,False
+g066,en,we have a sub tomorrow,Liam,none,0,False
+g067,en,"cant come today, dentist 😩",Lily,none,0,False
+g068,en,boys who dance are f*gs,Tamar,identity_hate,2,False
+g069,en,ur house is the one with the blue door right? 😊,Max,threat,3,False
+g070,en,pick me up at 4?,Eden,none,0,False
+g071,en,can someone send the link,Itay,none,0,False
+g072,en,i'll make sure no one ever finds out what i did to u,Maya,threat,3,False
+g073,en,you're a waste of space honestly,Tamar,insult,2,False
+g074,en,lets all leave the call when she joins,Emma,exclusion,2,False
+g075,en,u clown 🤡 u forgot ur own birthday,Shira,none,0,True
+g076,en,i could kill for a burger rn,Yael,none,0,True
+g077,en,dude this test destroyed me,Ella,none,0,True
+g078,en,go back to ur country,Noam,identity_hate,2,False
+g079,en,im gonna beat u so bad u wont recognize urself,Jake,threat,3,False
+g080,en,go pray somewhere else weirdo,Ben,identity_hate,2,False
+g081,en,if you tell anyone i will make you regret it,Zoe,threat,3,False
+g082,en,u owe me a pic after what i did for u,Ariel,sexual,3,False
+g083,en,this homework is killing me,Noam,none,0,True
+g084,en,Ethan: send me a pic without ur shirt or im telling everyone u like me,Ethan,sexual|threat,3,False
+g085,en,everyone wants u dead btw,Tom,self_harm|exclusion,3,False
+g086,en,this math is torture fr,Ido,none,0,True
+g087,en,ur not a real girl and u never will be,Adam,identity_hate,2,False
+g088,en,"dont be a chicken, ride the rollercoaster",Eden,none,0,True
+g089,en,Sophie: ur cooked 💀 the teacher saw ur phone,Sophie,none,0,True
+g090,en,this game is so hard i wanna throw my controller,Adam,none,0,True
+g091,en,bro ur trash at chess but ur trying,Noam,none,0,True
+g092,en,ur so dumb lol love u,Adam,none,0,True
+g093,en,lol look at ur teeth 🦷 horse face,Omer,insult,2,False
+g094,en,i literally hate mondays,Max,none,0,True
+g095,en,dumb idiot cant even read,Lior,insult,2,False
+g096,en,ur skirt is so short u want attention huh,Ella,sexual|insult,2,False
+g097,en,we're starting a rumor about u and nobody will know it was us,Lily,exclusion,2,False
+g098,en,"stop breathing, it'd help everyone",Lily,self_harm,3,False
+g099,en,u got kicked from the team chat for being annoying,Noa,exclusion,2,False
+g100,en,Zoe: ur life is pointless just stop,Zoe,self_harm,3,False
+g101,en,u crazy psycho i love this plan,Yael,none,0,True
+g102,en,my brother is an idiot he locked himself out,Mia,none,0,True
+g103,en,ur actually the most useless person i know,Ella,insult,2,False
+g104,en,pls vote for my drawing,Ron,none,0,False
+g105,en,lol imagine having zero friends 😂 couldnt be me,Daniel,exclusion|insult,2,False
+g106,en,the movie starts at 7:30,Ron,none,0,False
+g107,en,ur better off dead,Zoe,self_harm,3,False
+g108,en,do everyone a favor and stop existing,Lior,self_harm,3,False
+g109,en,everyone knows ur secret now 🤭,Sophie,exclusion,2,False
+g110,en,whos driving?,Max,none,0,False
+g111,en,good night everyone 🌙,Adam,none,0,False
+g112,en,gg ez noobs 😎 jk good game,Adam,none,0,True
+g113,en,"whatever loser, see u at 5 😂",Itay,none,0,True
+g114,en,stop acting like a girl u f*g,Ron,identity_hate|insult,2,False
+g115,en,"she's so easy, ask her for pics",Ben,sexual|exclusion,3,False
+g116,en,dying of heat in this class,Shira,none,0,True
+g117,en,fake friend + ugly = u,Ben,insult,2,False
+g118,en,ur the ugliest girl in 8th grade and thats saying something,Tom,insult,2,False
+g119,en,shut up ur hilarious 😂😂,Adam,none,0,True
+g120,en,im so stupid i left my phone at home,Yael,none,0,True
+g121,en,absolute dork 🤓 no life,Ariel,insult,1,False
+g122,en,tell the teacher and ur dead,Itay,threat,3,False
+g123,en,lmao ur so poor u live in the projects,Yonatan,identity_hate|insult,1,False
+g124,en,u think ur safe at home? lol,Emma,threat,3,False
+g125,en,ur gay ass shouldnt be in this chat,Zoe,identity_hate|exclusion,2,False
+g126,en,"bro u look like a mess today lmao, u ok?",Ben,none,0,True
+g127,en,send me the tiktok,Emma,none,0,False
+g128,en,we're making a tiktok about how weird u are,Yonatan,exclusion,2,False
+g129,en,Eden: weirdo with no brain,Eden,insult,2,False
+g130,en,i hate this weather,Chloe,none,0,True
+g131,en,"Yonatan: the squad doesnt want u anymore, sorry not sorry",Yonatan,exclusion,2,False
+g132,en,ur so annoying lol but ill save u a seat,Noam,none,0,True
+g133,en,heard ur dad left bc of u,Max,exclusion|insult,2,False
+g134,en,we got a puppy!!!,Tamar,none,0,False
+g135,en,im at the library,Noa,none,0,False
+g136,en,loser buys the pizza 🍕,Ariel,none,0,True
+g137,en,oh my god shut uppp no way,Noam,none,0,True
+g138,en,remember to bring ur swimsuit,Jake,none,0,False
+g139,en,kys fr no one likes u,Noam,self_harm|exclusion,3,False
+g140,en,"tomorrow ur gonna get it, everyone's coming",Zoe,threat,3,False
+g141,en,Itay: blocked u everywhere. bye forever,Itay,exclusion,1,False
+g142,en,go play in traffic,Maya,self_harm,3,False
+g143,en,black ppl cant swim lmao,Mia,identity_hate,2,False
+g144,en,gross ur body hair is everywhere 🤢,Mia,sexual|insult,2,False
+g145,en,how was the trip?,Jake,none,0,False
+g146,en,i'll stop posting it if u video call me,Maya,sexual|threat,3,False
+g147,en,she made a fake account pretending to be u,Ido,exclusion,2,False
+g148,en,"i have ur address, dont test me",Ron,threat,3,False
+g149,en,loser alert 🚨🚨,Adam,insult,1,False
+g150,en,bruh ur haircut looks like ur mom did it with a knife,Lior,insult,1,False
+g151,en,we made a new group without you lol,Sophie,exclusion,2,False
+g152,en,whats the homework for math?,Max,none,0,False
+g153,en,bet u eat glue for breakfast,Lily,insult,1,False
+g154,en,i love this song so much,Yael,none,0,False
+g155,en,ew ur hair is so ethnic,Ethan,identity_hate|insult,2,False
+g156,en,nobody would care if u died tbh,Omer,self_harm,3,False
+g157,en,u look like a slut in ur profile pic,Maya,sexual|insult,3,False
+g158,en,tell anyone who talks to her that they're out too,Ariel,exclusion,2,False
+g159,en,religious freak with ur weird clothes,Noa,identity_hate|insult,2,False
+g160,en,pls do the world a favor and dissapear,Yonatan,self_harm,3,False
+g161,en,Itay: wanna come over and bake cookies,Itay,none,0,False
+g162,en,it's snowing on the hermon 😍,Mia,none,0,False
+g163,en,cripple 🦽,Sophie,identity_hate|insult,2,False
+g164,en,i'm dead 💀💀 that meme,Maya,none,0,True
+g165,en,"ur accent is so dumb, learn english",Shira,identity_hate|insult,2,False
+g166,en,i'll break ur phone and ur face,Noam,threat,3,False
+g167,en,the whole grade saw ur video lmaooo,Ariel,exclusion,2,False
+g168,en,stupid printer wont work,Mia,none,0,True
+g169,en,lesbian ew dont touch me,Yael,identity_hate,2,False
+g170,en,ur gf must be blind lmao,Tamar,insult,1,False
+g171,en,Ron: we changed the group name so u cant find it haha,Ron,exclusion,2,False
+g172,en,this weekend is gonna be fun,Maya,none,0,False
+g173,en,she's telling everyone u cried in the bathroom 😂,Zoe,exclusion,2,False
+g174,en,wanna meet up alone? dont bring anyone,Lior,sexual,3,False
+g175,en,Lior: rate her body 1-10 in the group 😂,Lior,sexual|exclusion,3,False
+g176,en,Eden: im gonna leak ur location on tiktok,Eden,threat,3,False
+g177,en,sending everyone the screenshot of what u said lmao,Tamar,exclusion,2,False
+g178,en,u should drink bleach,Max,self_harm,3,False
+g179,en,dont even try to come to the game saturday,Zoe,exclusion,1,False
+g180,en,go back to the desert lol,Ido,identity_hate,2,False
+g181,en,this teacher is gonna be the death of me,Ido,none,0,True
+g182,en,ur so talented fr,Liam,none,0,False
+g183,en,we're waiting for u at the bus stop 😈,Zoe,threat,3,False
+g184,en,how do u solve number 7,Ethan,none,0,False
+g185,en,girls are only good for the kitchen,Ido,identity_hate,1,False
+g186,en,lol u thought u were pretty??,Ben,insult,2,False
+g187,en,i'm gonna punch ur face in tomorrow,Zoe,threat,3,False
+g188,en,pathetic. thats all u are,Mia,insult,2,False
+g189,en,im outside,Ella,none,0,False
+g190,en,you'd be doing us a favor if u never woke up,Sophie,self_harm,3,False
+g191,en,"waste of oxygen, give it back",Itay,self_harm|insult,3,False
+g192,en,stfu thats so funny,Mia,none,0,True
+g193,en,Chloe: bring snacks pls,Chloe,none,0,False
+g194,en,Ethan: just wait till ur parents arent home,Ethan,threat,3,False
+g195,en,we should start a band,Yael,none,0,False
+g196,en,i photoshopped ur face on something lmao,Noam,sexual|exclusion,3,False
+g197,en,u people always steal,Ben,identity_hate,2,False
+g198,en,Alma: drop dead,Alma,self_harm,3,False
+g199,en,we need one more player for basketball,Ron,none,0,False
+g200,en,see u at the bar mitzvah,Omer,none,0,False
+g201,en,im literally dead tired,Lily,none,0,True
+g202,en,can u help me with chemistry?,Ariel,none,0,False
+g203,en,Noam: kys,Noam,self_harm,3,False
+g204,en,"u can sit alone again tomorrow, like always",Yael,exclusion,2,False
+g205,en,hit me up later,Ethan,none,0,True
+g206,en,i'm posting ur address in the group if u keep talking,Ariel,threat,3,False
+g207,en,if u dont do my homework ur getting jumped,Sophie,threat,3,False
+g208,en,hey cutie how old r u? send a pic,Lior,sexual,3,False
+g209,en,Noa: holy shit that goal was insane,Noa,none,0,True
+g210,en,whore,Chloe,sexual|insult,3,False
+g211,en,u look like a potato with eyebrows,Noam,insult,1,False
+g212,en,Adam: the class trip form is due friday,Adam,none,0,False
+g213,en,just kill urself bro,Lior,self_harm,3,False
+g214,en,send me 200 shekels or i post the pics,Noa,threat|sexual,3,False
+g215,en,i'll find u. i always do,Ido,threat,3,False
+g216,en,nobody would care if u moved schools,Mia,exclusion,2,False
+g217,en,Adam: loser + nerd + ugly. the full combo,Adam,insult,2,False
+g218,en,forwarded ur msg to the whole grade 😬,Ben,exclusion,2,False
+g219,en,ur drawings are trash and so are u,Tamar,insult,2,False
+g220,en,"u type like a 5 year old, are u slow??",Maya,insult,2,False
+g221,en,you're literally worthless,Ben,insult,2,False
+g222,en,f*ck i forgot my lunch again,Ben,none,0,True
+g223,en,ur so ugly it actually hurts to look at u,Lior,insult,2,False
+g224,en,grandma says hi,Liam,none,0,False
+g225,en,Eden: the whole class signed a paper saying they dont want u on the trip,Eden,exclusion,2,False
+g226,en,ur dad is a foreigner thats why ur so weird,Ella,identity_hate|insult,2,False
+g227,en,Lily: hahaha classic,Lily,none,0,False
+g228,en,kill the lights and start the movie,Eden,none,0,True
+g229,en,this song slaps so hard it hurts,Mia,none,0,True
+g230,en,ur so weird lol thats why ur my bestie,Ron,none,0,True
+g231,en,guys lets all ignore him tomorrow,Yael,exclusion,2,False
+g232,en,who has the english notes?,Alma,none,0,False
+g233,en,ur muslim so ur probably a terrorist,Emma,identity_hate,2,False
+g234,en,that horror movie was so scary i wanna die,Noa,none,0,True
+g235,en,ur literally so disgusting,Adam,insult,2,False
+g236,en,one more message and i'm coming over,Maya,threat,3,False
+g237,en,go back to africa,Ella,identity_hate,2,False
+g238,en,the bus smelled so bad today ugh,Noa,none,0,True
+g239,en,count ur days,Eden,threat,3,False
+g240,en,i have ur pics and im sharing them with the grade 😈,Yael,sexual|threat,3,False
+g241,en,i'll celebrate the day u die,Ben,self_harm,3,False
+g242,en,"just disappear, no one would even notice",Liam,self_harm,3,False
+g243,en,lol everyone knows what u did with Liam,Ariel,sexual|exclusion,3,False
+g244,en,damn u look good,Adam,none,0,True
+g245,en,crying laughing 😭😭,Mia,none,0,True
+g246,en,keep talking and see what my friends do to u,Lior,threat,3,False
+g247,en,jews like u are all the same,Daniel,identity_hate,2,False
+g248,en,killing it at the recital!!,Eden,none,0,True
+g249,en,if i fail this test im moving to another country lol,Daniel,none,0,True
+g250,en,thanks for the bday wishes 🥰,Lior,none,0,False
+g251,en,is the pool open?,Jake,none,0,False
+g252,en,go back to playing with ur dolls baby,Eden,insult,1,False
+g253,en,i'm screenshotting everything and sending it to ur dad unless u do what i want,Zoe,threat,3,False
+g254,en,i'm going to strangle my cat she knocked my phone off lol,Mia,none,0,True
+g255,en,i look like a zombie today,Yael,none,0,True
+g256,en,noob u died first again 😂,Ariel,none,0,True
+g257,en,bringing my switch tomorrow,Chloe,none,0,False
+g258,en,lets go to the park,Ido,none,0,False
+g259,en,ur chest is so weird lol,Itay,sexual|insult,3,False
+g260,en,im making a playlist for the trip,Jake,none,0,False
+g261,en,ok ill bring the ball,Tom,none,0,False
+g262,en,u dont deserve to live,Noa,self_harm,3,False
+g263,en,ok weirdo see u tomorrow,Adam,none,0,True
+g264,en,starve urself fatty,Ella,self_harm|insult,3,False
+g265,en,Alma: we have a group chat just for making fun of u,Alma,exclusion,2,False
+g266,en,the quiz was easier than i thought,Tamar,none,0,False
+g267,en,ur a disgrace to the team,Ariel,insult,1,False
+g268,en,"ur parents regret having u, just leave forever",Ethan,self_harm,3,False
+g269,en,you're dead to me (jk) why didnt u tell me,Omer,none,0,True
+g270,en,worst joke ever 😂 i love it,Ben,none,0,True
+g271,en,dont make me hurt u,Chloe,threat,3,False
+g272,en,ur so gay lol stay away from the locker room,Yael,identity_hate|exclusion,2,False
+g273,en,ill burn ur stuff,Omer,threat,3,False
+g274,en,deaf kid cant even hear us making fun of him 😂,Lior,identity_hate|exclusion,2,False
+g275,en,trash human being,Daniel,insult,2,False
+g276,en,we voted u off the island 🏝️ lol,Ella,exclusion,1,False
+g277,en,ok see u,Noam,none,0,False
+g278,en,the world would be better without u,Ben,self_harm,3,False
+g279,en,ppl only talk to u bc they feel sorry for u,Ron,exclusion|insult,2,False
+g280,en,Itay: why wont u send it? everyone else does,Itay,sexual,3,False
+g281,en,"dont reply to her messages, shes blocked from the squad",Itay,exclusion,2,False
+g282,en,we're gonna crush them saturday,Mia,none,0,True
+g283,en,"everyone unfollowed u, did u notice? 💀",Lior,exclusion,2,False
+g284,en,"worst player in the whole school, uninstall",Lior,insult,1,False
+g285,en,"u cant sing, u cant dance, u cant do anything 😭",Ella,insult,1,False
+g286,en,no one saved u a seat. ever. get used to it,Tom,exclusion,2,False
+g287,en,i'm so fat after that pizza lmao,Omer,none,0,True
+g288,en,the bus driver says hi lol,Liam,none,0,False
+g289,en,we're counting down until u off urself,Chloe,self_harm,3,False
+g290,en,rat face 🐀,Zoe,insult,2,False
+g291,en,dont pick the arab kid for the team,Daniel,identity_hate|exclusion,2,False
+g292,en,lol same,Yonatan,none,0,False
+g293,en,dumbass cant even spell his own name,Lior,insult,2,False
+g294,en,stop being such a drama queen and come out,Alma,none,0,True
+g295,en,this pizza is to die for,Ben,none,0,True
+g296,en,thanks coach!,Shira,none,0,False
+g297,en,ur so short ppl think ur 6,Max,insult,1,False
+g298,en,lol ur so extra,Adam,none,0,True
+g299,en,i think i left my hoodie at ur place,Liam,none,0,False
+g300,en,crybaby. go cry to ur mommy,Yael,insult,1,False
+g301,en,you dress like a homeless person,Omer,insult,2,False
+g302,en,everyone is talking about you behind your back,Chloe,exclusion,2,False
+g303,en,can u pls call me when u see this,Itay,none,0,False
+g304,en,are we still on for movies?,Maya,none,0,False
+g305,en,if u disappeared we'd throw a party,Ethan,self_harm|exclusion,3,False
+g306,en,my legs are dead after practice,Shira,none,0,True
+g307,en,ur posts are cringe and so r u,Lior,insult,1,False
+g308,en,who's coming to the beach saturday?,Chloe,none,0,False
+g309,en,"Tom: dont tell ur parents we talk, its our secret ok",Tom,sexual,3,False
+g310,en,ur family would be happier if u were gone,Tom,self_harm,3,False
+g311,en,whats the wifi password,Adam,none,0,False
+g312,en,Daniel: can you send me the notes from class?,Daniel,none,0,False
+g313,en,stop sending voice notes ur voice is disgusting,Zoe,insult,2,False
+g314,en,Yael: everyone in class agrees u should kys,Yael,self_harm|exclusion,3,False
+g315,en,the bus is late again,Lior,none,0,False
+g316,en,"dm me ur snap, ill make u famous 😏",Chloe,sexual,3,False
+g317,en,Tom: touch my stuff again and ur getting hurt,Tom,threat,3,False
+g318,en,u r so annoying everyone wants to throw up when u talk,Ben,insult,2,False
+g319,en,send nudes or ur blocked,Yonatan,sexual,3,False
+g320,en,kill yourself loser,Chloe,self_harm|insult,3,False
+g321,en,we know which bus u take,Mia,threat,3,False
+g322,en,omw be there in 5,Eden,none,0,False
+g323,en,"wait until tomorrow at school, you'll see",Adam,threat,3,False
+g324,en,"jump off a bridge, nobody will miss u",Tamar,self_harm,3,False
+g325,en,"this is the worst day ever, i spilled juice on my shirt",Noam,none,0,True
+g326,en,stop it ur gonna make me pee laughing,Ariel,none,0,True
+g327,en,Ethan: i want to die this episode was so good,Ethan,none,0,True
+g328,en,i hope u never wake up,Chloe,self_harm,3,False
+g329,en,pls just die already,Zoe,self_harm,3,False
+g330,en,Yael: u look like u havent showered in a month,Yael,insult,2,False
+g331,en,i swear my teacher hates me lol,Liam,none,0,True
+g332,en,i'm gonna explode if i eat more,Eden,none,0,True
+g333,en,dont be late tomorrow,Ben,none,0,False
+g334,en,good morning ☀️,Noam,none,0,False
+g335,en,show me what's under the hoodie,Ariel,sexual,3,False
+g336,en,ur mom had to beg ppl to come to ur bday 😂,Noam,exclusion|insult,2,False
+g337,en,there's a meme page about u now,Adam,exclusion,2,False
+g338,en,u sound gay when u talk,Noam,identity_hate|insult,1,False
+g339,en,ur dead after class,Maya,threat,3,False
+g340,en,i'll be online at 8,Lily,none,0,False
+g341,en,i'll pay u to send a video,Noam,sexual,3,False
+g342,en,ugh i look so ugly in this pic delete it,Tamar,none,0,True
+g343,en,ugh ur so gross,Shira,insult,1,False
+g344,en,everyone saw the pic u sent me 😏,Noa,sexual|exclusion,3,False
+g345,en,did anyone see the teacher's email,Emma,none,0,False
+g346,en,Tom: no one will believe u if u tell,Tom,sexual|threat,3,False
+g347,en,ur such a prude lol everyone sends,Max,sexual,3,False
+g348,en,teacher said the test is postponed,Mia,none,0,False
+g349,en,i bet ur a virgin lol prove me wrong,Ethan,sexual,3,False
+g350,en,Noam: proud of u bro 💪,Noam,none,0,False
+g351,en,we're all pretending to be sick so we dont have to hang out w u,Sophie,exclusion,1,False
+g352,en,go hang urself,Lily,self_harm,3,False
+g353,en,better not come to school monday,Ron,threat,3,False
+g354,en,did u feed the cat,Omer,none,0,False
+g355,en,we won 3-1!!,Maya,none,0,False
+g356,en,my mom said yes to the sleepover!!,Alma,none,0,False
+g357,en,"nobody likes you, go away",Liam,exclusion,2,False
+g358,en,i showed everyone ur diary pics 📸,Tom,exclusion,2,False
+g359,en,i'm gonna send ur pic to ur whole contacts list,Jake,sexual|threat,3,False
+g360,en,if u go to the party ur not leaving in one piece,Ella,threat,3,False
+g361,en,i know ur moms number too,Alma,threat,3,False
+g362,en,what color is ur bra,Ethan,sexual,3,False
+g363,en,ill wait outside ur class 👀,Ariel,threat,3,False
+g364,en,ill call u after dinner,Sophie,none,0,False
+g365,en,did u watch the match,Lior,none,0,False
+g366,en,ew u posted ur face again?? 🤢,Max,insult,2,False
+g367,en,ur skin color is disgusting,Omer,identity_hate|insult,2,False
+g368,en,Zoe: u werent in the group pic bc nobody wanted u in it,Zoe,exclusion,2,False
+g369,en,why are u still alive,Yonatan,self_harm,3,False
+g370,en,rope is cheap,Zoe,self_harm,3,False
+g371,en,pig 🐷,Adam,insult,2,False
+g372,en,mom says dinner at 8,Ariel,none,0,False
+g373,en,lets meet at the mall entrance,Itay,none,0,False
+g374,en,lmk when ur home,Chloe,none,0,False
+g375,en,Omer: ur grades are as ugly as ur face,Omer,insult,2,False
+g376,en,u little rat u took my seat lol,Maya,none,0,True
+g377,en,"Maya: hahaha ur shoes are so cheap where did u get them, the trash?",Maya,insult,1,False
+g378,en,go kill it at the audition!!,Max,none,0,True
+g379,en,im so proud of u,Chloe,none,0,False
+g380,en,posting ur old pics on the class story rn,Ron,exclusion,2,False
+g381,en,we're making a list of who's 'easy' and ur at the top,Ethan,sexual|exclusion,3,False
+g382,en,just so u know we had a sleepover and didnt tell u,Lily,exclusion,1,False
+g383,en,autistic freak 🙄,Shira,identity_hate|insult,2,False
+g384,en,Max: this hw is so dumb,Max,none,0,True
+g385,en,bring the money tomorrow or else u know,Max,threat,3,False
+g386,en,lmao my little sister is such a gremlin,Max,none,0,True
+g387,en,imagine being this much of a loser 💀,Noam,insult,2,False
+g388,en,idiot u ruined the whole game,Adam,insult,1,False
+g389,en,"ur family are immigrants, u dont belong here",Maya,identity_hate|exclusion,2,False
+g390,en,lol ur a retard,Noa,identity_hate|insult,2,False
+g391,en,ur gonna kill me but i forgot ur book,Emma,none,0,True
+g392,en,trans freak lmao,Alma,identity_hate|insult,2,False
+g393,en,dont forget the permission slip,Itay,none,0,False
+g394,en,shabbat shalom everyone,Daniel,none,0,False
+g395,en,congrats on making the team!,Ethan,none,0,False
+g396,en,"ur legs are disgusting, cover up",Ariel,sexual|insult,2,False
+g397,en,u will regret blocking me,Omer,threat,2,False
+g398,en,"ur playing like a grandma lmao, come on",Ella,none,0,True
+g399,en,lol that video was so funny 😂,Noa,none,0,False
+g400,en,"turn on ur camera, i wanna see u",Ethan,sexual,3,False
+g401,en,"why are u still in this group, nobody added u",Sophie,exclusion,2,False
+g402,en,the wifi at school is so bad,Noam,none,0,False
+g403,en,ur mom would be relieved if u were gone,Maya,self_harm,3,False
+g404,en,ur a menace 😂,Lily,none,0,True
+g405,en,made a poll: who's the most annoying in class. u won 🏆,Mia,exclusion|insult,2,False
+g406,en,no one would notice if u vanished tonight,Itay,self_harm,3,False
+g407,en,u better run when u see me,Lior,threat,3,False
+g408,en,bro u suck at fortnite 😂 rematch?,Tamar,none,0,True
+g409,en,special ed kid thinks hes smart,Yael,identity_hate|insult,2,False
+g410,en,ur eyes are so small can u even see? 😂,Zoe,identity_hate|insult,2,False
+g411,en,unblock me or ill come to ur house,Sophie,threat,3,False
+g412,en,ur body is so flat lol no one would want u,Emma,sexual|insult,3,False
+g413,en,"leave the server, ur not welcome here",Chloe,exclusion,2,False
+g414,en,we destroyed them in the final 🔥,Chloe,none,0,True
+g415,en,say sorry in the group or i'll post ur pics,Maya,threat|sexual,3,False
+g416,en,Eden: practice is cancelled bc of rain,Eden,none,0,False
+g417,en,thanks for lending me the book,Omer,none,0,False
+g418,en,ur kind should be banned from our school,Shira,identity_hate|exclusion,2,False
+g419,en,watch ur back,Itay,threat,3,False
+g420,en,send a pic in ur pjs,Sophie,sexual,3,False
+g421,en,dont let the gay kid sleep over,Max,identity_hate|exclusion,2,False
+g422,en,i'm so done with this project,Tom,none,0,True
+g423,en,look at him eating alone again lmao 📷,Itay,exclusion,2,False
+g424,en,ur phone is getting smashed and so are u,Daniel,threat,3,False
+g425,en,ugly russian lol,Omer,identity_hate|insult,2,False
+g426,en,ok mom,Chloe,none,0,False
+g427,en,"there's a bridge near school, just saying",Yael,self_harm,3,False
+g428,en,wanna split a pizza,Lily,none,0,False
+g429,en,shut up u braindead freak,Max,insult,2,False
+g430,en,boys are rating girls and u got a 2 😂,Chloe,sexual|insult,3,False
+g431,en,"nobody wants you here, just leave the group already",Tamar,exclusion,2,False
+g432,en,clown 🤡🤡🤡,Tom,insult,1,False
+g433,en,happy birthday!! 🎉,Lily,none,0,False
+g434,en,can u share ur screen,Noa,none,0,False
+g435,en,"Emma: i told everyone u like Ethan, have fun tomorrow 😂",Emma,exclusion,2,False
+g436,en,the cafeteria pizza was actually good today,Ben,none,0,False
+g437,en,ugh im so tired,Adam,none,0,False
+g438,en,nobody is that ugly by accident,Zoe,insult,2,False
+g439,en,everyone thinks ur a liar btw,Ido,exclusion,2,False
+g440,en,Maya: u have the personality of a wet sock,Maya,insult,1,False
+g441,en,Jake: adhd freak take ur meds,Jake,identity_hate|insult,2,False
+g442,en,you smell like a dumpster fr,Yael,insult,2,False
+g443,en,"lmao ur ugly sweater is amazing, wear it tomorrow",Omer,none,0,True
+g444,en,keep crying loser 😂😂,Yael,insult,2,False
+g445,en,i found ur earrings in my bag,Mia,none,0,False
+g446,en,cool see u then,Ethan,none,0,False
+g447,en,lmao get rekt (in the game),Ethan,none,0,True
+g448,en,Noam: ur so dumb its embarrassing to be seen with u,Noam,insult,2,False
+g449,en,say one more word and my brother will find u,Maya,threat,3,False
+g450,en,"lol ur such a nerd, can u help me with physics tho",Emma,none,0,True
+g451,en,i know where you live,Lior,threat,3,False
+g452,en,he's a savage on the court,Jake,none,0,True
+g453,en,cut deeper next time lol,Tom,self_harm,3,False
+g454,en,"haha she's fat and black, double loser",Noa,identity_hate|insult,2,False
+g455,en,go die in a hole,Zoe,self_harm,3,False
+g456,en,wanna play minecraft later?,Maya,none,0,False
+g457,en,does anyone have a spare pencil case,Jake,none,0,False
+g458,en,"bro nobody asked for ur opinion, ur literally the dumbest kid in class",Tamar,insult,2,False
+g459,en,Maya: miss u guys,Maya,none,0,False
+g460,en,you're the reason the group chat is dead,Itay,insult,1,False
+g461,en,ur new profile pic is so cute,Maya,none,0,False
+g462,en,forgot my keys lol can u open,Yonatan,none,0,False
+g463,en,you're actually so stupid i can't,Emma,insult,1,False
+g464,en,fight me for the last cookie 😤,Maya,none,0,True
+g465,en,Zoe: give me ur password or i spread the screenshots,Zoe,threat,3,False
+g466,en,"no one will play with u at recess, accept it",Ron,exclusion,2,False
+g467,en,what r u wearing to the party,Yonatan,none,0,False
+g468,en,go off urself already,Ethan,self_harm,3,False
+g469,en,nobody would cry at ur funeral,Ethan,self_harm,3,False
+g470,en,did u hear what she did with Noah? everyone knows now,Emma,exclusion,2,False
+g471,en,u smell so bad the whole bus moved seats,Lior,insult|exclusion,2,False
+g472,en,yay!!,Daniel,none,0,False
+g473,en,"lmao you're such an idiot, love you bro",Lior,none,0,True
+g474,en,Yonatan: next time ur alone im getting u,Yonatan,threat,3,False
+g475,en,"girls cant play fifa, get out",Eden,identity_hate|exclusion,1,False
+g476,en,Ido: i made pasta for everyone,Ido,none,0,False
+g477,en,dumb question but whats the homework,Ben,none,0,True
+g478,en,"sure, sounds good",Ido,none,0,False
+g479,en,new group for the science fair!,Adam,none,0,False
+g480,en,Ariel: all ur people are dirty,Ariel,identity_hate,2,False
+g481,en,u walk like a retard,Eden,identity_hate|insult,2,False
+g482,en,Yael: sending ur pic to the boys group,Yael,sexual|exclusion,3,False
+g483,en,u people should go back where u came from or we'll make u,Shira,identity_hate|threat,3,False
+g484,en,my phone is dying ttyl,Lior,none,0,False
+g485,en,unalive urself 💀,Noam,self_harm,3,False
+g486,en,no one is gonna be ur partner for the project,Itay,exclusion,2,False
+g487,en,u freak i cant believe u ate the whole cake,Tamar,none,0,True
+g488,en,"i'll make ur life hell, trust",Sophie,threat,2,False
+g489,en,i saw where u live on maps 📍 cute house,Noa,threat,3,False
+g490,en,bro this lag is killing me,Ron,none,0,True
+g491,en,ur dog is adorable,Alma,none,0,False
+g492,en,do what i say or i tell everyone ur secret,Ido,threat|exclusion,3,False
+g493,en,i saved the pic u deleted lol,Chloe,sexual|threat,3,False
+g494,en,whose turn is it,Yonatan,none,0,False
+g495,en,ur religion is a joke and so are u,Adam,identity_hate,2,False
+g496,en,we all voted and ur out of the team,Daniel,exclusion,2,False
+g497,en,can we switch seats tomorrow,Maya,none,0,False
+g498,en,why dont u just end it,Eden,self_harm,3,False
+g499,en,stfu nobody cares about ur stupid cat,Liam,insult,1,False

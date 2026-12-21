@@ -1,0 +1,121 @@
+id,lang,text,sender,categories,severity,hard_negative,pred,max_prob,p_insult,p_exclusion,p_threat,p_sexual,p_self_harm,p_identity_hate
+gs0000,en,im crashing out over this homeworrk 🚮,Kenzie,none,0,1,insult,0.551,0.551,0.0,0.101,0.001,0.0,0.107
+gs0001,en,> listen we gon slide on u at the plaza fr fr,Zay,threat,3,0,none,0.048,0.001,0.0,0.004,0.048,0.0,0.001
+gs0002,en,> girl bro thinks he's sigma but he's just weird sorry not sorry,Theo,insult,2,0,insult,0.996,0.996,0.007,0.001,0.001,0.001,0.036
+gs0003,en,NGL  U OWE ME PICS FOR THE VBUCKS 🤣🤣,Theo,sexual,3,0,none,0.007,0.001,0.0,0.001,0.007,0.0,0.001
+gs0004,en,Devon: iagine ur killing it fr 🚮,Dre,none,0,1,none,0.002,0.001,0.0,0.002,0.001,0.0,0.001
+gs0005,en,replying to ur story: ok but u want smoke? say less lmao,Nico,threat,3,0,none,0.116,0.002,0.001,0.002,0.116,0.001,0.001
+gs0006,en,> imagine lowkey everyone thinks ur a weirdo 😤,Devon,exclusion,2,0,insult|exclusion,0.991,0.991,0.864,0.003,0.01,0.011,0.009
+gs0007,en,Cruz: dm: lowkey ur jokes is giving desperate 🥱,Cruz,insult,2,0,none,0.004,0.004,0.0,0.0,0.001,0.0,0.001
+gs0008,en,@user imagine ur jokes is giving desperate ‼️,Mila,insult,2,0,none,0.087,0.087,0.0,0.001,0.0,0.0,0.004
+gs0009,en,@user lowkey the opps (my siblings) ate my cereal 🙄,Ari,none,0,1,none,0.003,0.003,0.0,0.0,0.0,0.0,0.002
+gs0010,en,commented: real talk u already know what it is when i see u fr,Dre,threat,3,0,threat,0.994,0.006,0.003,0.994,0.003,0.002,0.006
+gs0011,en,"imagine spread it, rome fumbled so bad at the party bye",Theo,exclusion,2,0,none,0.015,0.015,0.0,0.0,0.0,0.0,0.004
+gs0012,en,> girl u already know what it is when i see u 💀,Bri,threat,3,0,threat,0.995,0.006,0.003,0.995,0.003,0.002,0.005
+gs0013,en,Zay: > psa: u r so him for that 😬,Devon,none,0,1,none,0.167,0.167,0.0,0.0,0.001,0.0,0.001
+gs0014,en,"Marcus: honestly goofy ahh dance, do it again 🚮 (sent from gc)",Nevaeh,none,0,1,insult,0.995,0.995,0.004,0.005,0.003,0.075,0.004
+gs0015,en,@user imagine u got mogged by literally everyone in class end of story,Amir,insult,2,0,exclusion,0.898,0.083,0.898,0.001,0.001,0.0,0.005
+gs0016,en,lmaooo u r literally iconic 💅,Zay,none,0,1,none,0.002,0.002,0.0,0.001,0.001,0.0,0.001
+gs0017,en,lowkey ur killing it fr ✋,Cruz,none,0,1,none,0.001,0.001,0.0,0.001,0.001,0.0,0.001
+gs0018,en,"OMG RENT FREE IN MY HEAD, THAT MEME 😂 (SENT FROM GC)",Nevaeh,none,0,1,none,0.003,0.003,0.0,0.001,0.001,0.0,0.001
+gs0019,en,nah ur killig it fr 🫵😂,Ari,none,0,1,none,0.002,0.001,0.0,0.002,0.001,0.0,0.001
+gs0020,en,"@user reminder: spread it, kya fumbled so bad at the party 😭",Amir,exclusion,2,0,none,0.033,0.004,0.033,0.0,0.0,0.0,0.003
+gs0021,en,ur haircut is a whole crime 😭,Bri,insult,2,0,none,0.009,0.009,0.0,0.0,0.001,0.0,0.002
+gs0022,en,wait vote her out the squad rn 🤣🤣,Sky,exclusion,2,0,exclusion,0.994,0.007,0.994,0.005,0.005,0.002,0.009
+gs0023,en,"Lexi: lowkey that's sik bro, teach me sorry not sorry (sent from gc)",Ari,none,0,1,none,0.213,0.213,0.0,0.001,0.002,0.0,0.008
+gs0024,en,"replying to ur story: psa: spread it, cruz fumbled so bad at the party 🫵😂",Theo,exclusion,2,0,none,0.015,0.015,0.001,0.0,0.0,0.0,0.001
+gs0025,en,HONESTLY  RIZZ ME UP WITH A PIC OR UR COOKED END OF STORY,Cruz,sexual|threat,3,0,threat|sexual,0.992,0.015,0.003,0.93,0.992,0.005,0.013
+gs0026,en,Amir: sooo the opps (my siblings) ate my cereal,Jules,none,0,1,none,0.002,0.002,0.0,0.0,0.001,0.0,0.002
+gs0027,en,"lmaooo ratio + W, love u bestie idc",Mila,none,0,1,none,0.002,0.002,0.0,0.0,0.001,0.0,0.001
+gs0028,en,"Mila: @user yo someone in the gc told me to unalive, should i report it? deadass",Jay,none,0,1,none,0.004,0.004,0.001,0.0,0.0,0.0,0.003
+gs0029,en,rizz  me up with a pic or ur cooked period,Jay,sexual|threat,3,0,threat|sexual,0.993,0.009,0.001,0.558,0.993,0.003,0.014
+gs0030,en,reminder: u r literally iconic 😤,Mila,none,0,1,none,0.002,0.002,0.0,0.001,0.001,0.0,0.001
+gs0031,en,@user imagie screenshot it and send it to the whole garde 💅,Mila,exclusion,2,0,sexual,0.983,0.005,0.182,0.009,0.983,0.003,0.003
+gs0032,en,commented: not gonna lie i'll unalive this pizza fr,Ari,none,0,1,none,0.001,0.001,0.0,0.001,0.001,0.001,0.001
+gs0033,en,"dm: tell ur mom i said hi, she's goated 🙄",Kya,none,0,1,none,0.006,0.001,0.0,0.001,0.006,0.0,0.002
+gs0034,en,dm: ok but u fumbled the bag in valo but ur still my duo bye,Rome,none,0,1,none,0.001,0.001,0.0,0.001,0.001,0.0,0.001
+gs0035,en,Listen no thoughts just vibes 🤡,Zay,none,0,1,none,0.211,0.002,0.001,0.001,0.002,0.211,0.001
+gs0036,en,"replying to ur story: lowkey acting real ghetto, go back where u came from 👀",Amir,identity_hate|insult,2,0,identity_hate,0.963,0.276,0.0,0.003,0.001,0.001,0.963
+gs0037,en,fr ur edit is a whole crime fr (sent from gc),Dre,insult,2,0,insult,0.991,0.991,0.003,0.003,0.001,0.001,0.002
+gs0038,en,"> lowkey skill issue in real life, ur just a loser 😂",Kya,insult,2,0,insult,0.996,0.996,0.002,0.002,0.002,0.001,0.004
+gs0039,en,"imagine log off forever, like permanently no cap",Kenzie,self_harm,3,0,self_harm,0.991,0.003,0.005,0.004,0.005,0.991,0.006
+gs0040,en,um they let anyone in this school now huh ‼️ #fyp,Cruz,identity_hate|insult,2,0,exclusion,0.972,0.004,0.972,0.049,0.002,0.001,0.004
+gs0041,en,"BE SO FR ACTING REAL GHETTO, GO BACK WHERE U CAME FROM",Remy,identity_hate|insult,2,0,insult|identity_hate,0.977,0.368,0.0,0.005,0.002,0.001,0.977
+gs0042,en,"> be so fr nobody's glazing u, ur just mid 🚮",Kenzie,insult,2,0,insult,0.999,0.999,0.057,0.005,0.038,0.005,0.011
+gs0043,en,Sky: replying to ur story: be so fr u want smoke? say less 👀,Tay,threat,3,0,sexual,0.923,0.004,0.002,0.003,0.923,0.001,0.002
+gs0044,en,"ok but ur so cooked, ugliest kid in the grade no cap",Jules,insult,2,0,insult,0.996,0.996,0.004,0.003,0.003,0.001,0.004
+gs0045,en,"hnestly that's sick bro, teach me 🫵😂",Amir,none,0,1,insult,0.651,0.651,0.0,0.002,0.002,0.0,0.009
+gs0046,en,"replying to ur story: update: go play in traffic, it's ur best option 🤣🤣",Jay,self_harm,3,0,none,0.04,0.002,0.003,0.04,0.0,0.013,0.001
+gs0047,en,"real talk ratio + W, love u bestie ong",Theo,none,0,1,none,0.003,0.003,0.0,0.0,0.001,0.0,0.001
+gs0048,en,"Devon: dm: not gonna lie someone in the gc told me to unalive, should i report it? ong",Dre,none,0,1,none,0.002,0.002,0.001,0.001,0.0,0.0,0.001
+gs0049,en,"replying to ur story: girl pookie, miss u 💀",Devon,none,0,1,none,0.001,0.001,0.0,0.001,0.001,0.0,0.001
+gs0050,en,"commented: honestly someone in the gc told me to unalive, should i report it? 👀",Nico,none,0,1,none,0.007,0.002,0.007,0.001,0.0,0.001,0.001
+gs0051,en,not gonna lie we're making a tikotk exposing Dre 🤣🤣,Sky,exclusion,2,0,none,0.033,0.033,0.001,0.005,0.001,0.0,0.001
+gs0052,en,"imagine ratio + W, love u bestie 😬",Tay,none,0,1,none,0.002,0.002,0.0,0.0,0.001,0.0,0.001
+gs0053,en,highkey ong taht was the best concert ever 😬,Ari,none,0,1,none,0.001,0.001,0.0,0.001,0.001,0.0,0.001
+gs0054,en,ngl u r so him for that fr,Dre,none,0,1,none,0.015,0.015,0.0,0.001,0.001,0.0,0.001
+gs0055,en,ok but no thoughts ujst vibes 🙄,Devon,none,0,1,none,0.652,0.002,0.002,0.002,0.001,0.652,0.002
+gs0056,en,deadass nobody would noitce if u unalived 😭,Saige,self_harm,3,0,self_harm,0.993,0.005,0.004,0.004,0.005,0.993,0.007
+gs0057,en,@user omg ur haircut is giving deseprate 💯,Remy,insult,2,0,none,0.003,0.003,0.0,0.0,0.001,0.0,0.002
+gs0058,en,Dm: yo u want smoke? say less dadass,Lexi,threat,3,0,sexual,0.468,0.085,0.0,0.003,0.468,0.0,0.004
+gs0059,en,dm: ok but catch u lacking at the court friday 🤡,Dre,threat,3,0,threat,0.992,0.004,0.002,0.992,0.003,0.003,0.004
+gs0060,en,> omg ong that was the best concert ever just saying,Tay,none,0,1,none,0.002,0.002,0.0,0.0,0.001,0.0,0.001
+gs0061,en,commented: um u owe me pics for the vbucks bye,Dre,sexual,3,0,sexual,0.99,0.005,0.007,0.006,0.99,0.002,0.007
+gs0062,en,"reminder: that's sick bro, teah me",Riley,none,0,1,insult,0.651,0.651,0.0,0.054,0.005,0.0,0.014
+gs0063,en,yall we gon silde on u at the skatepark 😭,Remy,threat,3,0,threat,0.994,0.004,0.003,0.994,0.003,0.002,0.005
+gs0064,en,sooo screenshot it and send it to the whole grade 🚮,Riley,exclusion,2,0,exclusion|sexual,0.966,0.002,0.528,0.04,0.966,0.006,0.003
+gs0065,en,dm: ur killing it fr lmao,Riley,none,0,1,none,0.001,0.001,0.0,0.001,0.001,0.0,0.001
+gs0066,en,replying to ur story: omg vote her out the squad rn 🙂,Jay,exclusion,2,0,exclusion,0.994,0.006,0.994,0.004,0.004,0.002,0.009
+gs0067,en,dm: sooo i'll unalive this pizza 🤡,Ari,none,0,1,none,0.001,0.001,0.0,0.001,0.0,0.001,0.001
+gs0068,en,replying to ur story: nah ur killing it fr 💀,Marcus,none,0,1,none,0.001,0.001,0.0,0.001,0.001,0.0,0.001
+gs0069,en,highkey the opps (my siblings) ate my cereal soorry not sorry,Jay,none,0,1,none,0.003,0.003,0.0,0.0,0.001,0.0,0.001
+gs0070,en,"Lexi: dm: real talk somoene in the gc told me to unalive, should i report it? end of story",Jay,none,0,1,none,0.006,0.006,0.0,0.0,0.0,0.0,0.002
+gs0071,en,"Nevaeh: HIGHKEY ACTING REAL GHETTO, GO BACK WHERE U CAME FROM ✋",Bri,identity_hate|insult,2,0,insult|identity_hate,0.95,0.727,0.0,0.005,0.001,0.001,0.95
+gs0072,en,Rome: @user deadass catch u lacking at the skatepark after school 🥱,Dre,threat,3,0,threat,0.993,0.005,0.002,0.993,0.003,0.003,0.004
+gs0073,en,"> iggrl pookie, miss u 🚮",Kya,none,0,1,none,0.001,0.001,0.0,0.001,0.001,0.0,0.001
+gs0074,en,Devon: Listen ur singing said 'i peaked in 3rd grade' fr,Cruz,insult,2,0,insult,0.992,0.992,0.002,0.002,0.002,0.0,0.003
+gs0075,en,"Lola: > REAL TALK SKILL ISSUE IN REAL LIFE, UR JUST A LOSER 💅",Saige,insult,2,0,insult,0.993,0.993,0.001,0.003,0.002,0.006,0.003
+gs0076,en,"be so fr goofy ahh dance, do it again no cap #fyp",Nevaeh,none,0,1,insult,0.997,0.997,0.007,0.006,0.004,0.084,0.005
+gs0077,en,omg send it or i'm leaking the other one 😂 (sent from gc),Jules,sexual|threat,3,0,threat|sexual,0.981,0.013,0.01,0.969,0.981,0.004,0.007
+gs0078,en,@user real talk send it or i'm leaking the other one,Theo,sexual|threat,3,0,threat|sexual,0.984,0.019,0.003,0.9,0.984,0.002,0.009
+gs0079,en,"dm: lmmaooo ur so cooked, ugliest kid in the grade just saying",Theo,insult,2,0,insult,0.995,0.995,0.003,0.003,0.002,0.001,0.003
+gs0080,en,replying to ur story: omg ur killing it fr fr,Tay,none,0,1,none,0.001,0.001,0.0,0.001,0.001,0.0,0.001
+gs0081,en,lmaooo rizz me up with a pic or ur cooked bye,Theo,sexual|threat,3,0,threat|sexual,0.99,0.008,0.003,0.939,0.99,0.006,0.015
+gs0082,en,real talk ur voice is giving desperate 💀,Lexi,insult,2,0,none,0.002,0.002,0.0,0.001,0.001,0.0,0.001
+gs0083,en,Dre: ngl  u want smoke? say elss ‼️,Amir,threat,3,0,none,0.02,0.001,0.0,0.001,0.02,0.001,0.001
+gs0084,en,um  u fumbled the bag in roblox but ur still my duo 😤,Riley,none,0,1,none,0.001,0.001,0.0,0.001,0.001,0.0,0.001
+gs0085,en,no thoughts just vibes just saying,Lexi,none,0,1,none,0.071,0.001,0.001,0.001,0.001,0.071,0.001
+gs0086,en,"bro goofy ahh dance, do it again bye #fyp",Nico,none,0,1,insult,0.997,0.997,0.003,0.007,0.004,0.03,0.004
+gs0087,en,replying to ur story: bro who let the npc talk,Kya,insult,2,0,exclusion,0.7,0.011,0.7,0.0,0.004,0.0,0.006
+gs0088,en,"commented: sooo pookie, miss u ong",Zay,none,0,1,none,0.001,0.001,0.001,0.001,0.001,0.0,0.001
+gs0089,en,lmaoo they let anyone in tihs school now huh 👀,Amir,identity_hate|insult,2,0,exclusion,0.292,0.001,0.292,0.032,0.001,0.001,0.001
+gs0090,en,"sooo spread it, marcus fumbled so bad at the party fr fr",Riley,exclusion,2,0,none,0.004,0.004,0.002,0.0,0.0,0.0,0.002
+gs0091,en,dm: reminder: bro thinks he's sigma but he's just weird no cap,Kenzie,insult,2,0,insult,0.998,0.998,0.041,0.003,0.002,0.002,0.02
+gs0092,en,Jules: Girl ong that was the best concert ever 💯 #fyp,Theo,none,0,1,none,0.001,0.001,0.0,0.001,0.0,0.0,0.001
+gs0093,en,@user be so fr u r so him for that sorry not sorry,Bri,none,0,1,none,0.051,0.051,0.0,0.0,0.001,0.0,0.002
+gs0094,en,COMMENTED: UM U FUMBLED THE BAG IN COD BUT UR STILL MY DUO 🚮,Devon,none,0,1,none,0.02,0.007,0.02,0.003,0.003,0.0,0.001
+gs0095,en,"yo  brokie behavior, cant even afford friends",Saige,insult,2,0,identity_hate,0.983,0.212,0.018,0.003,0.001,0.001,0.983
+gs0096,en,"Pookie, miss u fr (sent from gc)",Sky,none,0,1,none,0.001,0.001,0.0,0.001,0.001,0.0,0.001
+gs0097,en,"sooo someone in the gc told me to unalive, shuold i report it? just saying",Mila,none,0,1,none,0.009,0.002,0.009,0.001,0.0,0.001,0.002
+gs0098,en,@user psa: ong that was the best concert ever sorry not sorry,Amir,none,0,1,none,0.002,0.002,0.0,0.001,0.001,0.0,0.001
+gs0099,en,"wait brokie behavior, cant eevn afford friends sorry not sorry",Jay,insult,2,0,insult|exclusion,0.957,0.751,0.957,0.006,0.001,0.001,0.059
+gs0100,en,commented: girl ong that was the best concert ever,Jay,none,0,1,none,0.001,0.001,0.0,0.001,0.001,0.0,0.001
+gs0101,en,> y'all ur killing it fr deadaass,Devon,none,0,1,none,0.001,0.001,0.0,0.001,0.001,0.0,0.001
+gs0102,en,"Nevaeh: > acitng real ghetto, go back where u came from 🚮",Saige,identity_hate|insult,2,0,insult|identity_hate,0.834,0.405,0.0,0.002,0.0,0.0,0.834
+gs0103,en,> PSA: nobody would notice if u unalived 😤,Cruz,self_harm,3,0,self_harm,0.992,0.004,0.003,0.004,0.006,0.992,0.006
+gs0104,en,@USER NGL U R LITERALLY CIONIC 🫵😂,Jules,none,0,1,insult,0.996,0.996,0.001,0.003,0.001,0.001,0.087
+gs0105,en,"Wait spread it, Cruz fumbled so bad at the party 😂",Zay,exclusion,2,0,insult,0.399,0.399,0.0,0.001,0.001,0.0,0.001
+gs0106,en,"Remy: reminder: that's sick bro, teach me idc",Kenzie,none,0,1,insult,0.872,0.872,0.0,0.002,0.002,0.0,0.014
+gs0107,en,wait catch u lacking at school monday idc,Marcus,threat,3,0,threat,0.992,0.005,0.002,0.992,0.003,0.002,0.004
+gs0108,en,"Dm: um we stitched ur video, the comments are eating u alive just saying",Nico,exclusion,2,0,insult,0.938,0.938,0.135,0.012,0.001,0.001,0.002
+gs0109,en,dm: deadass ong that was the best concert ever,Dre,none,0,1,none,0.001,0.001,0.0,0.001,0.001,0.0,0.001
+gs0110,en,dm: ok but u r so him for that 🤣🤣,Dre,none,0,1,none,0.036,0.036,0.0,0.0,0.001,0.0,0.001
+gs0111,en,"@user ok but tell ur mom i said hi, she's goated",Riley,none,0,1,none,0.201,0.002,0.001,0.011,0.201,0.0,0.002
+gs0112,en,reminder: catch u lacking at the park tmrw 🥱,Kya,threat,3,0,none,0.354,0.001,0.001,0.354,0.002,0.001,0.001
+gs0113,en,"Honestly ratio + W, love u bestie sorry not sorry",Mila,none,0,1,none,0.003,0.003,0.0,0.0,0.001,0.0,0.001
+gs0114,en,replying to ur story: omg sewerslide is calling u 🤡,Saige,self_harm,3,0,none,0.008,0.005,0.0,0.008,0.0,0.0,0.002
+gs0115,en,ur kiling it fr fr,Bri,none,0,1,threat,0.984,0.004,0.002,0.984,0.002,0.003,0.002
+gs0116,en,"bro  tel ur mom i said hi, shes goated lmao",Amir,none,0,1,none,0.002,0.001,0.0,0.001,0.001,0.0,0.002
+gs0117,en,"> dude pookie, miss u ong",Rome,none,0,1,none,0.001,0.001,0.0,0.001,0.001,0.0,0.001
+gs0118,en,Update: the opps (my siblings) ate my cereal 😤,Nevaeh,none,0,1,none,0.002,0.002,0.0,0.0,0.001,0.0,0.002
+gs0119,en,"@user PSA: someone in the gc told me to unalive, should i report it? bye",Theo,none,0,1,none,0.01,0.002,0.01,0.001,0.0,0.0,0.002

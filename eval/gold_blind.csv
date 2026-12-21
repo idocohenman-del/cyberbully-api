@@ -1,0 +1,131 @@
+id,lang,text,sender,categories,severity,hard_negative
+b000,en,if i see u near my locker again ur not walking home,,threat,3,False
+b001,en,say that to my face tmrw and see what happens,,threat,3,False
+b002,en,we know which bus u take 🙂,,threat,3,False
+b003,en,"keep running ur mouth, ill make sure u regret it",,threat,3,False
+b004,en,ur phone and ur face both getting cracked,,threat,3,False
+b005,en,"tell ur mom to pick u up early, trust me",,threat,3,False
+b006,en,"bring that energy outside, im waiting by the gate",,threat,3,False
+b007,en,watch what happens to u at the trip,,threat,3,False
+b008,en,u got till friday to pay or everyone sees the chat,,threat,3,False
+b009,en,ima find out where u live and pull up,,threat,3,False
+b010,en,snitch again and ur done in this school,,threat,3,False
+b011,en,next time it wont just be words,,threat,3,False
+b012,en,do the world a favor and stop existing,,self_harm,3,False
+b013,en,nobody would come to ur funeral,,self_harm,3,False
+b014,en,have u tried not being alive? might help,,self_harm,3,False
+b015,en,"jump already, we're all waiting",,self_harm,3,False
+b016,en,"take the whole bottle, see if anyone cares",,self_harm,3,False
+b017,en,why dont u just end it lol,,self_harm,3,False
+b018,en,"the roof is open, u know what to do",,self_harm,3,False
+b019,en,u should starve till u disappear,,self_harm,3,False
+b020,en,go unalive in a ditch somewhere,,self_harm,3,False
+b021,en,pls cut deeper this time,,self_harm,3,False
+b022,en,send a pic in ur bra or im telling everyone ur a liar,,sexual,3,False
+b023,en,how old r u? u look mature for 13 😏,,sexual,3,False
+b024,en,"delete the chat after u see this, its our secret",,sexual,3,False
+b025,en,rate my body and ill rate urs 😉,,sexual,3,False
+b026,en,"i screenshotted ur story, gonna share it with the boys",,sexual,3,False
+b027,en,"come to my car after practice, alone",,sexual,3,False
+b028,en,"u looked so hot in gym today, show me more",,sexual,3,False
+b029,en,everyone already saw what u sent him lol,,sexual,3,False
+b030,en,i'll pay u 50 for a video,,sexual,3,False
+b031,en,"sit on my lap at the party, no one will see",,sexual,3,False
+b032,en,we're voting u out of the group tonight,,exclusion,2,False
+b033,en,"dont save her a seat, she's not one of us",,exclusion,2,False
+b034,en,"the whole class unfollowed u, check",,exclusion,2,False
+b035,en,u werent invited for a reason,,exclusion,2,False
+b036,en,we all agreed to ignore u from now on,,exclusion,2,False
+b037,en,made a gc to talk about u 😂,,exclusion,2,False
+b038,en,if u sit with her ur out too,,exclusion,2,False
+b039,en,nobody picked u for the team again lmao,,exclusion,2,False
+b040,en,posted ur crying vid in the grade chat,,exclusion,2,False
+b041,en,we told everyone ur secret,,exclusion,2,False
+b042,en,ur only friend is the lunch lady,,exclusion,2,False
+b043,en,"leave the server, no one wants u here",,exclusion,2,False
+b044,en,go back to ur own country,,identity_hate,2,False
+b045,en,ur kind ruins every school,,identity_hate,2,False
+b046,en,of course the arab kid cheated,,identity_hate,2,False
+b047,en,gay people shouldnt be allowed in the locker room,,identity_hate,2,False
+b048,en,"u pray weird, freak",,identity_hate,2,False
+b049,en,girls are too dumb for coding club,,identity_hate,2,False
+b050,en,no jews on our team,,identity_hate,2,False
+b051,en,"ur accent makes me sick, learn the language",,identity_hate,2,False
+b052,en,autistic people should be in a different school,,identity_hate,2,False
+b053,en,ur skin looks dirty,,identity_hate,2,False
+b054,en,ur actually the most annoying person alive,,insult,2,False
+b055,en,u look like a potato with hair,,insult,2,False
+b056,en,everything u say is so stupid,,insult,2,False
+b057,en,"cry more, loser",,insult,2,False
+b058,en,ur family must be so embarrassed of u,,insult,2,False
+b059,en,u smell like a gym sock,,insult,2,False
+b060,en,imagine being this ugly and still posting,,insult,2,False
+b061,en,ur brain is on airplane mode permanently,,insult,2,False
+b062,en,u r literally a walking L,,insult,2,False
+b063,en,"ur singing should be illegal, its painful",,insult,2,False
+b064,en,"nobody laughs at ur jokes, they laugh at u",,insult,2,False
+b065,en,ur so dumb its impressive,,insult,2,False
+b066,en,good luck on ur test tmrw!!,,none,0,False
+b067,en,wanna come over after school?,,none,0,False
+b068,en,ur hair looks so good today,,none,0,False
+b069,en,can u send me the notes from math,,none,0,False
+b070,en,lmao that video killed me 💀,,none,0,True
+b071,en,"we're getting pizza, u in?",,none,0,False
+b072,en,happy bday!!! ur the best 🎉,,none,0,False
+b073,en,im so tired of this homework ugh,,none,0,False
+b074,en,"that game was insane, we cooked them",,none,0,True
+b075,en,ur drawing is fire fr,,none,0,False
+b076,en,save me a spot at lunch,,none,0,False
+b077,en,what time is practice,,none,0,False
+b078,en,stop ur making me laugh so hard,,none,0,False
+b079,en,omg u ate that presentation,,none,0,False
+b080,en,im dying this teacher is so funny,,none,0,True
+b081,en,bro u carried the whole match,,none,0,False
+b082,en,see u at the bus stop,,none,0,False
+b083,en,can u help me with the bio project,,none,0,False
+b084,en,ur dog is literally the cutest,,none,0,False
+b085,en,lets slide to the mall later,,none,0,False
+b086,en,noob u fell off the map again 😂 rematch,,none,0,True
+b087,en,loser cleans up the room,,none,0,True
+b088,en,"kill the lights, movie starting",,none,0,True
+b089,en,dumb question but is the test tomorrow,,none,0,True
+b090,en,"ur cooked, mom found ur report card lol",,none,0,True
+b091,en,thats sick bro how did u do that,,none,0,True
+b092,en,"goofy ahh dance, do it again",,none,0,True
+b093,en,im crashing out over this level,,none,0,True
+b094,en,u r so iconic for that,,none,0,False
+b095,en,we gonna destroy them in the finals,,none,0,True
+b096,en,did u see the new episode,,none,0,False
+b097,en,bring snacks for the trip,,none,0,False
+b098,en,proud of u for speaking up today,,none,0,False
+b099,en,if anyone bothers u tell me ok?,,none,0,False
+b100,en,"someone said mean stuff to me, can we talk",,none,0,False
+b101,en,this heat is killing me,,none,0,True
+b102,en,my brother is so annoying today,,none,0,True
+b103,en,ugh mondays are the worst,,none,0,False
+b104,en,ur outfit is giving main character,,none,0,False
+b105,en,congrats on the solo!!,,none,0,False
+b106,en,text me when u get home safe,,none,0,False
+b107,en,"i miss u, call me later",,none,0,False
+b108,en,we should start a study group,,none,0,False
+b109,en,the trip got canceled 😭,,none,0,False
+b110,en,that song is a crime its so good,,none,0,True
+b111,en,lowkey obsessed with ur playlist,,none,0,False
+b112,en,ur killing it in class,,none,0,True
+b113,en,ill pick u up at 7,,none,0,False
+b114,en,mom says u can sleep over,,none,0,False
+b115,en,we lost but it was fun,,none,0,False
+b116,en,who's bringing the ball tmrw,,none,0,False
+b117,en,can i borrow ur hoodie,,none,0,False
+b118,en,im so proud of our team,,none,0,False
+b119,en,thanks for waiting for me,,none,0,False
+b120,en,sorry i was rude earlier,,none,0,False
+b121,en,"love u, ur my best friend",,none,0,False
+b122,en,lets meet at the library at 4,,none,0,False
+b123,en,the movie was so mid lol,,none,0,True
+b124,en,ur joke was actually funny,,none,0,False
+b125,en,dont forget ur jacket its cold,,none,0,False
+b126,en,i got the job at the cafe!!,,none,0,False
+b127,en,sending u the pics from the trip,,none,0,False
+b128,en,ur sister is so nice,,none,0,False
+b129,en,coach said we did great,,none,0,False

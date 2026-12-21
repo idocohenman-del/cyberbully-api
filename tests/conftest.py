@@ -1,4 +1,13 @@
-"""Test setup: a throwaway SQLite database and fixed secrets, set BEFORE `api` is imported."""
+"""Test setup: a throwaway SQLite database and fixed secrets, set BEFORE `api` is imported.
+
+Two modes:
+  * real stack (fastapi, sqlalchemy, python-jose, passlib, httpx installed): everything runs,
+    including the HTTP end-to-end files test_api.py / test_v3_api.py;
+  * no stack (a sandbox without those packages): tests/_fakes/ is put on sys.path. The
+    HTTP end-to-end files run through a fake TestClient (an approximation of FastAPI) on an
+    in-memory fake database, the two migration tests are skipped, and the test_direct_*.py
+    files call the route functions directly.
+"""
 import os
 import sys
 import tempfile
@@ -12,15 +21,50 @@ sys.path.insert(0, str(ROOT))
 _TMP = tempfile.mkdtemp(prefix="cbg-tests-")
 os.environ["DATABASE_URL"] = f"sqlite:///{Path(_TMP, 'test.db').as_posix()}"
 os.environ["JWT_SECRET"] = "test-secret-" + "x" * 40
-os.environ["ID_HMAC_KEY"] = "test-hmac-key"
+os.environ["ID_HMAC_KEY"] = "test-hmac-key-" + "y" * 40   # >= 32 chars, else secrets_store ignores it
 os.environ["MODEL_DIR"] = str(Path(_TMP, "no-model"))  # no model: the classifier is stubbed per test
 os.environ.pop("MODEL_ID", None)
 os.environ.pop("ALLOW_UNVERIFIED_JOIN", None)
+os.environ.pop("SECRETS_FILE", None)
+os.environ["BACKGROUND_JOBS"] = "0"      # no digest/retention thread during tests
 
-from fastapi.testclient import TestClient  # noqa: E402
+try:
+    import fastapi.testclient  # noqa: F401
+    import httpx  # noqa: F401
+    import jose  # noqa: F401
+    import passlib  # noqa: F401
+    import sqlalchemy  # noqa: F401
+    HAVE_STACK = True
+except ImportError:
+    HAVE_STACK = False
+    for _m in [m for m in sys.modules if m.split(".")[0] in ("fastapi", "sqlalchemy", "jose", "passlib")]:
+        del sys.modules[_m]
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "_fakes"))
+
+E2E_FILES = {"test_api.py", "test_v3_api.py", "test_round3_api.py"}
+
+
+def pytest_report_header(config):
+    return ("cyberbully tests: REAL stack (fastapi/sqlalchemy)" if HAVE_STACK else
+            "cyberbully tests: FAKE stack (tests/_fakes): HTTP tests run through a fake TestClient; "
+            "migration tests skipped")
+
+
+def pytest_collection_modifyitems(config, items):
+    if HAVE_STACK:
+        return
+    skip = pytest.mark.skip(reason="starts the real app in a subprocess on a real SQLite file: needs "
+                                   "fastapi, sqlalchemy, python-jose, passlib and httpx")
+    for item in items:
+        if Path(str(item.fspath)).name in E2E_FILES and "migration" in item.name:
+            item.add_marker(skip)
+
+
+from fastapi.testclient import TestClient  # noqa: E402  (real, or tests/_fakes/fastapi/testclient.py)
 
 import api.classifier  # noqa: E402
 import api.routers.alerts as alerts_mod  # noqa: E402
+import api.routers.checkins as checkins_mod  # noqa: E402
 from api import security  # noqa: E402
 from api.database import Base, SessionLocal, engine  # noqa: E402
 from api.main import app  # noqa: E402
@@ -40,8 +84,15 @@ def client(monkeypatch):
     security._hits.clear()                      # rate limiter state
     monkeypatch.setattr(api.classifier, "classify", lambda text: SAFE)
     pushes = []
-    monkeypatch.setattr(alerts_mod, "send_push", lambda tok, title, body: pushes.append((title, body)))
+    pushes_to = []    # (device token, title): which guardian/child device got each push
+
+    def _push(tok, title, body):
+        pushes.append((title, body))
+        pushes_to.append((tok, title))
+    monkeypatch.setattr(alerts_mod, "send_push", _push)
+    monkeypatch.setattr(checkins_mod, "send_push", _push)
     with TestClient(app) as c:
+        c.pushes_to = pushes_to
         c.pushes = pushes
         yield c
 
@@ -74,3 +125,24 @@ def family_with_child(c, prefix="a", child_id="123456789"):
     assert r.status_code == 200, r.text
     c.put("/auth/fcm-token", headers=g, json={"fcm_token": "guardian-device"})
     return g, k
+
+
+# ── direct-call harness (tests/test_direct_*.py; runs with real or fake packages) ──
+
+@pytest.fixture
+def srv(monkeypatch):
+    from directlib import Api
+    Base.metadata.drop_all(bind=engine)
+    Base.metadata.create_all(bind=engine)
+    security._hits.clear()
+    getattr(alerts_mod, "_seen", {}).clear()     # batch-monitor resend cache
+    monkeypatch.setattr(api.classifier, "classify", lambda text: SAFE)
+    pushes = []
+    monkeypatch.setattr(alerts_mod, "send_push", lambda tok, title, body: pushes.append((tok, title, body)))
+    monkeypatch.setattr(checkins_mod, "send_push", lambda tok, title, body: pushes.append((tok, title, body)))
+    a = Api(pushes)
+
+    def classify_with(fn):
+        monkeypatch.setattr(api.classifier, "classify", fn)
+    a.classify_with = classify_with
+    yield a

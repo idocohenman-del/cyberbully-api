@@ -34,7 +34,10 @@ def get_secret(env_name: str, min_len: int = 32) -> str:
     if len(val) >= min_len:
         return val
     if val:
-        log.warning("%s is set but shorter than %d characters: ignored", env_name, min_len)
+        # Set but too short: ignored. Say so loudly (never the value): if someone "fixes" the
+        # length later, the key changes and every hash made with the stored key stops matching.
+        log.warning("%s is set but shorter than %d characters: IGNORED, using the key stored "
+                    "beside the database instead", env_name, min_len)
     path = _store_path()
     with _lock:
         data = {}
@@ -48,9 +51,12 @@ def get_secret(env_name: str, min_len: int = 32) -> str:
             data[env_name] = secrets.token_urlsafe(48)
             path.parent.mkdir(parents=True, exist_ok=True)
             tmp = path.with_suffix(".tmp")
-            fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)   # never world-readable, not even briefly
+            # Created 0600 from the start (a write_text + chmod leaves it world-readable for a moment).
+            fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+            if hasattr(os, "fchmod"):
+                os.fchmod(fd, 0o600)    # a leftover .tmp keeps its old mode under O_CREAT
             with os.fdopen(fd, "w") as fh:
                 fh.write(json.dumps(data))
-            tmp.replace(path)
+            os.replace(tmp, path)
             log.warning("%s not set: generated one and stored it in %s", env_name, path)
         return data[env_name]

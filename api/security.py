@@ -42,30 +42,48 @@ def masked(last3: str) -> str:
 # ── rate limiting ─────────────────────────────────────────────────────────────
 # One process on Render, so an in-memory sliding window is enough.
 
+from .crypto_util import client_ip  # noqa: E402
+
+TRUSTED_PROXY_HOPS = int(os.getenv("TRUSTED_PROXY_HOPS", "1"))   # Render: one proxy appends the real client IP   # see crypto_util.client_ip
 _hits: dict = defaultdict(deque)
+_last_sweep = [0.0]
 
 
-def client_ip(request: Request) -> str:
-    """Render's proxy APPENDS the real client address to X-Forwarded-For, so the last entry is
-    trustworthy; the first one is whatever the caller wrote (spoofable)."""
-    xff = request.headers.get("x-forwarded-for", "")
-    if xff.strip():
-        return xff.split(",")[-1].strip()
-    return request.client.host if request.client else "?"
+def _sweep(now: float, max_age: int = 3600):
+    """Drop idle keys so the dict does not grow forever (every IP ever seen)."""
+    if now - _last_sweep[0] < 300:
+        return
+    _last_sweep[0] = now
+    for key in [k for k, q in _hits.items() if not q or now - q[-1] > max_age]:
+        _hits.pop(key, None)
 
 
-def hit(key, limit: int, per_seconds: int) -> None:
-    """Count one attempt for `key`; HTTP 429 when the sliding window is full."""
+def is_limited(bucket: str, key: str, limit: int, per_seconds: int) -> bool:
+    """True if (bucket, key) already has `limit` hits in the window. Does not count a hit."""
     now = time.monotonic()
-    q = _hits[key]
+    q = _hits[(bucket, key)]
+    while q and now - q[0] > per_seconds:
+        q.popleft()
+    return len(q) >= limit
+
+
+def hit(bucket: str, key: str, limit: int, per_seconds: int) -> bool:
+    """Count one request for (bucket, key). False = over the limit (not counted)."""
+    now = time.monotonic()
+    _sweep(now)
+    q = _hits[(bucket, key)]
     while q and now - q[0] > per_seconds:
         q.popleft()
     if len(q) >= limit:
-        raise HTTPException(429, "too many requests, slow down")
+        return False
     q.append(now)
+    return True
 
 
 def rate_limit(bucket: str, limit: int, per_seconds: int):
     def dep(request: Request):
-        hit((bucket, client_ip(request)), limit, per_seconds)
+        ip = client_ip(request.headers.get("x-forwarded-for"),
+                       request.client.host if request.client else "?", TRUSTED_PROXY_HOPS)
+        if not hit(bucket, ip, limit, per_seconds):
+            raise HTTPException(429, "too many requests, slow down")
     return dep

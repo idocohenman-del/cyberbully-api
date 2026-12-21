@@ -121,6 +121,10 @@ def main():
 
     def add(text, cat):
         nonlocal dropped
+        raw = toks(text)                     # check the clean template text too, before typos/prefixes
+        if any(len(raw & h) / max(1, len(raw | h)) >= 0.4 for h in held):
+            dropped += 1
+            return False
         t = re.sub(r"\s+", " ", typo(R(PRE) + text + R(END) if random.random() < 0.6 else text)).strip()
         k = t.lower()
         if k in seen:

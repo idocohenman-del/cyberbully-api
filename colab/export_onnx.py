@@ -15,7 +15,7 @@ import numpy as np, pandas as pd, torch, onnxruntime as ort
 from onnxruntime.quantization import quantize_dynamic, QuantType
 from transformers import AutoTokenizer, AutoModelForSequenceClassification
 
-PROJECT = '/content/drive/MyDrive/CyberBullying_2.0'
+PROJECT = globals().get('PROJECT', '/content/drive/MyDrive/CyberBullying_2.0')
 SRC = globals().get('SRC', f'{PROJECT}/models/roberta_v2_3')
 DST = SRC.rstrip('/') + '_onnx'
 RAW = 'https://raw.githubusercontent.com/idocohenman-del/cyberbully-api/v2-server-decides'

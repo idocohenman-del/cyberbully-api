@@ -10,7 +10,7 @@ import json, re, urllib.request
 import numpy as np, pandas as pd, torch
 from transformers import AutoTokenizer, AutoModelForSequenceClassification
 
-PROJECT = '/content/drive/MyDrive/CyberBullying_2.0'
+PROJECT = globals().get('PROJECT', '/content/drive/MyDrive/CyberBullying_2.0')
 RAW = 'https://raw.githubusercontent.com/idocohenman-del/cyberbully-api/v2-server-decides'
 MODELS = globals().get('MODELS', ['roberta_v2_3', 'roberta_v2_4'])
 PREFIX = re.compile(r'^\s*[^:\n]{1,30}?:\s+(?=\S)')

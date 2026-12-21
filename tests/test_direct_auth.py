@@ -165,16 +165,27 @@ def test_at_most_ten_sessions_per_user(srv):
     assert {s["device"] for s in active} == {f"d{i}" for i in range(2, 12)}
 
 
-@pytest.mark.xfail(strict=True, reason="BUG-AUTH-1: a refresh token rotated <60 s before 'log out "
-                   "everywhere' / password change still mints a new session (grace path ignores "
-                   "token_version). Fix: in refresh(), only honour the grace window if the "
-                   "replacement token is itself still active, or store token_version on RefreshToken.")
 def test_logout_all_also_kills_tokens_in_grace_window(srv):
     r = register(srv, "grace@example.com", "child")
     n = srv.call(auth.refresh, body=RefreshRequest(refresh_token=r.refresh_token))
     srv.call(auth.logout_all, n.access_token)
     code, _ = srv.fail(auth.refresh, body=RefreshRequest(refresh_token=r.refresh_token))
     assert code == 401
+
+
+def test_refresh_racing_logout_all_does_not_mint_a_session(srv):
+    """BUG-AUTH-1 (race): refresh read the token as active, then 'log out everywhere'
+    committed before refresh rotated it. The rotation is a compare-and-set, so the stale
+    read loses: 401 and no new refresh token."""
+    r = register(srv, "race@example.com", "child")
+    with srv.session() as db:
+        stale = db.query(RefreshToken).filter(RefreshToken.token_hash == hash_token(r.refresh_token)).one()
+        assert stale.revoked_at is None                     # cached in this session's identity map
+        srv.call(auth.logout_all, r.access_token)           # commits in another session
+        with pytest.raises(HTTPException) as ei:
+            auth.refresh(RefreshRequest(refresh_token=r.refresh_token), db=db)
+        assert ei.value.status_code == 401
+    assert srv.count(RefreshToken, RefreshToken.revoked_at.is_(None)) == 0
 
 
 # ── logout / password / sessions ────────────────────────────────────────────

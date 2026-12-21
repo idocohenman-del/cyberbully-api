@@ -48,6 +48,12 @@ def revoke_all_sessions(db: Session, user: User) -> None:
     (db.query(RefreshToken)
      .filter(RefreshToken.user_id == user.id, RefreshToken.revoked_at.is_(None))
      .update({"revoked_at": now}, synchronize_session=False))
+    # BUG-AUTH-1: a token rotated moments ago is already revoked, but its reuse grace window
+    # would still mint a session. Un-flag it so it is just "revoked" (plain 401).
+    (db.query(RefreshToken)
+     .filter(RefreshToken.user_id == user.id, RefreshToken.rotated.is_(True),
+             RefreshToken.revoked_at >= now - REUSE_GRACE)
+     .update({"rotated": False}, synchronize_session=False))
     user.token_version = (user.token_version or 0) + 1
     # A child's paired phones too (BUG-DEV-1): "log out everywhere" / password change must
     # also stop a stolen or old phone from sending in the child's name.
@@ -113,6 +119,17 @@ def refresh(body: RefreshRequest, db: Session = Depends(get_db)):
     user = db.query(User).filter(User.id == rt.user_id).first()
     if not user:
         raise HTTPException(401, "invalid refresh token")
+    if rt.revoked_at is None and as_utc(rt.expires_at) > now:
+        # Atomic compare-and-set: only one request can flip an active token to rotated. A loser
+        # (concurrent refresh, or a logout-all that committed first) re-reads and falls through
+        # to the revoked-token rules below instead of minting a session from a stale read.
+        won = (db.query(RefreshToken)
+               .filter(RefreshToken.id == rt.id, RefreshToken.revoked_at.is_(None))
+               .update({"revoked_at": now, "rotated": True, "last_used_at": now},
+                       synchronize_session=False))
+        if won == 1:
+            return issue_session(db, user, rt.device)
+        db.refresh(rt)
     if rt.revoked_at is not None:
         if rt.rotated and now - as_utc(rt.revoked_at) <= REUSE_GRACE:
             return issue_session(db, user, rt.device)
@@ -120,10 +137,7 @@ def refresh(body: RefreshRequest, db: Session = Depends(get_db)):
             revoke_all_sessions(db, user)
             db.commit()
         raise HTTPException(401, "refresh token already used or revoked, please sign in again")
-    if as_utc(rt.expires_at) <= now:
-        raise HTTPException(401, "session expired, please sign in again")
-    rt.revoked_at, rt.rotated, rt.last_used_at = now, True, now
-    return issue_session(db, user, rt.device)
+    raise HTTPException(401, "session expired, please sign in again")
 
 
 @router.post("/logout", status_code=200)

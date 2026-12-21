@@ -225,6 +225,23 @@ def test_wellbeing_report_counts_and_trend():
     assert "Noa received 6 flagged messages" in text and "asked for help" in text
 
 
+def test_wellbeing_by_day_covers_today_and_partial_first_day():
+    """BUG-REP-1: [now-7d, now) touches 8 local dates. Today must be in by_day, and an alert on
+    the partial first day keeps that day (8 entries) so sum(by_day) == alerts_total."""
+    start = NOW - timedelta(days=7)
+    r = wellbeing_report([alert(days_ago=0.01)], [], {"k1": "Noa"}, start, NOW, 7)["children"][0]
+    assert len(r["by_day"]) == 7 and r["by_day"][-1] == {"date": "2026-12-20", "alerts": 1}
+    assert r["by_day"][0]["date"] == "2026-12-14"
+    r = wellbeing_report([alert(days_ago=6.99), alert(days_ago=0.01)], [], {"k1": "Noa"},
+                         start, NOW, 7)["children"][0]
+    assert len(r["by_day"]) == 8 and r["by_day"][0] == {"date": "2026-12-13", "alerts": 1}
+    assert sum(d["alerts"] for d in r["by_day"]) == r["alerts_total"] == 2
+    # a local offset that moves "now" past midnight: today is the local date (Dec 21)
+    r = wellbeing_report([alert(days_ago=0.01)], [], {"k1": "Noa"}, start, NOW + timedelta(hours=11),
+                         7, None, 14 * 60)["children"][0]
+    assert r["by_day"][-1]["date"] == "2026-12-21"
+
+
 def test_wellbeing_report_quiet_week():
     r = wellbeing_report([], [], {"k1": "Noa"}, NOW - timedelta(days=7), NOW, 7)["children"][0]
     assert r["alerts_total"] == 0 and r["summary"][0].startswith("No harmful messages")

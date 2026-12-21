@@ -106,10 +106,6 @@ def test_wellbeing_counts_trend_and_no_text(srv):
     assert rep["comparison_complete"] is True
 
 
-@pytest.mark.xfail(strict=True, reason="BUG-REP-1: by_day lists the `days` dates starting at start's "
-                   "local date, so TODAY is missing and today's alerts are counted in alerts_total but "
-                   "not in by_day. Fix (api/reports.py wellbeing_report): iterate i in range(days + 1) "
-                   "and drop the first day if it has nothing, or build dates from end backwards.")
 def test_wellbeing_by_day_includes_today(srv):
     a = family_with_child(srv)
     srv.classify_with(lambda t: verdict("insult"))

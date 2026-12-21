@@ -110,46 +110,44 @@ With Docker: `docker build -t cyberbully-api . && docker run -p 8000:8000 --env-
 
 ---
 
-## Training (v2)
+## Training
 
-The notebook is `colab/train_v2.ipynb`: open it in Colab, choose the T4 GPU and run all cells.
+Training notebooks are in `colab/` (Colab, T4 GPU). The live model is **v2.3** (`colab/train_v2_3.ipynb`), compressed with `colab/export_onnx.py`.
 
-* **Base model:** `cardiffnlp/twitter-roberta-base`, fine-tuned multi-label on the 6 categories above.
-* **Data:** public datasets listed in `config/datasets.yaml`, plus `data_new/synthetic_train.csv` (3,000 written teen-chat messages labelled by category). The synthetic rows are repeated 4× per epoch because they're closest to real use.
+* **Base model:** `cardiffnlp/twitter-roberta-base`, fine-tuned multi-label on the 6 categories above (2 epochs, max 96 tokens).
+* **Data (155k training rows):**
+  * Cleaned public datasets: Jigsaw, Davidson, HateXplain, Dynamically Generated Hate, Wikipedia aggression/attack.
+  * Google **Civil Comments**.
+  * UC Berkeley **Measuring Hate Speech** (CC-BY-4.0).
+  * Gen-Z slang examples as safe hard negatives.
+  * ~17k written teen-chat messages, including 4k friendly texts in teen style and 3.2k **contrast pairs** (each harmful message next to a near-identical harmless twin).
+* **Split:** 70/15/15, stratified by label and source, with near-duplicates grouped (MinHash) so copies never straddle splits. Anything close to a test set is removed from training.
 * **Cleaning rules:**
-  * The same text with different labels in two sources is dropped. The Wikipedia aggression and attack sets alone had 2,087 such conflicts.
-  * In the Dynamically Generated Hate set, "nothate" rows that are plain insults ("blonde people suck") are not used as safe.
-  * Davidson's "offensive" class (casual swearing) is dropped. It taught the old model that "holy shit that goal was insane" is bullying.
-  * Each source is capped at 6k safe + 6k harmful, so ~230k Wikipedia comments no longer dominate.
-* **Thresholds:** one per category, calibrated on the dev split (never on the gold set) and saved to `thresholds.json` next to the weights.
-
-The raw datasets and the old `model/classifier.pkl` stay out of git (see `.gitignore`).
+  * The same text with conflicting labels is dropped (2,087 conflicts in the Wikipedia sets alone).
+  * Mislabelled "nothate" insults are relabelled, and casual swearing isn't counted as bullying.
+  * Each source is capped so no source dominates.
+* **Thresholds:** one per category, calibrated on validation (never on a test set), saved to `thresholds.json`.
+* **Serving:** int8 ONNX (125 MB, down from 499 MB) via `onnxruntime`, so it fits a 512 MB Render instance. The int8 model matches the full model on the gold set (86.1% vs 84.1% caught, 3.4% vs 4.4% false alarms).
 
 ## Evaluation
 
-The yardstick is `eval/gold.csv`: 500 messages written in the style of teen chat notifications, never used for training (see `eval/README.md`).
+The test sets are written in the style of teen chat notifications and never used for training: `eval/gold.csv` (500 messages), `eval/gold_slang.csv` (120 slang-heavy messages) and `eval/gold_blind.csv` (130 messages, held back for the next model).
 
-**v1 model (DistilBERT, binary):** v1 claimed 87% recall, measured on a test split of its own Wikipedia/Twitter data. On realistic messages it did far worse:
+| Model | Harmful caught (gold) | Safe wrongly flagged | Friendly banter flagged | Slang set: caught |
+|---|---|---|---|---|
+| v1 DistilBERT (binary) | 26% | 9% | 21% | 7% |
+| v2.1 RoBERTa | 75% | 10% | 13% | 62% |
+| **v2.3 RoBERTa (live, int8)** | **86%** | **3.4%** | 10% | 72% |
 
-| Test | v1 result |
-|---|---|
-| Manual live test, 18 harmful messages (exclusion, threats, self-harm pushes, "fat pig") | caught **3 / 18** |
-| Same test, 8 safe messages | 1 false alarm ("lmao you're such an idiot, love you bro") |
-| Gold set recall / precision / F1 | TBD after training (the notebook scores v1 and v2 side by side) |
+Per category on gold (v2.3, F1): insult 0.80 · exclusion 0.83 · threat 0.80 · sexual 0.71 · self-harm 0.82 · identity hate 0.80.
 
-**v2 model:**
+What helped most:
+* **Contrast pairs.** Threat F1 went from 0.58 to 0.80.
+* **Friendly teen-style texts.** v2.1 flagged 21% of safe messages written with "u / ur / ill", against 3.7% of other safe messages. It had learned "texting style = bullying".
 
-| Category | Recall | Precision | F1 |
-|---|---|---|---|
-| insult | TBD after training | TBD | TBD |
-| exclusion | TBD | TBD | TBD |
-| threat | TBD | TBD | TBD |
-| sexual | TBD | TBD | TBD |
-| self_harm | TBD | TBD | TBD |
-| identity_hate | TBD | TBD | TBD |
-| **any harmful vs safe** | TBD | TBD | TBD |
+Known weak spots: coded slang ("u want smoke", "sewerslide"), image-based abuse, and gaming trash talk. The next run targets them.
 
-Caveat: the gold set and the synthetic training data were written by the same author, so gold scores will run somewhat optimistic until people re-label a sample.
+Caveat: the test sets and the synthetic training data were written by the same author, so scores run somewhat optimistic until people re-label a sample (`eval/audit_100.csv`).
 
 ---
 

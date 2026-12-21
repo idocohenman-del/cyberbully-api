@@ -107,11 +107,17 @@ def wellbeing_report(alerts: list, checkins: list, names: dict, start, end, days
         senders = Counter(a.get("sender_key") for a in cur if a.get("sender_key"))
         per_day = Counter(local_time(as_utc(a["timestamp"]), tz_name, offset_minutes).date().isoformat()
                           for a in cur)
-        day_list = []
-        for i in range(days):
-            d = local_time(start + timedelta(days=i), tz_name, offset_minutes).date().isoformat()
-            if not day_list or day_list[-1]["date"] != d:
-                day_list.append({"date": d, "alerts": per_day.get(d, 0)})
+        # [start, end) touches days + 1 local dates (partial first and last day), so walk every
+        # local date from start's through end's (today) — otherwise today's alerts are dropped.
+        # The partial first day is dropped when empty so the usual series stays `days` long;
+        # sum(by_day) always equals alerts_total.
+        first = local_time(start, tz_name, offset_minutes).date()
+        last = local_time(end - timedelta(microseconds=1), tz_name, offset_minutes).date()
+        day_list = [{"date": (first + timedelta(days=i)).isoformat(),
+                     "alerts": per_day.get((first + timedelta(days=i)).isoformat(), 0)}
+                    for i in range((last - first).days + 1)]
+        if len(day_list) > days and day_list[0]["alerts"] == 0:
+            day_list = day_list[1:]
         reviewed = [a for a in cur if (a.get("status") or "new") in ("resolved", "false_positive")]
         fp = sum(1 for a in cur if a.get("status") == "false_positive")
         help_req = sum(1 for k in cks if k.get("response") == "help")

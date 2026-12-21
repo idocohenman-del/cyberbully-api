@@ -39,6 +39,11 @@ import glob
 PROJECT = '/kaggle/working'
 DATA = '/kaggle/working/data'
 os.makedirs(DATA, exist_ok=True)
+# our private dataset holds the CSVs as split parts of one tar.xz (upload limit): reassemble once
+parts = sorted(glob.glob('/kaggle/input/**/cbdata.part*', recursive=True))
+if parts:
+    subprocess.check_call(f"cat {' '.join(parts)} | xz -d | tar -x -C {DATA}", shell=True)
+    print('unpacked', len(parts), 'parts ->', sorted(os.listdir(DATA)))
 for f in glob.glob('/kaggle/input/**/*.csv', recursive=True) + glob.glob('/kaggle/input/**/*.xlsx', recursive=True):
     dst = os.path.join(DATA, os.path.basename(f))
     if not os.path.exists(dst): os.symlink(f, dst)

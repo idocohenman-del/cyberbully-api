@@ -1,4 +1,5 @@
-"""Background work: the guardians' daily summary push and data retention.
+"""Background work: the guardians' daily summary push, the quiet/school-hours catch-up
+push, protection-health pushes (Round 3) and data retention.
 
 main.py runs run_jobs_once() every JOBS_INTERVAL_SECONDS in a daemon thread
 (BACKGROUND_JOBS=0 turns it off). Render runs one process, so there is one loop; with
@@ -13,8 +14,9 @@ from datetime import timedelta
 from sqlalchemy.orm import Session
 
 from .access import children_names, family_settings
-from .models import Alert, Family
-from .policy import digest_due
+from .devices import health_push, protection_state
+from .models import Alert, DeviceToken, Family, User
+from .policy import catchup_due, digest_due, hold_reason
 from .reports import build_digest
 from .timeutil import as_utc, utcnow
 
@@ -41,9 +43,9 @@ def send_due_digests(db: Session, now=None) -> int:
         rows = [a for a in rows if (a.status or "") != "false_positive"]
         digest = build_digest([{"child_id": a.child_id,
                                 "categories": [c for c in (a.categories or "bullying").split(",") if c],
-                                "severity": a.severity or 2,
+                                "severity": a.severity or 2, "timestamp": as_utc(a.timestamp),
                                 "status": a.status or ("seen" if a.is_read else "new")} for a in rows],
-                              children_names(db, fam))
+                              children_names(db, fam), s)
         fam.last_digest_at = now
         if digest["total"]:
             if push_to_guardians(db, fam, digest["title"], digest["body"]):
@@ -54,12 +56,89 @@ def send_due_digests(db: Session, now=None) -> int:
     return sent
 
 
+CATCHUP_SPAN = timedelta(hours=24)
+
+
+def send_catchups(db: Session, now=None) -> int:
+    """Round 3. Alerts held back by quiet hours or school hours (push_decision='deferred',
+    severity >= 2) get ONE summary push as soon as the window ends, instead of waiting for
+    the daily summary (or never arriving, if the family has none). Urgent ones were never
+    held. Returns how many families got a catch-up."""
+    from .routers.alerts import push_to_guardians
+    now = as_utc(now) or utcnow()
+    sent = 0
+    for fam in db.query(Family).filter(Family.settings.isnot(None)).all():
+        s = family_settings(fam)
+        if not catchup_due(now, s):
+            continue
+        since = max(as_utc(fam.last_catchup_at) or now - CATCHUP_SPAN, now - CATCHUP_SPAN)
+        rows = (db.query(Alert)
+                .filter(Alert.family_id == fam.id, Alert.push_decision == "deferred",
+                        Alert.severity >= 2, Alert.timestamp >= since, Alert.timestamp < now).all())
+        rows = [a for a in rows if (a.status or "new") == "new"]     # already looked at = no push
+        if not rows:
+            continue
+        digest = build_digest([{"child_id": a.child_id,
+                                "categories": [c for c in (a.categories or "bullying").split(",") if c],
+                                "severity": a.severity or 2, "status": "new"} for a in rows],
+                              children_names(db, fam))
+        n = digest["total"]
+        title = f"While notifications were paused: {n} alert{'s' if n != 1 else ''}"
+        if push_to_guardians(db, fam, title, digest["body"]):
+            sent += 1
+            for a in rows:
+                a.push_decision = "caught_up"
+        fam.last_catchup_at = now
+    db.commit()
+    if sent:
+        log.info("catch-up: sent to %d families", sent)
+    return sent
+
+
+def send_health_alerts(db: Session, now=None) -> int:
+    """Round 3. Tell guardians once when a child's phone stops protecting: notification
+    access switched off, or no report for over a day. Never during quiet hours (not
+    urgent; the next run after quiet hours sends it). Returns pushes sent."""
+    from .routers.alerts import push_to_guardians
+    now = as_utc(now) or utcnow()
+    sent = 0
+    fams = {}
+    for dev in (db.query(DeviceToken)
+                .filter(DeviceToken.revoked_at.is_(None), DeviceToken.last_heartbeat_at.isnot(None)).all()):
+        state = protection_state({"last_heartbeat_at": dev.last_heartbeat_at,
+                                  "notification_access": dev.notification_access,
+                                  "battery_exempt": dev.battery_exempt, "queued": dev.queued}, now)["state"]
+        what = health_push(state, dev.health_notified_state, dev.last_heartbeat_at, now)
+        if not what:
+            continue
+        if dev.family_id not in fams:
+            fams[dev.family_id] = db.query(Family).filter(Family.id == dev.family_id).first()
+        fam = fams[dev.family_id]
+        if fam is None:
+            continue
+        s = family_settings(fam)
+        if not s.get("health_alerts", True) or hold_reason(now, s) == "quiet_hours":
+            continue
+        child = db.query(User).filter(User.id == dev.child_id).first()
+        name = (child.first_name if child else None) or "your child"
+        body = (f"Notification access was turned off on {name}'s phone, so messages are not being checked."
+                if what == "off" else
+                f"{name}'s phone has not checked in for over a day. It may be off, offline, or the app was removed.")
+        if push_to_guardians(db, fam, "Protection may be off", body):
+            sent += 1
+        dev.health_notified_state = what
+    db.commit()
+    return sent
+
+
 def run_jobs_once() -> None:
     from .database import SessionLocal
     from .retention import purge_expired
     db = SessionLocal()
     try:
         send_due_digests(db)
+        send_catchups(db)
+        send_health_alerts(db)
         purge_expired(db)
     except Exception:
         log.exception("background job failed")

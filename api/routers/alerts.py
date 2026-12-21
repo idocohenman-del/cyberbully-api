@@ -13,6 +13,7 @@ always pushes at once. Every guardian of the family gets the push.
 import json
 import logging
 import re
+from collections import OrderedDict
 from datetime import timedelta
 from typing import List, Optional
 
@@ -25,14 +26,17 @@ from ..access import (RETENTION_DAYS, audit,  # noqa: F401  (RETENTION_DAYS: old
                       child_membership, children_names, family_of_guardian,
                       family_settings, guardians_of)
 from ..database import get_db
-from ..dependencies import get_current_user
+from ..coach import coach as build_coach
+from ..dependencies import child_device_auth, get_current_user
+from ..devices import clamp_posted_at
 from ..explain import explain_alert
 from ..fcm import send_push
 from ..models import Alert, Family, ModelFeedback, User
 from ..policy import apply_policy, push_decision, should_monitor_app
 from ..reports import build_digest, sender_stats
 from ..retention import purge_expired
-from ..schemas import AlertCreateRequest, AlertResponse, AlertStatusUpdate, MonitorRequest
+from ..schemas import (AlertCreateRequest, AlertHelpRequest, AlertResponse, AlertStatusUpdate,
+                       MonitorBatchRequest, MonitorRequest)
 from ..security import rate_limit
 from ..timeutil import as_utc, parse_iso, utcnow
 
@@ -93,8 +97,9 @@ def _cats(a: Alert) -> list:
 
 
 def process_message(db: Session, child: User, text: str, source_app: str | None,
-                    sender: str | None) -> dict:
-    """Classify one message and, if it is harmful, store + notify. Returns the verdict."""
+                    sender: str | None, at=None) -> dict:
+    """Classify one message and, if it is harmful, store + notify. Returns the verdict.
+    `at` = when the phone saw the message (batch sends can be late); default now."""
     member = child_membership(db, child)
     family = db.query(Family).filter(Family.id == member.family_id).first()
     settings = family_settings(family)
@@ -132,6 +137,7 @@ def process_message(db: Session, child: User, text: str, source_app: str | None,
         prob_bully=result["prob_bully"], is_bullying=True,
         categories=",".join(flagged), severity=severity, repeated=repeated,
         status="new", scores=json.dumps(verdict["scores"]) if verdict["scores"] else None,
+        timestamp=at or utcnow(),
     )
     db.add(alert)
 
@@ -143,6 +149,7 @@ def process_message(db: Session, child: User, text: str, source_app: str | None,
                            Alert.pushed == True, Alert.timestamp >= now - PUSH_COOLDOWN)  # noqa: E712
                    .first()) is not None
     decision = push_decision(severity, borderline, settings, now, recent_push)
+    alert.push_decision = decision
     if decision == "now" and family:
         what = " and ".join(LABELS.get(c, c) for c in flagged[:2])
         urgent = "URGENT: " if severity >= 3 else ""
@@ -159,11 +166,69 @@ def process_message(db: Session, child: User, text: str, source_app: str | None,
 
 
 @router.post("/monitor", dependencies=[Depends(rate_limit("monitor", 120, 60))])
-def monitor(body: MonitorRequest, current_user: User = Depends(get_current_user),
+def monitor(body: MonitorRequest, current_user: User = Depends(child_device_auth("monitor")),
             db: Session = Depends(get_db)):
     if current_user.role != "child":
         raise HTTPException(403, "only child apps can send messages")
     return process_message(db, current_user, body.text, body.source_app, body.sender)
+
+
+# Phones resend a batch when the answer was lost (timeout after the server finished).
+# Remember recent (child, client_id) verdicts so a resend does not store or push twice.
+# One process on Render, so memory is enough; bounded, and holds no message text.
+_SEEN_MAX = 5000
+_seen: "OrderedDict[tuple, dict]" = OrderedDict()
+
+
+def _remember(key: tuple, verdict: dict) -> None:
+    _seen[key] = verdict
+    _seen.move_to_end(key)
+    while len(_seen) > _SEEN_MAX:
+        _seen.popitem(last=False)
+
+
+@router.post("/monitor/batch", dependencies=[Depends(rate_limit("monitor_batch", 40, 60))])
+def monitor_batch(body: MonitorBatchRequest, current_user: User = Depends(child_device_auth("monitor")),
+                  db: Session = Depends(get_db)):
+    """Up to 50 queued messages in one request (one radio wake-up on the phone).
+    Each item gets the same treatment as POST /alerts/monitor; `posted_at` (when the
+    phone saw it, clamped to the last 24 h) becomes the alert time.
+
+    If the model fails part-way, the items done so far are returned with
+    `incomplete: true`; the phone keeps the rest and retries them. A resent client_id
+    returns the earlier verdict instead of storing a duplicate."""
+    if current_user.role != "child":
+        raise HTTPException(403, "only child apps can send messages")
+    child_membership(db, current_user)           # 400 "not linked" before any work
+    results, now = [], utcnow()
+    for item in body.items:
+        key = (current_user.id, item.client_id)
+        if key in _seen:
+            results.append({"client_id": item.client_id, **_seen[key], "duplicate": True})
+            continue
+        try:
+            at = clamp_posted_at(parse_iso(item.posted_at) if item.posted_at else None, now)
+        except ValueError:
+            at = now
+        try:
+            v = process_message(db, current_user, item.text, item.source_app, item.sender, at=at)
+        except HTTPException as exc:
+            if exc.status_code >= 500 and results:
+                db.rollback()
+                return {"results": results, "incomplete": True}
+            raise
+        _remember(key, v)
+        results.append({"client_id": item.client_id, **v})
+    return {"results": results, "incomplete": False}
+
+
+@router.post("/help", status_code=201, dependencies=[Depends(rate_limit("help", 10, 600))])
+def help_alias(body: AlertHelpRequest, current_user: User = Depends(child_device_auth("help")),
+               db: Session = Depends(get_db)):
+    """Alias of POST /checkins/help with kind="help" (the path the app's help sheet uses).
+    Always pushes every guardian, whatever the settings. The note is never in the push."""
+    from .checkins import record_signal
+    return record_signal(db, current_user, "help", body.note)
 
 
 @router.post("", status_code=201, dependencies=[Depends(rate_limit("monitor", 120, 60))])
@@ -297,6 +362,16 @@ def explain(alert_id: str, current_user: User = Depends(get_current_user), db: S
                           "prob_bully": a.prob_bully, "source_app": a.source_app, "sender": a.sender})
 
 
+@router.get("/{alert_id}/coach")
+def coach(alert_id: str, age_band: Optional[str] = Query(None, description="8-10, 11-13 or 14-17"),
+          current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """Conversation coach: how to talk with your child about this alert, for their age.
+    Templates only (no external AI); built from the categories, never from the message."""
+    _, a = _family_alert(db, current_user, alert_id)
+    return {"alert_id": a.id, **build_coach(_cats(a), a.severity or 2, bool(a.repeated), age_band,
+                                            a.source_app)}
+
+
 @router.put("/{alert_id}/read", status_code=200)
 def mark_read(alert_id: str, current_user: User = Depends(get_current_user),
               db: Session = Depends(get_db)):
@@ -318,17 +393,18 @@ def set_status(alert_id: str, body: AlertStatusUpdate, current_user: User = Depe
     and severity only. The message text is copied ONLY when share_text is true (the
     guardian ticked "share this message to improve detection")."""
     family, alert = _family_alert(db, current_user, alert_id)
-    alert.status = body.status
+    status = "seen" if body.status == "open" else body.status     # "open" = the app's "reopen"
+    alert.status = status
     alert.status_changed_at = utcnow()
-    alert.is_read = body.status != "new"
+    alert.is_read = status != "new"
     if body.note is not None:
         alert.guardian_note = body.note.strip()[:200] or None
 
     existing = db.query(ModelFeedback).filter(ModelFeedback.alert_id == alert.id).first()
     recorded = False
-    if body.status in ("resolved", "false_positive"):
+    if status in ("resolved", "false_positive"):
         fb = existing or ModelFeedback(family_id=family.id, child_id=alert.child_id, alert_id=alert.id)
-        fb.verdict = "false_positive" if body.status == "false_positive" else "confirmed"
+        fb.verdict = "false_positive" if status == "false_positive" else "confirmed"
         fb.categories, fb.scores, fb.severity = alert.categories, alert.scores, alert.severity
         fb.prob_bully, fb.source_app = alert.prob_bully, alert.source_app
         fb.model_source = classifier.model_source(public=True)
@@ -340,9 +416,9 @@ def set_status(alert_id: str, body: AlertStatusUpdate, current_user: User = Depe
         db.delete(existing)
 
     audit(db, family.id, current_user, "alert.status", alert.id,
-          f"status={body.status}" + (" shared_text" if recorded and body.share_text else ""))
+          f"status={status}" + (" shared_text" if recorded and body.share_text else ""))
     db.commit()
-    return {"status": body.status, "feedback_recorded": recorded,
+    return {"status": status, "feedback_recorded": recorded,
             "text_shared": bool(recorded and body.share_text)}
 
 

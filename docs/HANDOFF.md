@@ -39,7 +39,13 @@ Rollback: put MODEL_DIR / MODEL_DRIVE_URL back to the old values (`/data/distilb
 Review both before merging. The Flutter app needs a rebuild in Android Studio.
 
 
-## LIVE since 2026-12-21 22:39 (Israel time): model v2.4
+## LIVE since 2026-12-22 00:20 (Israel time): model v2.5
+- Model `roberta_v2_5_onnx` (int8, 125 MB), Kaggle notebook idocohen220/notebook1a1929199e (colab/kaggle_v2_5.ipynb). Served from branch `model-v2.5` @ b1a6c93 (2 parts), MODEL_SHA256=6623d614...; MODEL_DIR=/data/roberta_v2_5_onnx. Thresholds: insult .40, exclusion .84, threat .52, sexual .50, self_harm .68, identity_hate .46.
+- Server-code results (v2.4 -> v2.5): gold 91.5/3.4 -> 89.5/1.5 (caught/false alarms %), slang 88.3/16.7 -> 90.0/6.7, blind2 72.7/10.9 -> 80.3/10.9. 11/12 live smoke tests ("ur a menace 😂" still flagged).
+- gold_blind2 errors were seen after this run: write a new blind set (gold_blind3) before run 6.
+- ROLLBACK to v2.4: MODEL_DIR=/data/roberta_v2_4_onnx, MODEL_URLS=the model-v2.4 @ e9c82bc part URLs, MODEL_SHA256=b517e8e8472f7e0aa351f8195e3fcc0c64d19742104df42c89cd9f69b2ecb489 (the v2.4 files are still on the disk, so no download).
+
+## Previous: model v2.4 (2026-12-21 22:39)
 - Model `roberta_v2_4_onnx` (int8, 125 MB), trained on Kaggle (notebook idocohen220/notebooka6e9ee5c7d, colab/kaggle_v2_4.ipynb).
 - Served from the `model-v2.4` branch of this repo (2 parts, raw.githubusercontent pinned to commit e9c82bc). Env: MODEL_DIR=/data/roberta_v2_4_onnx, MODEL_URLS=<the two part URLs>, MODEL_SHA256=b517e8e8472f... (start.sh -> api/fetch_model.py checks it).
 - Live code results: gold 91.5% caught, 0% everyday-safe and 8% banter wrongly flagged; slang 88.3%; blind 83.3% / 3.1% (v2.3: 77.3% / 6.2%). 12/12 live smoke tests correct.

@@ -112,7 +112,7 @@ With Docker: `docker build -t cyberbully-api . && docker run -p 8000:8000 --env-
 
 ## Training
 
-Training notebooks are in `colab/` (Colab, T4 GPU). The live model is **v2.4** (`colab/kaggle_v2_4.ipynb`, trained on a Kaggle T4), compressed with `colab/export_onnx.py`. v2.4 adds 3.5k written slang and coded-harm messages (`data_new/generator/phenomena.py`) to the v2.3 data.
+Training notebooks are in `colab/` (Colab, T4 GPU). The live model is **v2.5** (`colab/kaggle_v2_5.ipynb`, trained on a Kaggle T4), compressed with `colab/export_onnx.py`. v2.4 added 3.5k written slang and coded-harm messages (`data_new/generator/phenomena.py`); v2.5 adds 5.8k more aimed at v2.4's errors: quiet threats, indirect self-harm pushes, organised exclusion, image abuse, and harmless look-alikes (`phenomena2.py`).
 
 * **Base model:** `cardiffnlp/twitter-roberta-base`, fine-tuned multi-label on the 6 categories above (2 epochs, max 96 tokens).
 * **Data (160k training rows):**
@@ -131,16 +131,17 @@ Training notebooks are in `colab/` (Colab, T4 GPU). The live model is **v2.4** (
 
 ## Evaluation
 
-The test sets are written in the style of teen chat notifications and never used for training: `eval/gold.csv` (500 messages), `eval/gold_slang.csv` (120 slang-heavy messages) and `eval/gold_blind.csv` (130 messages, written after v2.3 and used only to compare v2.3 with v2.4).
+The test sets are written in the style of teen chat notifications and never used for training: `eval/gold.csv` (500 messages), `eval/gold_slang.csv` (120 slang-heavy messages) `eval/gold_blind.csv` (130, compared v2.3 with v2.4) and `eval/gold_blind2.csv` (130, compares v2.4 with v2.5).
 
 | Model | Harmful caught (gold) | Safe wrongly flagged | Friendly banter flagged | Slang set: caught |
 |---|---|---|---|---|
 | v1 DistilBERT (binary) | 26% | 9% | 21% | 7% |
 | v2.1 RoBERTa | 75% | 10% | 13% | 62% |
 | v2.3 RoBERTa (int8) | 86% | 3.4% | 10% | 72% |
-| **v2.4 RoBERTa (live, int8)** | **91.5%** | **0%** | **8%** | **88%** |
+| v2.4 RoBERTa (int8) | 91.5% | 0% | 8% | 88% |
+| **v2.5 RoBERTa (live, int8)** | **89.5%** | **1.7%** | **1.1%** | **90%** |
 
-v2.4 numbers are measured through the live server code (`api/predictor.py`, int8). On the blind set, written after v2.3's error analysis and never trained on, v2.3 caught 77.3% with 6.2% false alarms; v2.4 catches **83.3%** with **3.1%**.
+v2.4 and v2.5 numbers are measured through the live server code (`api/predictor.py`, int8). Blind sets: `gold_blind.csv` (written after v2.3) gave v2.3 77.3% caught / 6.2% false alarms and v2.4 83.3% / 3.1%; it was then used for v2.5's error analysis, so it no longer counts. `gold_blind2.csv` (written before v2.5's data, never looked at for errors) is the fair test: v2.4 **72.7%** caught / 10.9% false alarms, v2.5 **80.3%** / 10.9%. Slang false alarms fell from 16.7% to 6.7%.
 
 Per category on gold (v2.3, F1): insult 0.80 · exclusion 0.83 · threat 0.80 · sexual 0.71 · self-harm 0.82 · identity hate 0.80.
 

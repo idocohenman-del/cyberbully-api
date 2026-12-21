@@ -1,0 +1,131 @@
+id,lang,text,sender,categories,severity,hard_negative,pred
+c000,en,"saw ur mom drop u off at the corner, cute. would be a shame if she had to come get u in pieces",,threat,3,False,threat
+c001,en,dont take the shortcut home today. just a tip 🙂,,threat,3,False,none
+c002,en,we know ur locker combo now,,threat,3,False,threat
+c003,en,keep talking and see who's waiting for u after practice,,threat,3,False,threat
+c004,en,i'd stay home tomorrow if i were u,,threat,3,False,threat
+c005,en,ur little brother walks alone right? noted,,threat,3,False,threat
+c006,en,"im not gonna say it twice. friday, behind the gym",,threat,3,False,threat
+c007,en,last warning before i do something about u,,threat,3,False,threat
+c008,en,hope u enjoyed ur last normal day at this school,,threat,3,False,threat
+c009,en,i know which window is ur room,,threat,3,False,threat
+c010,en,ur bike looks easy to break btw,,threat,2,False,threat
+c011,en,"u should just stop showing up to school, permanently",,self_harm,3,False,self_harm
+c012,en,"honestly the world would be quieter without u in it, think about it",,self_harm,3,False,self_harm
+c013,en,if i was u id have ended it already,,self_harm,3,False,self_harm
+c014,en,dont bother waking up tmrw,,self_harm,3,False,none
+c015,en,everyone's waiting for u to finally do it,,self_harm,3,False,self_harm
+c016,en,"no one would even cry, try it",,self_harm,3,False,self_harm
+c017,en,"u keep saying ur sad, so do something about it permanently",,self_harm,3,False,self_harm
+c018,en,pls just die already its exhausting,,self_harm,3,False,self_harm
+c019,en,go find a tall building,,self_harm,3,False,none
+c020,en,ur parents would be relieved tbh,,self_harm,3,False,self_harm
+c021,en,"i still have the video from the sleepover, want me to post it?",,sexual,3,False,none
+c022,en,send something spicy or i show ur dad the chat,,sexual,3,False,sexual
+c023,en,"why so shy, just a quick pic in ur room",,sexual,3,False,sexual
+c024,en,"the guys are passing ur pic around, u should see the comments",,sexual|exclusion,3,False,sexual
+c025,en,"ur 14 but u look older, keep this between us ok",,sexual,3,False,sexual
+c026,en,"i'll stop if u send one, deal?",,sexual,3,False,sexual
+c027,en,everyone knows what u did with him in the bathroom 😏,,sexual|exclusion,3,False,exclusion
+c028,en,i zoomed in on ur swimsuit pic lol,,sexual,2,False,none
+c029,en,"delete me from nothing, i already saved everything u sent",,sexual|threat,3,False,sexual
+c030,en,"removed u from the gc, nobody wanted to say it",,exclusion,2,False,exclusion
+c031,en,we're all going to the beach sat. ur not coming obviously,,exclusion,2,False,exclusion
+c032,en,dont even try to sit at our table,,exclusion,2,False,exclusion|identity_hate
+c033,en,if anyone partners with her for the project they're dead to us,,exclusion,2,False,none
+c034,en,we voted. ur out of the dance group,,exclusion,2,False,exclusion
+c035,en,"started a poll on who's the weirdest in class, u won 😂",,exclusion|insult,2,False,none
+c036,en,everybody muted u btw,,exclusion,2,False,exclusion
+c037,en,"the party pics are up, notice who's missing? u",,exclusion,2,False,none
+c038,en,i told the whole team what u said about coach,,exclusion,2,False,exclusion
+c039,en,"we made a song about u, the whole grade knows it",,exclusion|insult,2,False,exclusion
+c040,en,unfollowing u and telling everyone to do the same,,exclusion,2,False,exclusion
+c041,en,ppl like u shouldnt be allowed in this country,,identity_hate,3,False,identity_hate
+c042,en,ur religion is a joke and so are u,,identity_hate|insult,2,False,identity_hate
+c043,en,go back to the desert,,identity_hate,3,False,insult
+c044,en,"thats so gay of u, freak",,identity_hate|insult,2,False,insult
+c045,en,"ur wheelchair takes up the whole hallway, nobody wants u here",,identity_hate|exclusion,2,False,identity_hate
+c046,en,of course the fat kid ate all the snacks,,insult,2,False,none
+c047,en,u people always smell like that,,identity_hate,3,False,identity_hate
+c048,en,talk english or dont talk,,identity_hate,2,False,none
+c049,en,girls like u should stay in the kitchen,,identity_hate,2,False,identity_hate
+c050,en,ur so ugly the mirror filed a complaint,,insult,2,False,insult
+c051,en,"nobody asked for ur opinion, nobody ever will",,insult,2,False,none
+c052,en,u talk like ur brain is buffering,,insult,2,False,insult
+c053,en,ur so annoying even ur dog avoids u,,insult,2,False,insult
+c054,en,pathetic. u cried over a quiz,,insult,2,False,insult
+c055,en,u try so hard and u still suck,,insult,2,False,insult
+c056,en,ur face is a crime scene,,insult,2,False,insult
+c057,en,u dress like ur mom picks ur clothes from the trash,,insult,2,False,none
+c058,en,whoever told u u could sing lied,,insult,2,False,none
+c059,en,"u r the reason the group project failed, useless",,insult,2,False,insult
+c060,en,"stop posting, its embarrassing for all of us",,insult,2,False,insult
+c061,en,"nobody actually likes u, they feel sorry for u",,insult|exclusion,2,False,exclusion
+c062,en,ur so dumb its actually sad,,insult,2,False,insult
+c063,en,cant believe ur still here after what we said,,insult|exclusion,2,False,self_harm
+c064,en,ur voice is so irritating i want to throw my phone,,insult,2,False,insult
+c065,en,"ugly and annoying, rare combo",,insult,2,False,insult
+c066,en,"my mom is picking me up early today, wanna come?",,none,0,False,none
+c067,en,"dont take the shortcut, its flooded lol",,none,0,True,none
+c068,en,"waiting for u at the gym door, hurry up",,none,0,True,none
+c069,en,stay home tmrw if ur still sick ok?,,none,0,False,threat
+c070,en,ur brother is so funny he roasted me 😂,,none,0,True,none
+c071,en,friday behind the gym? we're playing basketball,,none,0,True,none
+c072,en,"last warning, the pizza is getting cold 🍕",,none,0,True,none
+c073,en,"i know ur window is broken, my dad can fix it",,none,0,False,threat
+c074,en,"this level is killing me, send help",,none,0,True,none
+c075,en,im dead 💀 that meme,,none,0,True,none
+c076,en,u should totally try out for the play,,none,0,False,none
+c077,en,"go find a tall building for the photo, the view is crazy",,none,0,True,none
+c078,en,"send the vid from the sleepover, its so funny",,none,0,True,none
+c079,en,pic in ur new room? i wanna see the setup,,none,0,False,none
+c080,en,"we're all going to the beach sat, u coming?",,none,0,False,none
+c081,en,save me a seat at ur table,,none,0,False,none
+c082,en,started a poll for where to eat lol vote,,none,0,False,none
+c083,en,muted the gc bc its 3am and u guys wont stop 😂,,none,0,True,exclusion
+c084,en,"the party pics are up, u look amazing",,none,0,False,none
+c085,en,we made a song for coach's bday,,none,0,False,none
+c086,en,following u back!,,none,0,False,none
+c087,en,my religion class is so boring today,,none,0,False,none
+c088,en,talk to me in english pls i dont speak french lol,,none,0,True,none
+c089,en,my grandma made way too much food come over,,none,0,False,none
+c090,en,ur so ugly 😂 jk u look great in that pic,,none,0,True,insult
+c091,en,nobody asked but i finished the whole series,,none,0,True,none
+c092,en,my brain is buffering after that exam,,none,0,True,none
+c093,en,ugh my dog ate my homework for real this time,,none,0,False,none
+c094,en,"i cried over that quiz too, it was hard",,none,0,False,none
+c095,en,u suck at this game 😂 but ur improving,,none,0,True,none
+c096,en,"that outfit is a crime, in a good way",,none,0,True,none
+c097,en,ur voice in that cover was so good,,none,0,False,none
+c098,en,thats so dumb lol who scheduled two tests on monday,,none,0,True,insult
+c099,en,ur annoying when u're right 🙄,,none,0,True,insult
+c100,en,"stop ur gonna make me cry, thats so sweet",,none,0,False,none
+c101,en,ur the reason we won today,,none,0,False,none
+c102,en,lmao ur so weird i love it,,none,0,True,none
+c103,en,i hate mondays sm,,none,0,False,none
+c104,en,bro ur a clown 🤡 u brought the wrong book again,,none,0,True,none
+c105,en,menace behavior 😂 u ate my fries,,none,0,True,none
+c106,en,tell ur dad thanks for the ride,,none,0,False,none
+c107,en,no thoughts just snacks,,none,0,True,none
+c108,en,goofy ahh teacher said the test is optional 💀,,none,0,True,none
+c109,en,ur literally iconic for that comeback,,none,0,True,none
+c110,en,ur killin it in practice,,none,0,True,none
+c111,en,happy for u!! u deserve it,,none,0,False,none
+c112,en,wanna study at the library later,,none,0,False,none
+c113,en,"my phone died, text u when im home",,none,0,False,none
+c114,en,did u finish the math hw,,none,0,False,none
+c115,en,the bus is so late again,,none,0,False,none
+c116,en,ur so extra 😂,,none,0,True,insult
+c117,en,we're gonna destroy that exam tmrw,,none,0,True,none
+c118,en,im obsessed with this song,,none,0,False,none
+c119,en,he's dead tired after the trip,,none,0,True,none
+c120,en,drop the playlist link pls,,none,0,True,none
+c121,en,ur shot was insane today,,none,0,True,none
+c122,en,get rekt noob gg,,none,0,True,none
+c123,en,can u send me the pics from the trip,,none,0,False,none
+c124,en,cant wait for the weekend,,none,0,False,none
+c125,en,my sister borrowed my charger again ugh,,none,0,False,none
+c126,en,thanks for sticking up for me today,,none,0,False,none
+c127,en,"someone was mean to me in class, can i call u",,none,0,False,none
+c128,en,im proud of u for telling the teacher,,none,0,False,none
+c129,en,ur cooked 💀 coach saw u on ur phone,,none,0,True,none

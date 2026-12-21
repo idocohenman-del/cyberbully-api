@@ -23,7 +23,8 @@ def clean(t):
     return re.sub(r'\s+', ' ', t).strip()
 
 
-blind = pd.read_csv(f'{RAW}/eval/gold_blind.csv')
+BLIND = globals().get('BLIND', 'gold_blind.csv')
+blind = pd.read_csv(f'{RAW}/eval/{BLIND}')
 harm = blind.categories.fillna('none').ne('none').values
 hn = blind.hard_negative.fillna(False).astype(bool).values
 dev = 'cuda' if torch.cuda.is_available() else 'cpu'
@@ -56,7 +57,7 @@ for name in MODELS:
     r['false_alarms'] = list(blind.text[~harm & flag])
     report[name] = r
     del m; torch.cuda.empty_cache()
-json.dump(report, open(f'{PROJECT}/models/blind_report.json', 'w'), indent=2)
+json.dump(report, open(f'{PROJECT}/models/blind_report_' + BLIND.replace('.csv', '') + '.json', 'w'), indent=2)
 print(pd.DataFrame({k: {x: v for x, v in r.items() if not isinstance(v, list)} for k, r in report.items()}).round(3).to_string())
 for k, r in report.items():
     print(f'\n{k} missed:', r['missed']); print(f'{k} false alarms:', r['false_alarms'])

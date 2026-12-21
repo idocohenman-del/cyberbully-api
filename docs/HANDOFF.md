@@ -37,3 +37,12 @@ Rollback: put MODEL_DIR / MODEL_DRIVE_URL back to the old values (`/data/distilb
 - Flutter UI + battery: `/home/claude/app`, branch `frontend-power` (docs/FRONTEND.md).
 
 Review both before merging. The Flutter app needs a rebuild in Android Studio.
+
+
+## LIVE since 2026-12-21 03:30 (Israel time)
+- Production = `main` @ 7743ba7, model `roberta_v2_3_onnx` (int8, 125 MB). Env: MODEL_DIR=/data/roberta_v2_3_onnx, MODEL_DRIVE_URL=Drive folder 15fgRgSTuecQpk6H4GK-zWExgq7308Rek (view-only link).
+- int8 check on gold: caught 86.1%, safe wrongly flagged 3.4% (the full model: 84.1% / 4.4%).
+- 10/10 live smoke tests correct (threat, exclusion, sexual, self-harm, identity, insult, 3 safe).
+- Bugs fixed during the deploy: newer gdown saves folders flat (start.sh now downloads into MODEL_DIR); torch import pushed memory past 512 MB (the ONNX path now uses only onnxruntime + tokenizers); tokenizer.json carried pad-to-96 (now disabled).
+- ROLLBACK: MODEL_DIR=/data/distilbert_cyberbullying, MODEL_DRIVE_URL=https://drive.google.com/drive/folders/1RXlTDP8I5tvAA1_MDBRJsQ9L6TNffUzR
+- The disk is not persistent: the model re-downloads (~5 s) and the SQLite DB resets on every deploy (DATABASE_URL is not set to /data). Worth fixing: add a Render disk.

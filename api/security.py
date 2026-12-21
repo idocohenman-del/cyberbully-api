@@ -45,15 +45,27 @@ def masked(last3: str) -> str:
 _hits: dict = defaultdict(deque)
 
 
+def client_ip(request: Request) -> str:
+    """Render's proxy APPENDS the real client address to X-Forwarded-For, so the last entry is
+    trustworthy; the first one is whatever the caller wrote (spoofable)."""
+    xff = request.headers.get("x-forwarded-for", "")
+    if xff.strip():
+        return xff.split(",")[-1].strip()
+    return request.client.host if request.client else "?"
+
+
+def hit(key, limit: int, per_seconds: int) -> None:
+    """Count one attempt for `key`; HTTP 429 when the sliding window is full."""
+    now = time.monotonic()
+    q = _hits[key]
+    while q and now - q[0] > per_seconds:
+        q.popleft()
+    if len(q) >= limit:
+        raise HTTPException(429, "too many requests, slow down")
+    q.append(now)
+
+
 def rate_limit(bucket: str, limit: int, per_seconds: int):
     def dep(request: Request):
-        ip = request.headers.get("x-forwarded-for", request.client.host if request.client else "?")
-        key = (bucket, ip.split(",")[0].strip())
-        now = time.monotonic()
-        q = _hits[key]
-        while q and now - q[0] > per_seconds:
-            q.popleft()
-        if len(q) >= limit:
-            raise HTTPException(429, "too many requests, slow down")
-        q.append(now)
+        hit((bucket, client_ip(request)), limit, per_seconds)
     return dep

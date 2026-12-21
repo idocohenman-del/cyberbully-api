@@ -33,6 +33,8 @@ def get_secret(env_name: str, min_len: int = 32) -> str:
     val = os.getenv(env_name, "")
     if len(val) >= min_len:
         return val
+    if val:
+        log.warning("%s is set but shorter than %d characters: ignored", env_name, min_len)
     path = _store_path()
     with _lock:
         data = {}
@@ -46,8 +48,9 @@ def get_secret(env_name: str, min_len: int = 32) -> str:
             data[env_name] = secrets.token_urlsafe(48)
             path.parent.mkdir(parents=True, exist_ok=True)
             tmp = path.with_suffix(".tmp")
-            tmp.write_text(json.dumps(data))
-            os.chmod(tmp, 0o600)
+            fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)   # never world-readable, not even briefly
+            with os.fdopen(fd, "w") as fh:
+                fh.write(json.dumps(data))
             tmp.replace(path)
             log.warning("%s not set: generated one and stored it in %s", env_name, path)
         return data[env_name]

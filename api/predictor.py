@@ -220,8 +220,9 @@ class Predictor:
             opts.enable_cpu_mem_arena = False      # lower peak memory on a small box
             self._onnx = ort.InferenceSession(str(onnx_file), opts, providers=["CPUExecutionProvider"])
             tokenizer = Tokenizer.from_file(str(Path(source) / "tokenizer.json"))
-            tokenizer.no_padding()        # tokenizer.json may carry the notebook's pad-to-96 setting
-            tokenizer.no_truncation()     # we cut ourselves, keeping </s>
+            for off in ("no_padding", "no_truncation"):   # tokenizer.json may carry the notebook's pad-to-96
+                if hasattr(tokenizer, off):              # setting; we cut ourselves, keeping </s>
+                    getattr(tokenizer, off)()
             raw = json.loads((Path(source) / "config.json").read_text())
             id2label = raw.get("id2label") or {}
             model = types.SimpleNamespace(config=types.SimpleNamespace(

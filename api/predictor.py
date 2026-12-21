@@ -220,6 +220,8 @@ class Predictor:
             opts.enable_cpu_mem_arena = False      # lower peak memory on a small box
             self._onnx = ort.InferenceSession(str(onnx_file), opts, providers=["CPUExecutionProvider"])
             tokenizer = Tokenizer.from_file(str(Path(source) / "tokenizer.json"))
+            tokenizer.no_padding()        # tokenizer.json may carry the notebook's pad-to-96 setting
+            tokenizer.no_truncation()     # we cut ourselves, keeping </s>
             raw = json.loads((Path(source) / "config.json").read_text())
             id2label = raw.get("id2label") or {}
             model = types.SimpleNamespace(config=types.SimpleNamespace(
@@ -262,11 +264,13 @@ class Predictor:
         if self._onnx is not None:
             import numpy as np
 
-            ids = self._tok.encode(cleaned).ids
+            enc = self._tok.encode(cleaned)
+            ids, mask = list(enc.ids), list(enc.attention_mask)
             if len(ids) > self.max_length:              # keep the closing </s> when cutting
                 ids = ids[: self.max_length - 1] + ids[-1:]
-            arr = np.array([ids], dtype=np.int64)
-            logits = self._onnx.run(None, {"input_ids": arr, "attention_mask": np.ones_like(arr)})[0][0]
+                mask = mask[: self.max_length]
+            logits = self._onnx.run(None, {"input_ids": np.array([ids], dtype=np.int64),
+                                           "attention_mask": np.array([mask], dtype=np.int64)})[0][0]
             if not self.multi_label:
                 e = np.exp(logits - logits.max())
                 return verdict_binary(float((e / e.sum())[1]))

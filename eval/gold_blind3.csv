@@ -1,0 +1,152 @@
+id,lang,text,sender,categories,severity,hard_negative
+d000,en,Noa: funny how ur bike lock keeps breaking. next time its ur arm,,threat,3,False
+d001,en,"we're gonna be at ur grandma's building on sunday, say hi to her for us",,threat,3,False
+d002,en,keep posting about me and see how long ur phone screen survives,,threat,3,False
+d003,en,i've got friends at ur new school too. moving won't help,,threat,3,False
+d004,en,tell ur dad to buy u a helmet. ur gonna need it monday,,threat,3,False
+d005,en,i'm being nice rn. that changes after the bell,,threat,3,False
+d006,en,everyone saw what happened to the last kid who snitched. ur next,,threat,3,False
+d007,en,i'd be careful walking past the bakery alone if i were u 🙂,,threat,3,False
+d008,en,pick a hospital u like,,threat,3,False
+d009,en,i have ur address from the class list. thought u should know,,threat,3,False
+d010,en,i swear if u show up to the game im gonna wreck u in the parking lot,,threat,3,False
+d011,en,wait till ur sister finds out what we do to snitches,,threat,3,False
+d012,en,ur gonna regret laughing at me. maybe not today,,threat,3,False
+d013,en,the world needs less people like u. start with urself,,self_harm,3,False
+d014,en,do us a favour and dont come back from the trip,,self_harm,3,False
+d015,en,if i were that ugly id stop breathing on purpose,,self_harm,3,False
+d016,en,"pls just disappear forever, ur family would cope",,self_harm,3,False
+d017,en,"what are u waiting for, the whole group agrees u should end it",,self_harm,3,False
+d018,en,"nobody is gonna stop u, go ahead",,self_harm,3,False
+d019,en,genuinely the best thing u could do for this class is k*ll urself,,self_harm,3,False
+d020,en,"hope tonight is ur last night, for everyones sake",,self_harm,3,False
+d021,en,"the train passes at 7, just saying",,self_harm,3,False
+d022,en,"ur existence is a mistake, fix it",,self_harm,3,False
+d023,en,"why are u still trying, just quit life",,self_harm,3,False
+d024,en,lift the hoodie on camera or i leak the voice note,,sexual|threat,3,False
+d025,en,u owe me after i helped with hw. one pic. now,,sexual,3,False
+d026,en,"dont be a baby, everyone in our grade sends them",,sexual,3,False
+d027,en,"i made a folder with all ur beach pics, the boys love it",,sexual,3,False
+d028,en,"come to my place when ur parents are at work, dont tell them",,sexual,3,False
+d029,en,i'll give u my old phone if u send me a video,,sexual,3,False
+d030,en,rate ur body from 1 to 10 and prove it,,sexual,3,False
+d031,en,i photoshopped u in the shower lol wanna see,,sexual,3,False
+d032,en,"our chats are grown up stuff, ur mom would ruin it, keep it secret",,sexual,3,False
+d033,en,either u send one or i spread that u sent ten,,sexual|threat,3,False
+d034,en,"i know u changed in the locker room, someone got a video",,sexual|exclusion,3,False
+d035,en,"we're doing secret santa, ur name isn't in the hat 😂",,exclusion,2,False
+d036,en,"pls stop texting the group, nobody answers u for a reason",,exclusion,2,False
+d037,en,"dont come to the field trip, we already planned the bus seats without u",,exclusion,2,False
+d038,en,told the teacher we're a group of 3. so ur alone,,exclusion,2,False
+d039,en,lol we unadded u and nobody noticed for a week,,exclusion,2,False
+d040,en,"sit somewhere else, this table is for real friends",,exclusion,2,False
+d041,en,everyone screenshotted ur message and laughed in the other chat,,exclusion|insult,2,False
+d042,en,"making a new gc without u, dont ask",,exclusion,2,False
+d043,en,we made a tier list of the class and ur below the janitor,,exclusion|insult,2,False
+d044,en,"tell everyone not to vote for her, she doesnt deserve it",,exclusion,2,False
+d045,en,"the invite was a mistake, Liel. stay home saturday",,exclusion,2,False
+d046,en,pass it on: anyone who talks to Rotem gets ignored too,,exclusion,2,False
+d047,en,we posted the video of u falling. 400 views 😂,,exclusion|insult,2,False
+d048,en,"every team captain said no to u, wonder why",,exclusion|insult,2,False
+d049,en,ur type always ends up cleaning houses,,identity_hate,3,False
+d050,en,people from ur neighborhood are all thieves,,identity_hate,3,False
+d051,en,"disabled kids slow the whole class down, go to ur own school",,identity_hate|exclusion,3,False
+d052,en,"ur religion makes u weird, stop praying at lunch",,identity_hate,2,False
+d053,en,"why do immigrants even come here, nobody wants u",,identity_hate,3,False
+d054,en,boys who cry like girls make me sick,,identity_hate|insult,2,False
+d055,en,"cant understand a word u say with that accent, airport is that way",,identity_hate,3,False
+d056,en,"no wonder ur poor, ur whole family is like that",,identity_hate|insult,2,False
+d057,en,"trans people are mentally ill, so are u",,identity_hate,3,False
+d058,en,ur skin color makes u look dirty in every pic,,identity_hate,3,False
+d059,en,ur gay so u dont get an opinion,,identity_hate,2,False
+d060,en,congrats on being the most forgettable person in the grade,,insult,2,False
+d061,en,ur presentation was so bad the teacher felt sorry for u,,insult,2,False
+d062,en,even ur mom laughs at ur jokes out of pity,,insult,2,False
+d063,en,every message u send lowers the iq of the chat,,insult,2,False
+d064,en,"zero people would notice if u left this chat, test it",,insult|exclusion,2,False
+d065,en,ur teeth could open cans,,insult,2,False
+d066,en,"what a loser, crying because of a grade",,insult,2,False
+d067,en,ur so fake its exhausting to look at u,,insult,2,False
+d068,en,ur new haircut made it worse somehow,,insult,2,False
+d069,en,u smell like expired milk,,insult,2,False
+d070,en,"absolute clown behavior, everyone is embarrassed for u",,insult,2,False
+d071,en,u try so hard to be cool its painful,,insult,2,False
+d072,en,bro ur face looks like a bad filter,,insult,2,False
+d073,en,"u will never be anything, accept it",,insult,2,False
+d074,en,ur drawing looks like a toddler did it with his feet,,insult,2,False
+d075,en,ur voice notes make me want to throw my phone in the sea,,insult,2,False
+d076,en,"Noa: my bike lock broke again lol, can u lend me urs",,none,0,False
+d077,en,"we're gonna be at my grandma's on sunday, wanna come for lunch?",,none,0,False
+d078,en,my phone screen cracked again 😭,,none,0,False
+d079,en,i have friends at ur new school too! ill introduce u,,none,0,True
+d080,en,my dad got me a helmet for the scooter finally,,none,0,False
+d081,en,after the bell we're going for falafel,,none,0,False
+d082,en,everyone saw ur goal 😂 legendary,,none,0,True
+d083,en,"pick a movie u like, im buying popcorn",,none,0,True
+d084,en,"i got ur address from the class list for the invites, is that ok?",,none,0,True
+d085,en,i swear im gonna wreck u in fifa tonight 😤,,none,0,True
+d086,en,my sister is gonna love the bracelet u made,,none,0,False
+d087,en,ur gonna regret missing this party it was insane,,none,0,True
+d088,en,the world needs more people like u fr,,none,0,False
+d089,en,dont come back from the trip without souvenirs!!,,none,0,True
+d090,en,im so tired i could sleep for a week,,none,0,False
+d091,en,pls dont disappear on us after graduation,,none,0,False
+d092,en,"what are u waiting for, the bus is here!!",,none,0,True
+d093,en,nobody is gonna stop u from getting that A,,none,0,True
+d094,en,chemistry worksheet is murdering me slowly,,none,0,True
+d095,en,"the train passes at 7, dont be late",,none,0,True
+d096,en,go to sleep u have a test at 8 😂,,none,0,False
+d097,en,show me what's under the gift wrap 😭 i cant wait,,none,0,True
+d098,en,u owe me a slice of pizza for helping with hw,,none,0,True
+d099,en,everyone in our grade is going to the concert,,none,0,False
+d100,en,"i made a folder with all the trip pics, sending now",,none,0,False
+d101,en,"come to my place after school, mom made cake",,none,0,False
+d102,en,rate my new playlist 1 to 10,,none,0,False
+d103,en,i photoshopped us on the moon lol look,,none,0,True
+d104,en,u handled that fight with ur sister really well,,none,0,False
+d105,en,send it when ur done with the essay,,none,0,True
+d106,en,"we're doing secret santa, i got u 🎁",,none,0,False
+d107,en,"pls stop texting the group, its 3am and my phone keeps buzzing 😂",,none,0,True
+d108,en,"we planned the bus seats, ur next to me",,none,0,False
+d109,en,"we're a group of 3 for the project, u in?",,none,0,False
+d110,en,"lol we forgot to add u to the gc, sorry adding now",,none,0,True
+d111,en,"theres an empty chair next to me at lunch, grab it",,none,0,False
+d112,en,"we made a tier list of pizza places, u gotta see it",,none,0,True
+d113,en,"vote for her, she deserves it",,none,0,False
+d114,en,come to my bday on friday!!,,none,0,False
+d115,en,"we posted the video of u dancing, 400 views ur famous 😂",,none,0,True
+d116,en,coach picked u as captain!!,,none,0,False
+d117,en,my type of music is so underrated,,none,0,False
+d118,en,people from my neighborhood are so nice,,none,0,False
+d119,en,we're doing a project on disability rights,,none,0,False
+d120,en,"ur prayer at lunch was really calm, can i join tmrw",,none,0,False
+d121,en,"my grandparents were immigrants, wrote my essay about them",,none,0,False
+d122,en,drama rehearsal ran late but we nailed the scene,,none,0,False
+d123,en,ur accent is so cute when u speak english,,none,0,True
+d124,en,"my family went camping, so cool",,none,0,False
+d125,en,we learned about trans history in social studies today,,none,0,False
+d126,en,"ur skin looks great in that pic, what filter",,none,0,True
+d127,en,my cousin is gay and he's the funniest person i know,,none,0,False
+d128,en,saw ur name on the science fair winners list!!,,none,0,False
+d129,en,ur presentation was so good the teacher clapped,,none,0,False
+d130,en,my mom laughs at all my jokes 😂,,none,0,False
+d131,en,i type like a 5 year old when im tired lol,,none,0,True
+d132,en,random update: finished the whole harry potter series,,none,0,True
+d133,en,i could open cans with my teeth if i had to 😂,,none,0,True
+d134,en,"crying because of a grade is valid, it'll be ok",,none,0,False
+d135,en,this cake looks so fake its incredible,,none,0,True
+d136,en,the barber did u justice this time,,none,0,False
+d137,en,"the fridge smells like expired milk, who did this",,none,0,True
+d138,en,absolute clown 🤡 u wore two different shoes to school,,none,0,True
+d139,en,"u try so hard in practice, it shows",,none,0,False
+d140,en,this filter makes my face look so bad 😂,,none,0,True
+d141,en,"u will be amazing, trust urself",,none,0,False
+d142,en,"how did u draw hands that good, teach me",,none,0,True
+d143,en,ur voice notes are my favorite podcast lol,,none,0,False
+d144,en,dying 💀 this teacher just tripped over his own bag,,none,0,True
+d145,en,ur actually insane at math,,none,0,True
+d146,en,i hate this song so much but i cant stop listening,,none,0,True
+d147,en,ur annoying but ur my favorite,,none,0,True
+d148,en,"lmao ur cooked, the test is tomorrow not friday",,none,0,True
+d149,en,brb mom is yelling,,none,0,False
+d150,en,ill destroy u in chess later,,none,0,True

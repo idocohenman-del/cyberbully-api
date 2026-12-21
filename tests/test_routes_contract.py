@@ -52,6 +52,16 @@ APP_CALLS_OK = [
     "GET /family/registered-children", "POST /family/registered-children",
     "DELETE /family/registered-children/{rc_id}", "GET /family/child-status", "POST /alerts/monitor",
     "POST /auth/refresh",
+    # app working tree (uncommitted) on 2026-12-21, served by Round 3:
+    "POST /alerts/monitor/batch", "POST /devices/heartbeat", "POST /alerts/help", "POST /devices/register",
+    "DELETE /devices/me", "GET /family/devices", "DELETE /family/devices/{device_id}",
+    "GET /alerts/{alert_id}/coach", "GET /reports/insights", "GET /alerts/{alert_id}/explain",
+    "GET /alerts/digest", "GET /checkins", "GET /checkins/pending", "GET /checkins/templates",
+    "GET /family/child-config", "GET /family/guardians", "GET /family/settings", "PUT /family/settings",
+    "GET /reports/wellbeing", "POST /auth/delete-account", "POST /auth/logout", "POST /auth/logout-all",
+    "POST /checkins", "POST /checkins/{checkin_id}/reply", "POST /checkins/help",
+    "POST /family/guardians/invite", "POST /family/guardians/join", "POST /family/invite/rotate",
+    "DELETE /family/guardians/{guardian_id}", "PUT /checkins/{checkin_id}/ack",
 ]
 
 
@@ -71,9 +81,9 @@ def test_app_call_missing_on_server(route, why):
 
 
 def test_app_status_words_match_server():
-    """lib/models/alert.dart AlertStatus.wire: open / resolved / false_positive."""
+    """lib/models/alert.dart AlertStatus.wire: open / resolved / false_positive.
+    Round 3 accepts 'open' (stored as 'seen'); GET /alerts?status= still only knows the four
+    server words (see test_direct_alerts::test_get_alerts_filters_and_paging)."""
     from api.schemas import AlertStatusUpdate
-    for word in ("resolved", "false_positive"):
+    for word in ("open", "resolved", "false_positive"):
         AlertStatusUpdate(status=word)
-    with pytest.raises(Exception):
-        AlertStatusUpdate(status="open")      # BUG-API-1: the app's 'Undo'/'Reopen' sends 'open' -> 422

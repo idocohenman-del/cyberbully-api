@@ -3,9 +3,10 @@
 Two modes:
   * real stack (fastapi, sqlalchemy, python-jose, passlib, httpx installed): everything runs,
     including the HTTP end-to-end files test_api.py / test_v3_api.py;
-  * no stack (a sandbox without those packages): tests/_fakes/ is put on sys.path, the
-    HTTP end-to-end files are skipped, and the test_direct_*.py files still run the route
-    functions against an in-memory fake database.
+  * no stack (a sandbox without those packages): tests/_fakes/ is put on sys.path. The
+    HTTP end-to-end files run through a fake TestClient (an approximation of FastAPI) on an
+    in-memory fake database, the two migration tests are skipped, and the test_direct_*.py
+    files call the route functions directly.
 """
 import os
 import sys
@@ -40,26 +41,26 @@ except ImportError:
         del sys.modules[_m]
     sys.path.insert(0, str(Path(__file__).resolve().parent / "_fakes"))
 
-E2E_FILES = {"test_api.py", "test_v3_api.py"}
+E2E_FILES = {"test_api.py", "test_v3_api.py", "test_round3_api.py"}
 
 
 def pytest_report_header(config):
     return ("cyberbully tests: REAL stack (fastapi/sqlalchemy)" if HAVE_STACK else
-            "cyberbully tests: FAKE stack (tests/_fakes); HTTP end-to-end files are skipped")
+            "cyberbully tests: FAKE stack (tests/_fakes): HTTP tests run through a fake TestClient; "
+            "migration tests skipped")
 
 
 def pytest_collection_modifyitems(config, items):
     if HAVE_STACK:
         return
-    skip = pytest.mark.skip(reason="needs fastapi, sqlalchemy, python-jose, passlib and httpx "
-                                   "(pip install -r requirements.txt pytest httpx)")
+    skip = pytest.mark.skip(reason="starts the real app in a subprocess on a real SQLite file: needs "
+                                   "fastapi, sqlalchemy, python-jose, passlib and httpx")
     for item in items:
-        if Path(str(item.fspath)).name in E2E_FILES:
+        if Path(str(item.fspath)).name in E2E_FILES and "migration" in item.name:
             item.add_marker(skip)
 
 
-if HAVE_STACK:
-    from fastapi.testclient import TestClient  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402  (real, or tests/_fakes/fastapi/testclient.py)
 
 import api.classifier  # noqa: E402
 import api.routers.alerts as alerts_mod  # noqa: E402
@@ -90,8 +91,6 @@ def client(monkeypatch):
         pushes_to.append((tok, title))
     monkeypatch.setattr(alerts_mod, "send_push", _push)
     monkeypatch.setattr(checkins_mod, "send_push", _push)
-    if not HAVE_STACK:
-        pytest.skip("HTTP client needs the real fastapi + httpx")
     with TestClient(app) as c:
         c.pushes_to = pushes_to
         c.pushes = pushes
@@ -136,6 +135,7 @@ def srv(monkeypatch):
     Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
     security._hits.clear()
+    getattr(alerts_mod, "_seen", {}).clear()     # batch-monitor resend cache
     monkeypatch.setattr(api.classifier, "classify", lambda text: SAFE)
     pushes = []
     monkeypatch.setattr(alerts_mod, "send_push", lambda tok, title, body: pushes.append((tok, title, body)))

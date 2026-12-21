@@ -43,14 +43,32 @@ class Api:
     def user(self, token, db):
         return get_current_user(HTTPAuthorizationCredentials(scheme="Bearer", credentials=token), db)
 
+    @staticmethod
+    def request(ip="127.0.0.1"):
+        from conftest import HAVE_STACK
+        from fastapi import Request
+        if HAVE_STACK:
+            return Request({"type": "http", "headers": [], "client": (ip, 1234)})
+        return Request(client_host=ip)
+
     def call(self, fn, token=None, **kw):
+        """Runs the route like FastAPI would for its auth dependency: get_current_user, or
+        a route-specific one such as child_device_auth("monitor") (device tokens)."""
         params = inspect.signature(fn).parameters
         with self.session() as db:
             try:
                 if "db" in params:
                     kw["db"] = db
+                req = kw.get("request") or self.request()
+                if "request" in params:
+                    kw["request"] = req
                 if token is not None and "current_user" in params:
-                    kw["current_user"] = self.user(token, db)
+                    dep = getattr(params["current_user"].default, "dependency", None)
+                    creds = HTTPAuthorizationCredentials(scheme="Bearer", credentials=token)
+                    if dep is None or dep is get_current_user:
+                        kw["current_user"] = self.user(token, db)
+                    else:
+                        kw["current_user"] = dep(request=req, credentials=creds, db=db)
                 return fn(**_fill_defaults(fn, kw))
             except HTTPException:
                 db.rollback()

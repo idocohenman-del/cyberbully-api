@@ -220,6 +220,10 @@ class Predictor:
             opts.enable_cpu_mem_arena = False      # lower peak memory on a small box
             self._onnx = ort.InferenceSession(str(onnx_file), opts, providers=["CPUExecutionProvider"])
             tokenizer = Tokenizer.from_file(str(Path(source) / "tokenizer.json"))
+            # tokenizer.json can carry the padding used in training (e.g. Fixed 96). predict()
+            # sends an all-ones attention mask, so padded ids would be read as real tokens.
+            if hasattr(tokenizer, "no_padding"):
+                tokenizer.no_padding()
             raw = json.loads((Path(source) / "config.json").read_text())
             id2label = raw.get("id2label") or {}
             model = types.SimpleNamespace(config=types.SimpleNamespace(

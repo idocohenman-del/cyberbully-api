@@ -12,6 +12,7 @@ class Request:
     def __init__(self, headers=None, client_host="127.0.0.1"):
         self.headers = {k.lower(): v for k, v in (headers or {}).items()}
         self.client = type("C", (), {"host": client_host})()
+        self.state = type("State", (), {})()
 
 
 def Depends(dependency=None, *, use_cache=True):   # noqa: N802

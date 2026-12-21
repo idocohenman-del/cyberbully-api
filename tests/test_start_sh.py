@@ -53,11 +53,29 @@ def test_model_on_disk_skips_download(tmp_path, present):
     assert calls[-1] == "python -m uvicorn api.main:app --host 0.0.0.0 --port 9999"
 
 
-def test_no_model_downloads_from_drive(tmp_path):
+def test_no_model_downloads_from_drive_into_model_dir(tmp_path):
     out, calls = _run(tmp_path, {"MODEL_DRIVE_URL": "https://drive.example/folder"})
     assert out.returncode == 0, out.stderr
-    assert "gdown --folder https://drive.example/folder -O /data" in calls
+    assert f"gdown --folder https://drive.example/folder -O {tmp_path / 'model'}" in calls
+    assert not any("/data" in c for c in calls)                 # nothing outside MODEL_DIR / HF_HOME
     assert calls[-1].startswith("python -m uvicorn")
+
+
+def test_older_gdown_subfolder_is_flattened(tmp_path):
+    """Older gdown writes <-O>/<folder name>/...; start.sh moves the files up into MODEL_DIR."""
+    out, calls = _run(tmp_path, {"MODEL_DRIVE_URL": "https://drive.example/folder"})
+    fake = tmp_path / "bin"
+    (fake / "gdown").write_text('#!/bin/sh\n/bin/mkdir -p "$4/roberta_v2_3"\n'
+                                'echo "{}" > "$4/roberta_v2_3/config.json"\n'
+                                'echo x > "$4/roberta_v2_3/model.onnx"\n')
+    model = tmp_path / "model"
+    for f in model.iterdir():
+        f.unlink() if f.is_file() else None
+    env = {"PATH": f"{fake}:/usr/bin:/bin", "MODEL_DIR": str(model), "HF_HOME": str(tmp_path / "hf"),
+           "MODEL_DRIVE_URL": "https://drive.example/folder", "PORT": "1"}
+    out = subprocess.run([BASH, str(SCRIPT)], env=env, capture_output=True, text=True, timeout=30)
+    assert out.returncode == 0, out.stderr
+    assert (model / "config.json").exists() and (model / "model.onnx").exists()
 
 
 def test_no_model_no_url_warns_and_still_starts(tmp_path):

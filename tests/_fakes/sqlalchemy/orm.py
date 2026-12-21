@@ -63,6 +63,18 @@ class Query:
         rows = self._copy(limit=1)._rows()
         return rows[0] if rows else None
 
+    def one(self):
+        rows = self._rows()
+        if len(rows) != 1:
+            raise exc.NoResultFound(f"expected one row, got {len(rows)}")
+        return rows[0]
+
+    def one_or_none(self):
+        rows = self._rows()
+        if len(rows) > 1:
+            raise exc.MultipleResultsFound("more than one row")
+        return rows[0] if rows else None
+
     def count(self):
         return len(self._rows())
 
@@ -137,6 +149,9 @@ class Session:
 
     def query(self, model):
         return Query(self, model)
+
+    def get(self, model, ident):
+        return next((r for r in _STORE[model] if r.__dict__.get("id") == ident), None)
 
 
 def sessionmaker(autocommit=False, autoflush=False, bind=None, **kw):

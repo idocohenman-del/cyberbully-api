@@ -211,14 +211,20 @@ class Predictor:
         onnx_file = Path(source) / "model.onnx" if Path(source).is_dir() else None
         if (model is None or tokenizer is None) and onnx_file is not None and onnx_file.exists():
             # Compressed int8 ONNX model (colab/export_onnx.py): ~4x smaller, fits a 512 MB server.
+            # Deliberately no torch / transformers import here: those alone cost ~300 MB of RAM.
             import onnxruntime as ort
-            from transformers import AutoConfig, AutoTokenizer
+            from tokenizers import Tokenizer
 
             opts = ort.SessionOptions()
-            opts.intra_op_num_threads = max(1, os.cpu_count() or 1)
+            opts.intra_op_num_threads = 1
+            opts.enable_cpu_mem_arena = False      # lower peak memory on a small box
             self._onnx = ort.InferenceSession(str(onnx_file), opts, providers=["CPUExecutionProvider"])
-            tokenizer = AutoTokenizer.from_pretrained(source)
-            model = types.SimpleNamespace(config=AutoConfig.from_pretrained(source))
+            tokenizer = Tokenizer.from_file(str(Path(source) / "tokenizer.json"))
+            raw = json.loads((Path(source) / "config.json").read_text())
+            id2label = raw.get("id2label") or {}
+            model = types.SimpleNamespace(config=types.SimpleNamespace(
+                id2label=id2label, num_labels=len(id2label) or raw.get("num_labels", 2),
+                problem_type=raw.get("problem_type")))
         if model is None or tokenizer is None:
             import torch
             from transformers import AutoModelForSequenceClassification, AutoTokenizer
@@ -256,9 +262,11 @@ class Predictor:
         if self._onnx is not None:
             import numpy as np
 
-            enc = self._tok(cleaned, return_tensors="np", truncation=True, max_length=self.max_length)
-            logits = self._onnx.run(None, {"input_ids": enc["input_ids"].astype(np.int64),
-                                           "attention_mask": enc["attention_mask"].astype(np.int64)})[0][0]
+            ids = self._tok.encode(cleaned).ids
+            if len(ids) > self.max_length:              # keep the closing </s> when cutting
+                ids = ids[: self.max_length - 1] + ids[-1:]
+            arr = np.array([ids], dtype=np.int64)
+            logits = self._onnx.run(None, {"input_ids": arr, "attention_mask": np.ones_like(arr)})[0][0]
             if not self.multi_label:
                 e = np.exp(logits - logits.max())
                 return verdict_binary(float((e / e.sum())[1]))

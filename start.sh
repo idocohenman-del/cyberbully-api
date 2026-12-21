@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-# gdown downloads into /data/<folder-name>, so MODEL_DIR points there directly
+# The model is downloaded straight into MODEL_DIR (see below)
 MODEL_DIR="${MODEL_DIR:-/data/distilbert_cyberbullying}"
 MODEL_DRIVE_URL="${MODEL_DRIVE_URL:-}"
 
@@ -17,9 +17,15 @@ elif [ ! -f "$MODEL_DIR/model.safetensors" ] && [ ! -f "$MODEL_DIR/model.onnx" ]
     echo "Model not found at $MODEL_DIR"
     if [ -n "$MODEL_DRIVE_URL" ]; then
         echo "Downloading model from Google Drive (one-time per disk)..."
-        mkdir -p /data
-        gdown --folder "$MODEL_DRIVE_URL" -O /data
-        echo "Model download complete."
+        # Download straight into MODEL_DIR. Newer gdown writes the folder's files flat into -O,
+        # older gdown made a sub-folder: handle both so MODEL_DIR always holds the model files.
+        mkdir -p "$MODEL_DIR"
+        gdown --folder "$MODEL_DRIVE_URL" -O "$MODEL_DIR"
+        if [ ! -f "$MODEL_DIR/config.json" ]; then
+            cfg=$(find "$MODEL_DIR" -mindepth 2 -maxdepth 2 -name config.json | head -1)
+            if [ -n "$cfg" ]; then mv "$(dirname "$cfg")"/* "$MODEL_DIR"/; fi
+        fi
+        echo "Model download complete: $(ls "$MODEL_DIR" | tr '\n' ' ')"
     else
         echo "WARNING: MODEL_DRIVE_URL is not set — classify endpoint will be unavailable."
     fi

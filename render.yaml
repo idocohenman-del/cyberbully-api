@@ -15,6 +15,16 @@ services:
         sync: false        # paste base64-encoded JSON in the Render dashboard
       - key: MODEL_DRIVE_URL
         sync: false        # paste your Google Drive folder URL in the Render dashboard
+      - key: MODEL_ID
+        sync: false        # Hugging Face repo of the v2 model, e.g. <user>/cyberbully-roberta-v2
+      - key: HF_TOKEN
+        sync: false        # read-only Hugging Face token; only needed if the model repo is private
+      - key: ID_HMAC_KEY
+        sync: false        # set ONCE before the first v2 deploy and never change it (see docs/DEPLOY.md)
+      - key: HF_HOME
+        value: /data/hf
+      - key: ALERT_RETENTION_DAYS
+        value: "30"
     disk:
       name: data
       mountPath: /data

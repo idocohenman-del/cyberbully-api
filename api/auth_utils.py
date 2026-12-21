@@ -3,9 +3,16 @@ from datetime import datetime, timedelta, timezone
 from jose import jwt, JWTError
 from passlib.context import CryptContext
 
-SECRET_KEY      = os.getenv("JWT_SECRET", "change-me-in-production")
+import logging
+import secrets
+
+from .secrets_store import get_secret
+
+# JWT_SECRET from the environment, else a random one stored beside the database
+# (never a guessable default; survives restarts so users stay logged in).
+SECRET_KEY = get_secret("JWT_SECRET")
 ALGORITHM       = "HS256"
-TOKEN_TTL_HOURS = 72
+TOKEN_TTL_HOURS = int(os.getenv("TOKEN_TTL_HOURS", "24"))
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto", bcrypt__truncate_error=False)
 

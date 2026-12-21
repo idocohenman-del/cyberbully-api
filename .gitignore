@@ -23,3 +23,9 @@ data/
 
 # Local tool settings
 .claude/
+
+# Raw datasets and old model — kept locally, not in git
+config/*.csv
+config/*.xlsx
+model/classifier.pkl
+.server_secrets.json

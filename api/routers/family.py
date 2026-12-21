@@ -103,15 +103,24 @@ def list_members(
     family = require_family(db, current_user)
 
     members = db.query(FamilyMember).filter(FamilyMember.family_id == family.id).all()
+    from .devices import child_protection     # Round 3: is each child's phone protecting?
+    health = child_protection(db, family.id, [m.child_id for m in members])
     children = []
     for m in members:
         child = db.query(User).filter(User.id == m.child_id).first()
         if child:
+            h = health.get(child.id) or {}
             children.append({
                 "id":         child.id,
                 "email":      child.email,
                 "first_name": child.first_name or "Unknown",
                 "last_name":  child.last_name  or "",
+                # Round 3 (additive)
+                "protection_on":     h.get("protection_on"),
+                "protection":        h.get("state", "unknown"),
+                "protection_reasons": h.get("reasons", []),
+                "last_heartbeat_at": h.get("last_heartbeat_at"),
+                "devices":           h.get("devices", 0),
             })
 
     return {
@@ -137,6 +146,8 @@ def remove_child(
         raise HTTPException(404, "child not found in your family")
 
     db.delete(member)
+    from .devices import revoke_child_devices
+    revoke_child_devices(db, child_id, "guardian", family.id)    # the phone stops sending to this family
     rc = db.query(RegisteredChild).filter(RegisteredChild.linked_child_id == child_id,
                                           RegisteredChild.family_id == family.id).first()
     if rc:

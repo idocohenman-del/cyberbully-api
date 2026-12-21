@@ -66,9 +66,16 @@ def send_push(token: str, title: str, body: str) -> None:
         return
     try:
         from firebase_admin import messaging
+        # visibility=private: on a locked screen Android shows only "CyberBully Guard"
+        # (the alert says who received what; that should not be readable by anyone nearby).
+        try:
+            android = messaging.AndroidConfig(
+                priority="high", notification=messaging.AndroidNotification(visibility="private"))
+        except TypeError:          # very old firebase_admin without `visibility`
+            android = messaging.AndroidConfig(priority="high")
         msg = messaging.Message(
             notification=messaging.Notification(title=title, body=body),
-            android=messaging.AndroidConfig(priority="high"),
+            android=android,
             token=token,
         )
         messaging.send(msg)

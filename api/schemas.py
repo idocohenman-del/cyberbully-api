@@ -107,6 +107,21 @@ class MonitorRequest(BaseModel):
     source_app: Optional[str] = Field(default=None, max_length=60)
     sender:     Optional[str] = Field(default=None, max_length=80)   # notification title
 
+class MonitorBatchItem(BaseModel):
+    """One queued message from the phone's native sender (Pipeline.kt)."""
+    client_id:  str = Field(min_length=1, max_length=64)     # the phone's id, echoed back
+    posted_at:  Optional[str] = Field(default=None, max_length=40)   # ISO 8601, when the phone saw it
+    text:       str = Field(max_length=2000)
+    source_app: Optional[str] = Field(default=None, max_length=60)
+    sender:     Optional[str] = Field(default=None, max_length=80)
+
+class MonitorBatchRequest(BaseModel):
+    items: List[MonitorBatchItem] = Field(min_length=1, max_length=50)
+
+class AlertHelpRequest(BaseModel):
+    """POST /alerts/help (alias of /checkins/help kind=help). Longer notes are cut to 140."""
+    note: Optional[str] = Field(default=None, max_length=200)
+
 class AlertResponse(BaseModel):
     id:               str
     child_id:         str
@@ -128,7 +143,8 @@ class AlertResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 class AlertStatusUpdate(BaseModel):
-    status:     Literal["new", "seen", "resolved", "false_positive"]
+    # "open" (Round 3) = the app's "reopen"; stored as "seen"
+    status:     Literal["new", "seen", "resolved", "false_positive", "open"]
     note:       Optional[str] = Field(default=None, max_length=200)
     share_text: bool = False     # copy the message into the retraining set (explicit opt-in)
 

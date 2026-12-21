@@ -10,6 +10,7 @@ A check-in dict has: child_id, initiator, response, created_at.
 from collections import Counter, defaultdict
 from datetime import timedelta
 
+from .insights import BAND_LABELS, band_of
 from .timeutil import as_utc, local_time
 
 LABELS = {
@@ -39,8 +40,10 @@ def trend(current: int, previous: int) -> str:
 
 # ── daily digest ──────────────────────────────────────────────────────────────
 
-def build_digest(alerts: list, names: dict) -> dict:
-    """One summary for the family. names = {child_id: first_name}."""
+def build_digest(alerts: list, names: dict, settings: dict = None) -> dict:
+    """One summary for the family. names = {child_id: first_name}.
+    With `settings` (and alert timestamps), Round 3 adds when the alerts arrived
+    (school hours / late at night), which is the part a guardian can act on."""
     by_child = defaultdict(list)
     for a in alerts:
         by_child[a["child_id"]].append(a)
@@ -67,7 +70,21 @@ def build_digest(alerts: list, names: dict) -> dict:
                          + (f" ({_counts_phrase(cats)})" if cats else ""))
         title = f"Daily summary: {total} alert{'s' if total != 1 else ''}"
         body = "; ".join(lines)
-    return {"total": total, "children": children, "title": title, "body": body[:240]}
+    by_band = Counter()
+    if settings is not None:
+        for a in alerts:
+            if a.get("timestamp") is not None:
+                by_band[band_of(a["timestamp"], settings)] += 1
+        when = []
+        if by_band.get("school"):
+            when.append(f"{by_band['school']} during school hours")
+        late = by_band.get("late", 0) + by_band.get("night", 0)
+        if late:
+            when.append(f"{late} after 22:00")
+        if total and when:
+            body = f"{body}. {', '.join(when)}"
+    return {"total": total, "children": children, "title": title, "body": body[:240],
+            "by_band": dict(by_band), "band_labels": {b: BAND_LABELS[b] for b in by_band}}
 
 
 # ── weekly wellbeing report ──────────────────────────────────────────────────

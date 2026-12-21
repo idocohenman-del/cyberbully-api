@@ -35,6 +35,7 @@ class Family(Base):
     last_digest_at          = Column(DateTime, nullable=True)
     guardian_invite_hash    = Column(String, nullable=True)   # sha256 of the co-guardian code
     guardian_invite_expires = Column(DateTime, nullable=True)
+    last_catchup_at         = Column(DateTime, nullable=True)   # Round 3: quiet/school-hours catch-up push
 
 
 class RegisteredChild(Base):
@@ -80,6 +81,7 @@ class Alert(Base):
     status_changed_at = Column(DateTime, nullable=True)
     guardian_note     = Column(String, nullable=True)   # the guardian's own note, <= 200 chars
     scores            = Column(String, nullable=True)   # JSON {category: probability}; no text
+    push_decision     = Column(String, nullable=True)   # now / cooldown / deferred / caught_up (Round 3)
 
 
 # ── v3: sessions, multi-guardian, audit, feedback, check-ins ─────────────────
@@ -159,3 +161,34 @@ class CheckIn(Base):
     responded_at    = Column(DateTime, nullable=True)
     acknowledged_by = Column(String, nullable=True)
     acknowledged_at = Column(DateTime, nullable=True)
+
+
+# ── Round 3: child device tokens + protection health ─────────────────────────
+
+class DeviceToken(Base):
+    """One child phone. Only the SHA-256 of the token is stored (see api/devices.py).
+    token_hash is NULL for a status-only row (an older app that reports health with its
+    normal access token). The heartbeat columns hold the phone's latest health report:
+    booleans and counters only, never message data."""
+    __tablename__ = "device_tokens"
+
+    id           = Column(String, primary_key=True, default=_uuid)
+    child_id     = Column(String, ForeignKey("users.id"), nullable=False, index=True)
+    family_id    = Column(String, ForeignKey("families.id"), nullable=False, index=True)
+    token_hash   = Column(String, nullable=True, unique=True, index=True)
+    name         = Column(String, nullable=True)     # "Pixel 7", <= 60
+    scopes       = Column(String, nullable=False, default="monitor,heartbeat,help,config")
+    created_at   = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    last_used_at = Column(DateTime, nullable=True)
+    revoked_at   = Column(DateTime, nullable=True)
+    revoked_by   = Column(String, nullable=True)     # guardian / child / system
+    # latest heartbeat
+    last_heartbeat_at   = Column(DateTime, nullable=True)
+    notification_access = Column(Boolean, nullable=True)
+    listener_connected  = Column(Boolean, nullable=True)
+    battery_exempt      = Column(Boolean, nullable=True)
+    queued              = Column(Integer, nullable=True)
+    last_sent_at        = Column(DateTime, nullable=True)
+    app_version         = Column(String, nullable=True)
+    android_sdk         = Column(Integer, nullable=True)
+    health_notified_state = Column(String, nullable=True)   # last problem guardians were pushed about

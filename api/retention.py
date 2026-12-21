@@ -6,6 +6,7 @@ from the background job in main.py.
   audit log       AUDIT_RETENTION_DAYS (180); holds no message text
   model feedback  FEEDBACK_RETENTION_DAYS (180); text only where the guardian opted in
   refresh tokens  removed 7 days after they expire or are revoked
+  device tokens   removed 7 days after they are revoked (Round 3)
 """
 import logging
 import os
@@ -15,7 +16,7 @@ from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from .access import RETENTION_DAYS, family_settings
-from .models import Alert, AuditLog, CheckIn, Family, ModelFeedback, RefreshToken
+from .models import Alert, AuditLog, CheckIn, DeviceToken, Family, ModelFeedback, RefreshToken
 from .timeutil import utcnow
 
 log = logging.getLogger(__name__)
@@ -26,7 +27,7 @@ FEEDBACK_RETENTION_DAYS = int(os.getenv("FEEDBACK_RETENTION_DAYS", "180"))
 
 def purge_expired(db: Session) -> dict:
     now = utcnow()
-    n = {"alerts": 0, "checkins": 0, "audit": 0, "feedback": 0, "refresh_tokens": 0}
+    n = {"alerts": 0, "checkins": 0, "audit": 0, "feedback": 0, "refresh_tokens": 0, "device_tokens": 0}
 
     cutoff = now - timedelta(days=RETENTION_DAYS)
     n["alerts"] += db.query(Alert).filter(Alert.timestamp < cutoff).delete(synchronize_session=False)
@@ -51,6 +52,8 @@ def purge_expired(db: Session) -> dict:
     n["refresh_tokens"] = (db.query(RefreshToken)
                            .filter(or_(RefreshToken.expires_at < week_ago, RefreshToken.revoked_at < week_ago))
                            .delete(synchronize_session=False))
+    n["device_tokens"] = (db.query(DeviceToken).filter(DeviceToken.revoked_at < week_ago)
+                          .delete(synchronize_session=False))
     if any(n.values()):
         db.commit()
         log.info("retention: deleted %s", {k: v for k, v in n.items() if v})

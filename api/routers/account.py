@@ -8,8 +8,8 @@ from ..access import audit, family_of_guardian, family_settings, guardians_of, i
 from ..auth_utils import verify_password
 from ..database import get_db
 from ..dependencies import get_current_user
-from ..models import (Alert, AuditLog, CheckIn, Family, FamilyGuardian, FamilyMember, ModelFeedback,
-                      RefreshToken, RegisteredChild, User)
+from ..models import (Alert, AuditLog, CheckIn, DeviceToken, Family, FamilyGuardian, FamilyMember,
+                      ModelFeedback, RefreshToken, RegisteredChild, User)
 from ..schemas import AccountDeleteRequest
 from ..security import masked, rate_limit
 from ..timeutil import iso, utcnow
@@ -20,7 +20,8 @@ router = APIRouter(prefix="/auth", tags=["account"])
 def delete_family_data(db: Session, family: Family) -> None:
     """Everything stored for a family. Children keep their own (now unlinked) accounts."""
     fid = family.id
-    for model in (Alert, CheckIn, ModelFeedback, AuditLog, RegisteredChild, FamilyMember, FamilyGuardian):
+    for model in (Alert, CheckIn, ModelFeedback, AuditLog, RegisteredChild, FamilyMember, FamilyGuardian,
+                  DeviceToken):
         db.query(model).filter(model.family_id == fid).delete(synchronize_session=False)
     db.delete(family)
 
@@ -47,7 +48,7 @@ def delete_user(db: Session, user: User) -> dict:
             audit(db, family.id, None, "guardian.account_deleted", None)
             done["family"] = "left"
     else:
-        for model in (Alert, CheckIn, ModelFeedback):
+        for model in (Alert, CheckIn, ModelFeedback, DeviceToken):
             db.query(model).filter(model.child_id == user.id).delete(synchronize_session=False)
         m = db.query(FamilyMember).filter(FamilyMember.child_id == user.id).first()
         if m:
@@ -91,6 +92,9 @@ def export_data(current_user: User = Depends(get_current_user), db: Session = De
         "sessions": [{"device": r.device, "created_at": iso(r.created_at), "last_used_at": iso(r.last_used_at),
                       "expires_at": iso(r.expires_at), "revoked_at": iso(r.revoked_at)}
                      for r in db.query(RefreshToken).filter(RefreshToken.user_id == u.id).all()],
+        "devices": [{"name": d.name, "created_at": iso(d.created_at), "last_heartbeat_at": iso(d.last_heartbeat_at),
+                     "revoked_at": iso(d.revoked_at)}
+                    for d in db.query(DeviceToken).filter(DeviceToken.child_id == u.id).all()],
     }
 
     def alert_row(a, with_note):

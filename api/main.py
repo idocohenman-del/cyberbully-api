@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from sqlalchemy import text, inspect
 from .database import engine, Base
-from .routers import account, alerts, auth, checkins, classify, family, family_admin, reports
+from .routers import account, alerts, auth, checkins, classify, devices, family, family_admin, reports
 from . import classifier as _classifier
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
@@ -28,6 +28,10 @@ _NEW_COLUMNS = {
 _NEW_COLUMNS["users"] += [("token_version", "INTEGER")]
 _NEW_COLUMNS["families"] = [("settings", "VARCHAR"), ("last_digest_at", "DATETIME"),
                             ("guardian_invite_hash", "VARCHAR"), ("guardian_invite_expires", "DATETIME")]
+
+# Round 3 (new table device_tokens comes from create_all)
+_NEW_COLUMNS["alerts"] += [("push_decision", "VARCHAR")]
+_NEW_COLUMNS["families"] += [("last_catchup_at", "DATETIME")]
 
 # Indexes that create_all() does not add to tables that already exist.
 _NEW_INDEXES = [
@@ -95,7 +99,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="CyberBullying Guard API",
     description="Backend for the child/guardian cyberbullying detection app",
-    version="0.4.0",
+    version="0.5.0",
     lifespan=lifespan,
 )
 
@@ -107,6 +111,7 @@ app.include_router(account.router)
 app.include_router(family_admin.router)
 app.include_router(checkins.router)
 app.include_router(reports.router)
+app.include_router(devices.router)
 
 
 @app.get("/health", tags=["meta"])

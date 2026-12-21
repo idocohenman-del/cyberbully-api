@@ -133,6 +133,8 @@ def logout_all(current_user: User = Depends(get_current_user), db: Session = Dep
     """'Sign out everywhere' (lost phone). Every access and refresh token stops working."""
     revoke_all_sessions(db, current_user)
     current_user.fcm_token = None
+    from .devices import revoke_child_devices     # lost phone: its device token stops too
+    revoke_child_devices(db, current_user.id, "child")
     db.commit()
     return {"status": "logged_out_everywhere"}
 

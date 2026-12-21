@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 from ..access import (audit, child_in_family, child_membership, children_names, family_settings,
                       guardians_of, require_family)
 from ..database import get_db
-from ..dependencies import get_current_user
+from ..dependencies import child_device_auth, get_current_user
 from ..fcm import send_push
 from ..models import CheckIn, Family, User
 from ..policy import in_quiet_hours
@@ -179,18 +179,24 @@ def reply(checkin_id: str, body: CheckInReply, current_user: User = Depends(get_
     return {"status": "sent", "notified_guardians": sent}
 
 
-@router.post("/help", status_code=201, dependencies=[Depends(rate_limit("help", 10, 600))])
-def help_signal(body: HelpSignal, current_user: User = Depends(get_current_user),
-                db: Session = Depends(get_db)):
-    """The child's own button. 'help' pushes every guardian at once, whatever the settings."""
-    family = _child_family(db, current_user)
-    c = CheckIn(family_id=family.id, child_id=current_user.id, initiator="child",
-                response=body.kind, note=(body.note or "").strip()[:140] or None, responded_at=utcnow())
+def record_signal(db: Session, child: User, kind: str, note: Optional[str]) -> dict:
+    """The child's own "I'm OK" / "I need help". Shared with POST /alerts/help."""
+    family = _child_family(db, child)
+    c = CheckIn(family_id=family.id, child_id=child.id, initiator="child",
+                response=kind, note=(note or "").strip()[:140] or None, responded_at=utcnow())
     db.add(c)
     db.flush()
     sent = 0
-    if body.kind == "help":
-        sent = _notify_guardians(db, family, f"URGENT: {current_user.first_name or 'Your child'} needs help",
+    if kind == "help":
+        sent = _notify_guardians(db, family, f"URGENT: {child.first_name or 'Your child'} needs help",
                                  "They pressed \"I need help\". Open the app.", urgent=True)
     db.commit()
     return {"id": c.id, "status": "sent", "notified_guardians": sent}
+
+
+@router.post("/help", status_code=201, dependencies=[Depends(rate_limit("help", 10, 600))])
+def help_signal(body: HelpSignal, current_user: User = Depends(child_device_auth("help")),
+                db: Session = Depends(get_db)):
+    """The child's own button. 'help' pushes every guardian at once, whatever the settings.
+    Works with the phone's device token too, so it never fails because a sign-in ran out."""
+    return record_signal(db, current_user, body.kind, body.note)

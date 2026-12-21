@@ -9,7 +9,7 @@ from ..access import (RETENTION_DAYS, audit, child_membership, family_of_guardia
                       guardians_of, is_owner, require_family, save_settings)
 from ..crypto_util import hash_token, new_code
 from ..database import get_db
-from ..dependencies import get_current_user
+from ..dependencies import child_device_auth, get_current_user
 from ..models import Alert, AuditLog, Family, FamilyGuardian, FamilyMember, RegisteredChild, User
 from ..policy import (KNOWN_CATEGORIES, NEVER_OFF, PUSH_MODES, SENSITIVITY_LEVELS, SettingsError,
                       normalize_settings)
@@ -27,7 +27,12 @@ GUARDIAN_INVITE_TTL = timedelta(hours=48)
 def _limits() -> dict:
     return {"max_retention_days": RETENTION_DAYS, "categories": list(KNOWN_CATEGORIES),
             "sensitivity_levels": list(SENSITIVITY_LEVELS), "push_modes": list(PUSH_MODES),
-            "cannot_be_off": list(NEVER_OFF)}
+            "cannot_be_off": list(NEVER_OFF),
+            # Round 3
+            "weekdays": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],   # school_hours.days: 0 = Mon
+            "app_names": ["WhatsApp", "WhatsApp Business", "Instagram", "Threads", "TikTok", "Snapchat",
+                          "Telegram", "Discord", "Messenger", "Facebook", "Messages", "Samsung Messages",
+                          "X", "Reddit", "Roblox"]}
 
 
 @router.get("/settings")
@@ -54,7 +59,7 @@ def update_settings(body: dict = Body(...), current_user: User = Depends(get_cur
 
 
 @router.get("/child-config")
-def child_config(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def child_config(current_user: User = Depends(child_device_auth("config")), db: Session = Depends(get_db)):
     """For the child's phone: which apps to forward (empty = all supported apps). Filtering
     on the phone saves battery and means switched-off apps never leave the device."""
     member = child_membership(db, current_user)

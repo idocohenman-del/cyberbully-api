@@ -42,6 +42,14 @@ def default_settings(server_retention_days: int = 30) -> dict:
         "monitored_apps": [],            # empty = every supported app
         "retention_days": server_retention_days,
         "checkins_enabled": True,
+        # Round 3: school hours. 0 = Monday ... 6 = Sunday (Python weekday). Default Sun-Thu.
+        # hold_pushes: non-urgent pushes wait until school ends (one catch-up push then).
+        "school_hours":   {"enabled": False, "days": [0, 1, 2, 3, 6], "start": "08:00", "end": "14:00",
+                           "hold_pushes": False},
+        # Round 3: when quiet/school hours end, send ONE catch-up push for what was held.
+        "catchup_push":   True,
+        # Round 3: tell guardians when a child's phone stops protecting (access off / silent).
+        "health_alerts":  True,
     }
 
 
@@ -59,6 +67,8 @@ def normalize_settings(raw, server_retention_days: int = 30, base: dict = None) 
                               **{c: lv for c, lv in (base.get("sensitivity") or {}).items()
                                  if c in KNOWN_CATEGORIES and lv in SENSITIVITY_LEVELS}}
         out["quiet_hours"] = {**default_settings()["quiet_hours"], **(base.get("quiet_hours") or {})}
+        out["school_hours"] = _clean_school_hours({**default_settings()["school_hours"],
+                                                   **(base.get("school_hours") or {})}, strict=False)
     raw = raw or {}
     if not isinstance(raw, dict):
         raise SettingsError("settings must be a JSON object")
@@ -135,10 +145,42 @@ def normalize_settings(raw, server_retention_days: int = 30, base: dict = None) 
     if "checkins_enabled" in raw:
         out["checkins_enabled"] = bool(raw["checkins_enabled"])
 
+    if "school_hours" in raw:
+        sh = raw["school_hours"]
+        if not isinstance(sh, dict):
+            raise SettingsError("school_hours must be an object")
+        out["school_hours"] = _clean_school_hours({**out["school_hours"], **sh}, strict=True)
+
+    for key in ("catchup_push", "health_alerts"):
+        if key in raw:
+            out[key] = bool(raw[key])
+
     # "Urgent only" without a summary would hide medium alerts until the guardian opens the app.
     if out["push_mode"] == "urgent_only":
         out["daily_digest"] = True
     return out
+
+
+def _clean_school_hours(merged: dict, strict: bool) -> dict:
+    """strict=False (stored data): fall back to defaults instead of raising."""
+    d = default_settings()["school_hours"]
+    try:
+        for k in ("start", "end"):
+            if not isinstance(merged.get(k), str) or not _HHMM.match(merged[k]):
+                raise SettingsError(f"school_hours.{k} must be HH:MM (24h)")
+        if merged["start"] >= merged["end"]:
+            raise SettingsError("school_hours.start must be before school_hours.end")
+        days = merged.get("days")
+        if not isinstance(days, list) or not days or any(
+                not isinstance(x, int) or isinstance(x, bool) or not 0 <= x <= 6 for x in days):
+            raise SettingsError("school_hours.days must be a non-empty list of 0-6 (0 = Monday)")
+    except SettingsError:
+        if strict:
+            raise
+        return dict(d)
+    return {"enabled": bool(merged.get("enabled")), "days": sorted(set(days)),
+            "start": merged["start"], "end": merged["end"],
+            "hold_pushes": bool(merged.get("hold_pushes"))}
 
 
 # ── which apps ────────────────────────────────────────────────────────────────
@@ -209,18 +251,45 @@ def in_quiet_hours(now_utc: datetime, settings: dict) -> bool:
     return t >= start or t < end        # wraps midnight, e.g. 22:00-07:00
 
 
+def in_school_hours(now_utc: datetime, settings: dict) -> bool:
+    sh = settings.get("school_hours") or {}
+    if not sh.get("enabled"):
+        return False
+    local = local_time(now_utc, settings.get("timezone"), settings.get("utc_offset_minutes", 0))
+    if local.weekday() not in (sh.get("days") or []):
+        return False
+    return _hhmm(sh.get("start", "08:00")) <= local.time() < _hhmm(sh.get("end", "14:00"))
+
+
+def hold_reason(now_utc: datetime, settings: dict):
+    """'quiet_hours' / 'school_hours' when non-urgent pushes are held right now, else None."""
+    if in_quiet_hours(now_utc, settings):
+        return "quiet_hours"
+    if (settings.get("school_hours") or {}).get("hold_pushes") and in_school_hours(now_utc, settings):
+        return "school_hours"
+    return None
+
+
 def push_decision(severity: int, borderline: bool, settings: dict, now_utc: datetime,
                   recent_push: bool) -> str:
     """'now'      push immediately
        'cooldown' a push for this child+app went out a few minutes ago
-       'deferred' quiet hours / urgent-only / borderline: it waits for the app or the daily summary"""
+       'deferred' quiet/school hours, urgent-only or borderline: it waits for the catch-up
+                  push, the app or the daily summary"""
     if borderline:
         return "deferred"
     if severity >= 3:
         return "now"
-    if settings.get("push_mode") == "urgent_only" or in_quiet_hours(now_utc, settings):
+    if settings.get("push_mode") == "urgent_only" or hold_reason(now_utc, settings):
         return "deferred"
     return "cooldown" if recent_push else "now"
+
+
+def catchup_due(now_utc: datetime, settings: dict) -> bool:
+    """A catch-up push may go out now: the family wants it, is not in urgent-only mode
+    (that relies on the daily summary) and nothing is holding pushes at this moment."""
+    return (bool(settings.get("catchup_push", True)) and settings.get("push_mode") != "urgent_only"
+            and hold_reason(now_utc, settings) is None)
 
 
 def digest_due(now_utc: datetime, settings: dict, last_digest_at) -> bool:

@@ -15,7 +15,11 @@ if [ -n "${MODEL_ID:-}" ]; then
 # Otherwise: download the old model from Google Drive on first boot
 elif [ ! -f "$MODEL_DIR/model.safetensors" ] && [ ! -f "$MODEL_DIR/model.onnx" ]; then
     echo "Model not found at $MODEL_DIR"
-    if [ -n "$MODEL_DRIVE_URL" ]; then
+    if [ -n "${MODEL_URLS:-}" ]; then
+        # Plain HTTPS download (e.g. the model-v2.4 branch on GitHub), checked against MODEL_SHA256
+        echo "Downloading model from MODEL_URLS..."
+        MODEL_DIR="$MODEL_DIR" python -m api.fetch_model
+    elif [ -n "$MODEL_DRIVE_URL" ]; then
         echo "Downloading model from Google Drive (one-time per disk)..."
         # Download straight into MODEL_DIR. Newer gdown writes the folder's files flat into -O,
         # older gdown made a sub-folder: handle both so MODEL_DIR always holds the model files.

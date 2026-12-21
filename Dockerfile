@@ -12,7 +12,8 @@ RUN pip install --no-cache-dir -r requirements.txt gdown
 # CPU-only PyTorch + ML inference deps (separate layer for caching)
 RUN pip install --no-cache-dir numpy transformers accelerate huggingface_hub
 # onnxruntime runs the compressed int8 model (colab/export_onnx.py) in ~4x less memory than torch
-RUN pip install --no-cache-dir onnxruntime
+RUN pip install --no-cache-dir onnxruntime "tokenizers<1"
+# (tokenizers 1.x renamed Tokenizer.encode; the ONNX path in api/predictor.py uses the 0.x API)
 RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
 
 # Optional: sentencepiece (+ protobuf) is needed ONLY if the chosen model is DeBERTa-v3

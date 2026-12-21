@@ -75,6 +75,7 @@ class Alert(Base):
     severity     = Column(Integer, nullable=True)   # 1 low, 2 medium, 3 high
     repeated     = Column(Boolean, default=False)   # same sender flagged several times recently
     pushed       = Column(Boolean, default=False)   # guardian got a push for this one
+    pushed_at    = Column(DateTime, nullable=True)   # when that push went out (push cooldown)
     timestamp    = Column(DateTime, default=lambda: datetime.now(timezone.utc), index=True)
     is_read      = Column(Boolean, default=False)
     status       = Column(String, nullable=True)    # new / seen / resolved / false_positive

@@ -146,7 +146,9 @@ def process_message(db: Session, child: User, text: str, source_app: str | None,
     now = utcnow()
     recent_push = (db.query(Alert)
                    .filter(Alert.child_id == child.id, Alert.source_app == source_app,
-                           Alert.pushed == True, Alert.timestamp >= now - PUSH_COOLDOWN)  # noqa: E712
+                           Alert.pushed == True, Alert.pushed_at >= now - PUSH_COOLDOWN)  # noqa: E712
+                   # pushed_at, not timestamp: batch alerts carry the (older) time the phone saw them,
+                   # so a late batch of N insults would otherwise send N pushes.
                    .first()) is not None
     decision = push_decision(severity, borderline, settings, now, recent_push)
     alert.push_decision = decision
@@ -157,6 +159,7 @@ def process_message(db: Session, child: User, text: str, source_app: str | None,
         n = push_to_guardians(db, family, f"{urgent}Cyberbullying alert",
                               f"{child.first_name or 'Your child'} received {what}{again} on {source_app or 'an app'}")
         alert.pushed = n > 0
+        alert.pushed_at = now if n > 0 else None
 
     db.commit()
     log.info("alert stored: child=%s severity=%s categories=%s push=%s", child.id, severity,

@@ -236,11 +236,7 @@ def test_batch_limits_and_not_linked(srv):
                     body=MonitorBatchRequest(items=[{"client_id": "1", "text": "x"}]))[0] == 400
 
 
-@pytest.mark.xfail(strict=True, reason="BUG-BATCH-1: the push cooldown looks for pushed alerts with "
-                   "timestamp >= now-5min, but batch alerts are stamped with posted_at (up to 24 h ago), "
-                   "so a queued batch of N insults from one app sends N pushes. Fix (api/routers/alerts.py "
-                   "process_message): keep a pushed_at column (or use the receive time) for the cooldown, "
-                   "or push at most once per batch.")
+# BUG-BATCH-1 (fixed): cooldown now keys on pushed_at, not the message timestamp.
 def test_batch_of_late_messages_does_not_push_storm(srv):
     a = family_with_child(srv)
     alerts._seen.clear()

@@ -26,6 +26,7 @@ _NEW_COLUMNS = {
 # v3 (new tables refresh_tokens, family_guardians, audit_log, model_feedback and
 # checkins come from create_all; these are the new columns on existing tables)
 _NEW_COLUMNS["users"] += [("token_version", "INTEGER")]
+_NEW_COLUMNS.setdefault("alerts", []).append(("pushed_at", "DATETIME"))
 _NEW_COLUMNS["families"] = [("settings", "VARCHAR"), ("last_digest_at", "DATETIME"),
                             ("guardian_invite_hash", "VARCHAR"), ("guardian_invite_expires", "DATETIME")]
 

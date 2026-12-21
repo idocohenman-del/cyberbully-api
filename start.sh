@@ -13,10 +13,10 @@ mkdir -p "$HF_HOME" 2>/dev/null || true
 if [ -n "${MODEL_ID:-}" ]; then
     echo "Using model $MODEL_ID from the Hugging Face Hub (cached in $HF_HOME)."
 # Otherwise: download the old model from Google Drive on first boot
-elif [ ! -f "$MODEL_DIR/model.safetensors" ]; then
+elif [ ! -f "$MODEL_DIR/model.safetensors" ] && [ ! -f "$MODEL_DIR/model.onnx" ]; then
     echo "Model not found at $MODEL_DIR"
     if [ -n "$MODEL_DRIVE_URL" ]; then
-        echo "Downloading model from Google Drive (~260 MB, one-time)..."
+        echo "Downloading model from Google Drive (one-time per disk)..."
         mkdir -p /data
         gdown --folder "$MODEL_DRIVE_URL" -O /data
         echo "Model download complete."

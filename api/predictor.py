@@ -25,6 +25,7 @@ Environment knobs (all optional):
     BULLY_THRESHOLD_<CATEGORY> override one multi-label threshold, e.g. BULLY_THRESHOLD_INSULT=0.6
 """
 import json
+import types
 import logging
 import os
 import re
@@ -206,6 +207,18 @@ class Predictor:
         """source: local folder or Hub repo id. model/tokenizer can be injected (tests)."""
         cache = os.getenv("HF_HOME") or None
         token = token if token is not None else (os.getenv("HF_TOKEN", "").strip() or None)
+        self._onnx = None
+        onnx_file = Path(source) / "model.onnx" if Path(source).is_dir() else None
+        if (model is None or tokenizer is None) and onnx_file is not None and onnx_file.exists():
+            # Compressed int8 ONNX model (colab/export_onnx.py): ~4x smaller, fits a 512 MB server.
+            import onnxruntime as ort
+            from transformers import AutoConfig, AutoTokenizer
+
+            opts = ort.SessionOptions()
+            opts.intra_op_num_threads = max(1, os.cpu_count() or 1)
+            self._onnx = ort.InferenceSession(str(onnx_file), opts, providers=["CPUExecutionProvider"])
+            tokenizer = AutoTokenizer.from_pretrained(source)
+            model = types.SimpleNamespace(config=AutoConfig.from_pretrained(source))
         if model is None or tokenizer is None:
             import torch
             from transformers import AutoModelForSequenceClassification, AutoTokenizer
@@ -236,11 +249,23 @@ class Predictor:
                  self.thresholds or f"binary {BINARY_THRESHOLD}")
 
     def predict(self, text: str) -> dict:
-        import torch
-
         cleaned = clean(text)
         if not cleaned:
             return {"prob_bully": 0.0, "categories": {}, "flagged": [], "severity": 0}
+
+        if self._onnx is not None:
+            import numpy as np
+
+            enc = self._tok(cleaned, return_tensors="np", truncation=True, max_length=self.max_length)
+            logits = self._onnx.run(None, {"input_ids": enc["input_ids"].astype(np.int64),
+                                           "attention_mask": enc["attention_mask"].astype(np.int64)})[0][0]
+            if not self.multi_label:
+                e = np.exp(logits - logits.max())
+                return verdict_binary(float((e / e.sum())[1]))
+            probs = (1 / (1 + np.exp(-logits))).tolist()
+            return verdict_multi({lab: float(p) for lab, p in zip(self.labels, probs)}, self.thresholds)
+
+        import torch
 
         enc = self._tok(cleaned, return_tensors="pt", truncation=True, max_length=self.max_length)
         with torch.no_grad():

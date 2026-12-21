@@ -112,10 +112,10 @@ With Docker: `docker build -t cyberbully-api . && docker run -p 8000:8000 --env-
 
 ## Training
 
-Training notebooks are in `colab/` (Colab, T4 GPU). The live model is **v2.3** (`colab/train_v2_3.ipynb`), compressed with `colab/export_onnx.py`.
+Training notebooks are in `colab/` (Colab, T4 GPU). The live model is **v2.4** (`colab/kaggle_v2_4.ipynb`, trained on a Kaggle T4), compressed with `colab/export_onnx.py`. v2.4 adds 3.5k written slang and coded-harm messages (`data_new/generator/phenomena.py`) to the v2.3 data.
 
 * **Base model:** `cardiffnlp/twitter-roberta-base`, fine-tuned multi-label on the 6 categories above (2 epochs, max 96 tokens).
-* **Data (155k training rows):**
+* **Data (160k training rows):**
   * Cleaned public datasets: Jigsaw, Davidson, HateXplain, Dynamically Generated Hate, Wikipedia aggression/attack.
   * Google **Civil Comments**.
   * UC Berkeley **Measuring Hate Speech** (CC-BY-4.0).
@@ -131,13 +131,16 @@ Training notebooks are in `colab/` (Colab, T4 GPU). The live model is **v2.3** (
 
 ## Evaluation
 
-The test sets are written in the style of teen chat notifications and never used for training: `eval/gold.csv` (500 messages), `eval/gold_slang.csv` (120 slang-heavy messages) and `eval/gold_blind.csv` (130 messages, held back for the next model).
+The test sets are written in the style of teen chat notifications and never used for training: `eval/gold.csv` (500 messages), `eval/gold_slang.csv` (120 slang-heavy messages) and `eval/gold_blind.csv` (130 messages, written after v2.3 and used only to compare v2.3 with v2.4).
 
 | Model | Harmful caught (gold) | Safe wrongly flagged | Friendly banter flagged | Slang set: caught |
 |---|---|---|---|---|
 | v1 DistilBERT (binary) | 26% | 9% | 21% | 7% |
 | v2.1 RoBERTa | 75% | 10% | 13% | 62% |
-| **v2.3 RoBERTa (live, int8)** | **86%** | **3.4%** | 10% | 72% |
+| v2.3 RoBERTa (int8) | 86% | 3.4% | 10% | 72% |
+| **v2.4 RoBERTa (live, int8)** | **91.5%** | **0%** | **8%** | **88%** |
+
+v2.4 numbers are measured through the live server code (`api/predictor.py`, int8). On the blind set, written after v2.3's error analysis and never trained on, v2.3 caught 77.3% with 6.2% false alarms; v2.4 catches **83.3%** with **3.1%**.
 
 Per category on gold (v2.3, F1): insult 0.80 · exclusion 0.83 · threat 0.80 · sexual 0.71 · self-harm 0.82 · identity hate 0.80.
 

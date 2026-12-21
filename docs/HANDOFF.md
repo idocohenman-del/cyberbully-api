@@ -39,7 +39,13 @@ Rollback: put MODEL_DIR / MODEL_DRIVE_URL back to the old values (`/data/distilb
 Review both before merging. The Flutter app needs a rebuild in Android Studio.
 
 
-## LIVE since 2026-12-21 03:30 (Israel time)
+## LIVE since 2026-12-21 22:39 (Israel time): model v2.4
+- Model `roberta_v2_4_onnx` (int8, 125 MB), trained on Kaggle (notebook idocohen220/notebooka6e9ee5c7d, colab/kaggle_v2_4.ipynb).
+- Served from the `model-v2.4` branch of this repo (2 parts, raw.githubusercontent pinned to commit e9c82bc). Env: MODEL_DIR=/data/roberta_v2_4_onnx, MODEL_URLS=<the two part URLs>, MODEL_SHA256=b517e8e8472f... (start.sh -> api/fetch_model.py checks it).
+- Live code results: gold 91.5% caught, 0% everyday-safe and 8% banter wrongly flagged; slang 88.3%; blind 83.3% / 3.1% (v2.3: 77.3% / 6.2%). 12/12 live smoke tests correct.
+- ROLLBACK to v2.3: delete MODEL_URLS and set MODEL_DIR=/data/roberta_v2_3_onnx (MODEL_DRIVE_URL still points at the v2.3 Drive folder).
+
+## Previous: LIVE since 2026-12-21 03:30 (Israel time)
 - Production = `main` @ 7743ba7, model `roberta_v2_3_onnx` (int8, 125 MB). Env: MODEL_DIR=/data/roberta_v2_3_onnx, MODEL_DRIVE_URL=Drive folder 15fgRgSTuecQpk6H4GK-zWExgq7308Rek (view-only link).
 - int8 check on gold: caught 86.1%, safe wrongly flagged 3.4% (the full model: 84.1% / 4.4%).
 - 10/10 live smoke tests correct (threat, exclusion, sexual, self-harm, identity, insult, 3 safe).

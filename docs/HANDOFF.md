@@ -43,6 +43,9 @@ Review both before merging. The Flutter app needs a rebuild in Android Studio.
 - Model `roberta_v2_4_onnx` (int8, 125 MB), trained on Kaggle (notebook idocohen220/notebooka6e9ee5c7d, colab/kaggle_v2_4.ipynb).
 - Served from the `model-v2.4` branch of this repo (2 parts, raw.githubusercontent pinned to commit e9c82bc). Env: MODEL_DIR=/data/roberta_v2_4_onnx, MODEL_URLS=<the two part URLs>, MODEL_SHA256=b517e8e8472f... (start.sh -> api/fetch_model.py checks it).
 - Live code results: gold 91.5% caught, 0% everyday-safe and 8% banter wrongly flagged; slang 88.3%; blind 83.3% / 3.1% (v2.3: 77.3% / 6.2%). 12/12 live smoke tests correct.
+- Persistent disk since 2026-12-21 23:00: 1 GB Render disk at /data ($0.25/mo). DATABASE_URL=sqlite:////data/cyberbully.db; server keys in /data/.server_secrets.json; the model is downloaded once and reused. Verified: the next deploy skipped the download and reused the keys.
+- Fixed and deployed: REP-1 (wellbeing by_day now includes today), AUTH-1 (atomic refresh rotation; logout-all also closes the 60 s reuse window). 399 tests pass.
+- Follow-up: on newest SQLAlchemy/FastAPI in a fresh venv, 96 tests (mostly test_routes_contract) fail on main too; the tests use tests/_fakes by default. Check before upgrading libraries.
 - ROLLBACK to v2.3: delete MODEL_URLS and set MODEL_DIR=/data/roberta_v2_3_onnx (MODEL_DRIVE_URL still points at the v2.3 Drive folder).
 
 ## Previous: LIVE since 2026-12-21 03:30 (Israel time)

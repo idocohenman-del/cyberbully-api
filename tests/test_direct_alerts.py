@@ -381,11 +381,7 @@ def test_summaries_and_explain_never_quote_text(srv):
     assert "Dana" not in json.dumps(srv.call(reports.wellbeing, a["g"]), default=str)   # no sender names
 
 
-@pytest.mark.xfail(strict=True, reason="BUG-POL-1: utc_offset_minutes is only a fallback when the IANA "
-                   "zone fails, and timezone defaults to 'Asia/Jerusalem', so a family that sends only "
-                   "utc_offset_minutes (what docs/API_CHANGES.md tells the app to send) gets quiet hours "
-                   "and the digest in Israel time. Fix (api/policy.py normalize_settings): when "
-                   "utc_offset_minutes is in the update and timezone is not, set timezone to None.")
+# BUG-POL-1 (fixed)
 def test_utc_offset_alone_drives_quiet_hours(srv):
     a = family_with_child(srv)
     off = -300                                   # New York winter

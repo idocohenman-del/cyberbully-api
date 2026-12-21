@@ -120,9 +120,7 @@ def test_guardian_device_routes_scoped_to_family(srv):
     assert listed[0]["name"] == "Pixel 7" and "token" not in json.dumps(listed).replace("paired", "")
 
 
-@pytest.mark.xfail(strict=True, reason="BUG-DEV-1 (low): changing the child's password does not revoke "
-                   "the phone's device token (logout-all does). Fix: call revoke_child_devices() in "
-                   "auth.change_password for child accounts, or document it.")
+# BUG-DEV-1 (fixed)
 def test_password_change_revokes_device_tokens(srv):
     a = family_with_child(srv)
     d = _pair(srv, a)

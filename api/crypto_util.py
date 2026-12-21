@@ -27,8 +27,8 @@ def new_code(length: int = 10) -> str:
 def client_ip(forwarded_for, peer: str, trusted_hops: int = 0) -> str:
     """The caller's IP for rate limiting.
 
-    trusted_hops = 0 (default, same as before): the FIRST X-Forwarded-For entry. The
-    caller can write that entry, so a fake header gets around the rate limits.
+    trusted_hops = 0: the FIRST X-Forwarded-For entry. The caller can write that entry,
+    so a fake header gets around the rate limits (only for local runs without a proxy).
     trusted_hops = N: each trusted proxy appends the address it saw, so the real
     client is the Nth entry from the right. Set TRUSTED_PROXY_HOPS only after
     checking how many proxies sit in front of the app (see docs/FEATURES.md):

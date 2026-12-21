@@ -12,7 +12,7 @@ from ..dependencies import get_current_user
 from ..models import RefreshToken, User
 from ..schemas import (FCMTokenUpdate, LoginRequest, LogoutRequest, PasswordChangeRequest, RefreshRequest,
                        RegisterRequest, TokenResponse)
-from ..security import id_hash, id_last3, rate_limit
+from ..security import hit, id_hash, id_last3, is_limited, rate_limit
 from ..timeutil import as_utc, iso, utcnow
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -49,6 +49,13 @@ def revoke_all_sessions(db: Session, user: User) -> None:
      .filter(RefreshToken.user_id == user.id, RefreshToken.revoked_at.is_(None))
      .update({"revoked_at": now}, synchronize_session=False))
     user.token_version = (user.token_version or 0) + 1
+    # A child's paired phones too (BUG-DEV-1): "log out everywhere" / password change must
+    # also stop a stolen or old phone from sending in the child's name.
+    from ..models import DeviceToken
+    (db.query(DeviceToken)
+     .filter(DeviceToken.child_id == user.id, DeviceToken.revoked_at.is_(None),
+             DeviceToken.token_hash.isnot(None))
+     .update({"revoked_at": now, "revoked_by": "system"}, synchronize_session=False))
 
 
 @router.post("/register", response_model=TokenResponse, status_code=201,
@@ -78,11 +85,18 @@ def register(body: RegisterRequest, db: Session = Depends(get_db)):
 @router.post("/login", response_model=TokenResponse,
              dependencies=[Depends(rate_limit("login", 10, 300))])
 def login(body: LoginRequest, db: Session = Depends(get_db)):
+    # Per-account limit on FAILED logins (rotating IPs can't brute-force one password;
+    # a user who logs in correctly is never slowed down).
+    email_key = body.email.strip().lower()
+    if is_limited("login_fail", email_key, 10, 900):
+        raise HTTPException(429, "too many failed logins for this account, try again later")
     user = db.query(User).filter(func.lower(User.email) == body.email.strip().lower()).first()
     if not user:
         burn_password_check(body.password)     # same timing as a wrong password
+        hit("login_fail", email_key, 10, 900)
         raise HTTPException(401, "invalid credentials")
     if not verify_password(body.password, user.password_hash):
+        hit("login_fail", email_key, 10, 900)
         raise HTTPException(401, "invalid credentials")
     return issue_session(db, user, body.device)
 

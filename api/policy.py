@@ -122,6 +122,10 @@ def normalize_settings(raw, server_retention_days: int = 30, base: dict = None) 
         if not isinstance(m, int) or isinstance(m, bool) or not -720 <= m <= 840:
             raise SettingsError("utc_offset_minutes must be between -720 and 840")
         out["utc_offset_minutes"] = m
+        if "timezone" not in raw:
+            # BUG-POL-1: an explicit offset with no timezone means "use this offset", not the
+            # Asia/Jerusalem default (which would win over the offset).
+            out["timezone"] = None
 
     if "monitored_apps" in raw:
         apps = raw["monitored_apps"]

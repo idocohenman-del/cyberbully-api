@@ -305,10 +305,7 @@ def test_sensitive_routes_are_rate_limited():
     assert must - limited == set()
 
 
-@pytest.mark.xfail(strict=True, reason="BUG-SEC-1: login is limited per IP only, and with the default "
-                   "TRUSTED_PROXY_HOPS=0 the IP is the caller-written first X-Forwarded-For entry, so "
-                   "password guessing against one account is unlimited. Fix: also count failures per "
-                   "email inside login(), e.g. security.hit('login_email', email, 20, 900) -> 429.")
+# BUG-SEC-1 (fixed): failed logins are also limited per account.
 def test_password_guessing_limited_per_account(srv):
     register(srv, "victim@example.com", "guardian")
     codes = []

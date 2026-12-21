@@ -44,7 +44,7 @@ def masked(last3: str) -> str:
 
 from .crypto_util import client_ip  # noqa: E402
 
-TRUSTED_PROXY_HOPS = int(os.getenv("TRUSTED_PROXY_HOPS", "0"))   # see crypto_util.client_ip
+TRUSTED_PROXY_HOPS = int(os.getenv("TRUSTED_PROXY_HOPS", "1"))   # Render: one proxy appends the real client IP   # see crypto_util.client_ip
 _hits: dict = defaultdict(deque)
 _last_sweep = [0.0]
 
@@ -56,6 +56,15 @@ def _sweep(now: float, max_age: int = 3600):
     _last_sweep[0] = now
     for key in [k for k, q in _hits.items() if not q or now - q[-1] > max_age]:
         _hits.pop(key, None)
+
+
+def is_limited(bucket: str, key: str, limit: int, per_seconds: int) -> bool:
+    """True if (bucket, key) already has `limit` hits in the window. Does not count a hit."""
+    now = time.monotonic()
+    q = _hits[(bucket, key)]
+    while q and now - q[0] > per_seconds:
+        q.popleft()
+    return len(q) >= limit
 
 
 def hit(bucket: str, key: str, limit: int, per_seconds: int) -> bool:

@@ -1,4 +1,4 @@
-# API changes, v3 (branch `app-features`) — contract for the Flutter app (App Agent B)
+# API changes, v3 + Round 3 (branch `app-features`) — contract for the Flutter app
 
 All additive: existing request/response shapes are unchanged; old app versions keep working.
 Auth = `Authorization: Bearer <access_token>`. G = guardian only, C = child only.
@@ -50,5 +50,56 @@ The child token used by `monitor()` must also refresh (store `child_refresh_toke
 ## Reports
 - `GET /reports/wellbeing?days=7&child_id=` (G) → `{period, children:[{child_id, first_name, alerts_total, previous_period_total, trend, by_category, by_severity, by_day[{date, alerts}], top_apps, distinct_senders, repeat_senders, reviewed, false_positives, help_requests, checkins_sent, checkins_answered, ok_signals, summary[]}], retention_days, comparison_complete}`. No text, no sender names.
 
+## Round 3: child device tokens
+The native sender on the child's phone used the 24 h access token, so protection paused every day.
+Now the phone pairs once and sends with a **device token** (`cbgd_...`): only its SHA-256 is stored; scoped to
+`monitor`, `heartbeat`, `help`, `config` (it cannot read alerts or anything else); no timer expiry; revoked by
+the guardian, by the child signing out, by "sign out everywhere", by the child being removed from the family,
+or by pairing a 4th phone (max 3 per child). It stops working if the child moves to another family.
+
+| Method | Path | Auth | Body | Response |
+|---|---|---|---|---|
+| POST | /devices/register | child access token | `{name? ≤60, replaces? (old device_id)}` | `{device_id, device_token, scopes, created_at}` (201). Token shown once. 400 if not linked. |
+| POST | /devices/heartbeat | device token or child access token | `{notification_access, listener_connected, battery_optimization_exempt, queued, sent_since_last, last_sent_at, app_version, android_sdk}` | `{status, protection, config:{monitored_apps, checkins_enabled}, server_time}` |
+| DELETE | /devices/me | device token | – | `{status:"revoked"}` (400 with an access token) |
+| GET | /family/devices | G | – | `[{id, child_id, child_first_name, name, paired, created_at, last_used_at, last_heartbeat_at, app_version, android_sdk, protection:{state, protection_on, reasons[]}}]` |
+| DELETE | /family/devices/{id} | G | – | `{status:"revoked"}` |
+
+`protection.state`: `on` / `attention` (works; battery optimisation on or ≥20 queued) / `off` (notification access off) /
+`silent` (no heartbeat for 14 h) / `unknown` (never reported). `GET /family/members` children[] gained
+`protection_on`, `protection`, `protection_reasons`, `last_heartbeat_at`, `devices` (best phone wins).
+
+## Round 3: final app ↔ server mapping
+Every call in the Flutter app (`lib/services/api_service.dart`, `Pipeline.kt`) and where it lands. "Alias" = a thin
+route added for the app's name; the canonical route stays.
+
+| App call | Server route | Notes |
+|---|---|---|
+| `POST /auth/register`, `/auth/login` | same | login sends `device:"Android phone"`; app stores `refresh_token` |
+| (any 401) | `POST /auth/refresh` | single-flight in ApiService; retry once; then login screen |
+| `POST /auth/logout`, `/auth/logout-all`, `/auth/delete-account` | same | settings screen |
+| `PUT /auth/fcm-token` | same | |
+| `POST /alerts/monitor` | same | now also accepts the device token |
+| `POST /alerts/monitor/batch` | **new** | `{items:[{client_id, posted_at, text, source_app?, sender?}]}` (1–50) → `{results:[{client_id, flagged, severity, ...,"duplicate"?}], incomplete}`. `posted_at` (clamped to 24 h) becomes the alert time. A resent `client_id` returns the earlier verdict (no duplicate alert/push). Model failure mid-batch → partial results + `incomplete:true`; the phone retries the rest. |
+| `POST /devices/heartbeat` | **new** | see above |
+| `POST /alerts/help` `{note? ≤200}` | **alias** of `POST /checkins/help {kind:"help"}` | note cut to 140; always pushes; device token OK, so "I need help" works even if the child's sign-in ran out |
+| `PUT /alerts/{id}/status` `{status:"open"\|resolved\|false_positive, note?, share_text?}` | same | **`open` added** = "reopen", stored as `seen` |
+| `GET /alerts?limit=&before=&child_id=&min_severity=` | same | |
+| `PUT /alerts/{id}/read`, `DELETE /alerts/{id}` | same | |
+| `GET /alerts/{id}/explain` | same | alert detail "Why this alert?" |
+| `GET /alerts/{id}/coach?age_band=8-10\|11-13\|14-17` | **new** | conversation coach (templates; age band kept on the guardian's phone only) |
+| `GET /family/settings`, `PUT /family/settings` | same | **new keys** `school_hours{enabled, days[0=Mon..6=Sun], start, end, hold_pushes}`, `catchup_push`, `health_alerts`; `limits` gained `weekdays`, `app_names` |
+| `GET /family/child-config` | same | now also accepts the device token |
+| `POST /family/invite/rotate`, `GET/POST/DELETE /family/guardians...` | same | guardians screen |
+| `GET /family/devices`, `DELETE /family/devices/{id}` | **new** | children's phones screen |
+| `GET/POST /checkins`, `PUT /checkins/{id}/ack`, `GET /checkins/templates` | same | guardian check-ins |
+| `GET /checkins/pending`, `POST /checkins/{id}/reply`, `POST /checkins/help {kind:"ok"}` | same | child home |
+| `GET /reports/wellbeing` | same | reports screen, tab 1 |
+| `GET /reports/insights?days=7..90&child_id=` | **new** | reports screen, tab 2 (per-app and time-of-day patterns) |
+| `GET /openapi.json` | FastAPI | the app hides UI for routes the server doesn't have |
+
+FCM pushes now set Android `visibility=private` (lock screen shows only the app name).
+
 ## Not done yet
-- Dart method stubs in `lib/services/api_service.dart` were NOT added (ran out of time). B: add them from this table.
+- Shorten `TOKEN_TTL_HOURS` to 1 once the Round 3 app is installed everywhere (the app refreshes now; older
+  app versions would sign out every hour).

@@ -31,8 +31,58 @@ FastAPI/SQLAlchemy. Run `python -m pytest tests -q` on Windows before merging.
 
 ## Left to do / for Ido to decide
 - Run `tests/test_v3_api.py` locally; fix anything it finds.
-- Dart stubs in `api_service.dart` not written (B can build from docs/API_CHANGES.md).
+- ~~Dart stubs in `api_service.dart`~~ done in Round 3.
 - `TRUSTED_PROXY_HOPS`: leave 0 (old behaviour) until you check Render's X-Forwarded-For; 1 fixes spoofing only if Render is the only proxy.
 - Retention for shared feedback text (180 days, `FEEDBACK_RETENTION_DAYS`), and whether a child's export should include the flagged messages (it does now, without guardian notes).
 - Whether guardians may turn categories fully off; email escalation not built (would send data to a mail provider).
 - Shorten `TOKEN_TTL_HOURS` to 1 once the app uses /auth/refresh. Keep one web worker (digest job) or move it to a Render cron (`python -m api.jobs`).
+
+
+# Round 3 (branch `app-features` + app branch `frontend-power`)
+
+Status: backend compiles; 20 new pure-logic tests pass here (`pytest tests/test_round3_logic.py --noconftest`).
+`tests/test_round3_api.py` (17 end-to-end tests) was written and hand-traced but NOT run (no FastAPI in the
+sandbox): run `python -m pytest tests -q` before merging. The Flutter/Kotlin side is uncompiled (no SDK).
+
+**Protection that never pauses (device tokens).** The child's phone used to send with the 24 h access token, so
+protection quietly stopped every day until the child opened the app. The phone now pairs once after sign-in and the
+native sender uses a long-lived device token: hashed at rest, scoped to monitor/heartbeat/help/config only, and
+revocable by the guardian ("Children's phones" screen), by signing out, or by "sign out everywhere". A revoked
+token is never silently replaced: the child must sign in with the password, so a guardian's "remove this phone"
+sticks. The UI side now uses rotating refresh tokens, so nobody gets signed out after 24 h either.
+
+**Protection health watch.** Every ~6 h the phone reports booleans and counters only (notification access,
+battery optimisation, queue size). Guardians see "Protected / could be better / off / not checking in" per child,
+and get one push when notification access is switched off or a phone is silent for over a day (not during quiet
+hours, once per problem). This closes the most common real-world gap: a teen quietly turning off access.
+
+**Conversation coach** (`GET /alerts/{id}/coach`). Each alert gets age-appropriate (8-10 / 11-13 / 14-17) ways to
+start the conversation, what to listen for, what to avoid, next steps, what to do if the child isn't ready, and
+support numbers (ERAN 1201, the National Child Online Protection Center 105, police 100) for urgent categories.
+Template-based and deterministic: no external AI, the message is never quoted, and the age band is stored on the
+guardian's phone only. It turns an alert from "something scary happened" into "here is what to say tonight".
+
+**Per-app and time-of-day risk insights** (`GET /reports/insights`). Counts by app, time band (night, morning,
+school hours, afternoon, evening, after 22:00), hour of day and weekday, with plain-language lines such as "Most
+alerts come from Instagram, mostly after 22:00 (80%)" and "a phone-free bedtime can help". False alarms are left
+out, and nothing about message text or senders is returned. Batch sends now carry the time the phone saw the
+message, so the patterns stay correct when messages were queued offline.
+
+**School-hours aware, catch-up notifications.** Families can set school days and hours. Insights and the daily
+summary show what happened during school ("2 during school hours, 1 after 22:00"), and optionally non-urgent
+pushes are held until school ends. Whatever quiet hours or school hours held back now arrives as one catch-up push
+when the window ends; before, it waited for the daily summary or, with no summary enabled, never pushed at all.
+Severity 3 and "I need help" are never held.
+
+**App alignment.** Thin routes for what the app calls: `POST /alerts/monitor/batch` (idempotent on `client_id`,
+partial results on model failure), `POST /devices/heartbeat` (its reply carries the app filter, so the phone
+drops switched-off apps before anything is queued), `POST /alerts/help`, status `open` = reopen. FCM pushes use
+Android private visibility. The app now has screens for the status workflow (note + explicit "share this message"
+opt-in), "Why this alert?", the coach, family settings, guardians, children's phones, check-ins and both reports.
+
+### For Ido
+- Run `python -m pytest tests -q` (Windows venv). Rebuild the app in Android Studio and fix compile errors
+  (the diff is hand-checked only). Test on a phone: sign in as child, check `/family/devices` shows it paired,
+  turn notification access off and run `python -m api.jobs` to see the health push.
+- After the new app is on every phone, set `TOKEN_TTL_HOURS=1` on Render.
+- Support numbers in the coach are Israeli; change `RESOURCES` in `api/coach.py` if you deploy elsewhere.

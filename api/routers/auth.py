@@ -6,7 +6,7 @@ from ..models import User
 from ..schemas import RegisterRequest, LoginRequest, TokenResponse, FCMTokenUpdate
 from ..auth_utils import hash_password, verify_password, create_token
 from ..dependencies import get_current_user
-from ..security import id_hash, id_last3, rate_limit
+from ..security import hit, id_hash, id_last3, rate_limit
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -42,6 +42,8 @@ def register(body: RegisterRequest, db: Session = Depends(get_db)):
 @router.post("/login", response_model=TokenResponse,
              dependencies=[Depends(rate_limit("login", 10, 300))])
 def login(body: LoginRequest, db: Session = Depends(get_db)):
+    # per-account limit too, so rotating IPs can't brute-force one password
+    hit(("login_email", body.email.strip().lower()), 10, 900)
     user = db.query(User).filter(func.lower(User.email) == body.email.strip().lower()).first()
     if not user or not verify_password(body.password, user.password_hash):
         raise HTTPException(401, "invalid credentials")

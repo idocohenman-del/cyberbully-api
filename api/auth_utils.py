@@ -12,7 +12,10 @@ from .secrets_store import get_secret
 # (never a guessable default; survives restarts so users stay logged in).
 SECRET_KEY = get_secret("JWT_SECRET")
 ALGORITHM       = "HS256"
-TOKEN_TTL_HOURS = int(os.getenv("TOKEN_TTL_HOURS", "24"))
+TOKEN_TTL_HOURS = int(os.getenv("TOKEN_TTL_HOURS", "72"))              # guardians (v1 used 72h)
+# Child phones run unattended and the installed app has no token refresh: a short child token
+# silently pauses protection until the child signs in again. 30 days by default.
+CHILD_TOKEN_TTL_HOURS = int(os.getenv("CHILD_TOKEN_TTL_HOURS", "720"))
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto", bcrypt__truncate_error=False)
 
@@ -26,7 +29,8 @@ def verify_password(plain: str, hashed: str) -> bool:
 
 
 def create_token(user_id: str, role: str) -> str:
-    expire  = datetime.now(timezone.utc) + timedelta(hours=TOKEN_TTL_HOURS)
+    hours   = CHILD_TOKEN_TTL_HOURS if role == "child" else TOKEN_TTL_HOURS
+    expire  = datetime.now(timezone.utc) + timedelta(hours=hours)
     payload = {"sub": user_id, "role": role, "exp": expire}
     return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
 

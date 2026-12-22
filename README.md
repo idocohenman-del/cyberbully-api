@@ -55,7 +55,7 @@ A message can have several categories.
 |---|---|---|---|
 | POST | `/auth/register` | anyone | create a guardian or child account |
 | POST | `/auth/login` | anyone | get a JWT |
-| PUT | `/auth/fcm-token` | logged in | save the device's push token |
+| PUT | `/auth/fcm-token` | logged in | save the device's push token (and optional push `language`: `en`/`he`) |
 | POST | `/family/create` | guardian | create a family and invite code |
 | POST | `/family/join` | child | join with an invite code (must match a registered child) |
 | GET | `/family/members` | family | list members |
@@ -76,6 +76,8 @@ A message can have several categories.
 ```
 
 Response: `{"flagged": true, "severity": 2, "categories": ["exclusion"], "repeated": false, ...}`
+
+**Hebrew:** text written for guardians (pushes, alert explanations, the conversation coach, summaries and reports) comes in English or Hebrew: responses follow the `Accept-Language` header, pushes follow each user's stored `language` (sent in `PUT /auth/fcm-token`). English is the default and fallback; the model itself still reads English messages only. See `api/i18n.py` and `docs/API_CHANGES.md`.
 
 ---
 

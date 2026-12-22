@@ -9,6 +9,7 @@ from ..auth_utils import (REFRESH_TTL_DAYS, TOKEN_TTL_HOURS, burn_password_check
 from ..crypto_util import hash_token, new_token
 from ..database import get_db
 from ..dependencies import get_current_user
+from ..i18n import header_lang, normalize
 from ..models import RefreshToken, User
 from ..schemas import (FCMTokenUpdate, LoginRequest, LogoutRequest, PasswordChangeRequest, RefreshRequest,
                        RegisterRequest, TokenResponse)
@@ -90,7 +91,7 @@ def register(body: RegisterRequest, db: Session = Depends(get_db)):
 
 @router.post("/login", response_model=TokenResponse,
              dependencies=[Depends(rate_limit("login", 10, 300))])
-def login(body: LoginRequest, db: Session = Depends(get_db)):
+def login(body: LoginRequest, db: Session = Depends(get_db), lang=Depends(header_lang)):
     # Per-account limit on FAILED logins (rotating IPs can't brute-force one password;
     # a user who logs in correctly is never slowed down).
     email_key = body.email.strip().lower()
@@ -104,6 +105,8 @@ def login(body: LoginRequest, db: Session = Depends(get_db)):
     if not verify_password(body.password, user.password_hash):
         hit("login_fail", email_key, 10, 900)
         raise HTTPException(401, "invalid credentials")
+    if isinstance(lang, str) and lang != user.language:   # Accept-Language sent: pushes follow it
+        user.language = lang
     return issue_session(db, user, body.device)
 
 
@@ -212,7 +215,14 @@ def update_fcm_token(
     body: FCMTokenUpdate,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
+    header=Depends(header_lang),
 ):
-    db.query(User).filter(User.id == current_user.id).update({"fcm_token": body.fcm_token})
+    """Stores this device's push token and the language its pushes are written in:
+    body `language` ("en"/"he"), else the Accept-Language header, else unchanged."""
+    values = {"fcm_token": body.fcm_token}
+    lang = normalize(body.language) if body.language else (header if isinstance(header, str) else None)
+    if lang:
+        values["language"] = lang
+    db.query(User).filter(User.id == current_user.id).update(values)
     db.commit()
-    return {"status": "updated"}
+    return {"status": "updated", "language": lang or current_user.language or "en"}

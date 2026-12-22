@@ -19,6 +19,7 @@ from ..crypto_util import hash_token
 from ..database import get_db
 from ..dependencies import child_device_auth, current_device, get_current_user
 from ..devices import MAX_DEVICES_PER_CHILD, SCOPES, new_device_token, protection_state
+from ..i18n import get_lang, t
 from ..models import DeviceToken, Family, User
 from ..security import rate_limit
 from ..timeutil import iso, parse_iso, utcnow
@@ -49,13 +50,13 @@ def _hb(d: DeviceToken) -> dict:
             "queued": d.queued}
 
 
-def device_out(d: DeviceToken, names: dict = None, now=None) -> dict:
+def device_out(d: DeviceToken, names: dict = None, now=None, lang: str = "en") -> dict:
     return {"id": d.id, "child_id": d.child_id, "child_first_name": (names or {}).get(d.child_id),
-            "name": d.name or ("This phone (older app)" if d.token_hash is None else "Phone"),
+            "name": d.name or t(lang, "This phone (older app)" if d.token_hash is None else "Phone"),
             "paired": d.token_hash is not None, "created_at": iso(d.created_at),
             "last_used_at": iso(d.last_used_at), "last_heartbeat_at": iso(d.last_heartbeat_at),
             "app_version": d.app_version, "android_sdk": d.android_sdk,
-            "protection": protection_state(_hb(d), now or utcnow())}
+            "protection": protection_state(_hb(d), now or utcnow(), lang)}
 
 
 def active_devices(db: Session, family_id: str, child_ids=None) -> list:
@@ -68,16 +69,17 @@ def active_devices(db: Session, family_id: str, child_ids=None) -> list:
 _RANK = {"on": 0, "attention": 1, "off": 2, "silent": 3, "unknown": 4}
 
 
-def child_protection(db: Session, family_id: str, child_ids) -> dict:
-    """{child_id: {state, protection_on, reasons, last_heartbeat_at, devices}} for the members
-    list. With several phones, the best-protected one wins (any working phone = protected)."""
+def child_protection(db: Session, family_id: str, child_ids, lang: str = "en") -> dict:
+    """{child_id: {state, protection_on, reasons, reason_codes, last_heartbeat_at, devices}} for
+    the members list. With several phones, the best-protected one wins (any working phone = protected)."""
     now = utcnow()
-    out = {cid: {"state": "unknown", "protection_on": None, "reasons": ["The phone has not reported yet."],
+    out = {cid: {"state": "unknown", "protection_on": None,
+                 "reasons": [t(lang, "The phone has not reported yet.")], "reason_codes": ["not_reported"],
                  "last_heartbeat_at": None, "devices": 0} for cid in child_ids}
     for d in active_devices(db, family_id, child_ids):
         cur = out[d.child_id]
         cur["devices"] += 1
-        p = protection_state(_hb(d), now)
+        p = protection_state(_hb(d), now, lang)
         if _RANK[p["state"]] < _RANK[cur["state"]] or (
                 p["state"] == cur["state"] and iso(d.last_heartbeat_at) and
                 (cur["last_heartbeat_at"] or "") < iso(d.last_heartbeat_at)):
@@ -184,11 +186,12 @@ def unpair_self(request: Request, current_user: User = Depends(child_device_auth
 # ── guardian ──────────────────────────────────────────────────────────────────
 
 @router.get("/family/devices")
-def list_devices(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def list_devices(current_user: User = Depends(get_current_user), db: Session = Depends(get_db),
+                 lang: str = Depends(get_lang)):
     family = require_family(db, current_user)
     names = children_names(db, family)
     now = utcnow()
-    return [device_out(d, names, now) for d in active_devices(db, family.id) if d.child_id in names]
+    return [device_out(d, names, now, lang) for d in active_devices(db, family.id) if d.child_id in names]
 
 
 @router.delete("/family/devices/{device_id}")

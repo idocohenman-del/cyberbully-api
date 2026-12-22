@@ -13,6 +13,7 @@ a long random secret, bound to one child, one family and one phone:
 from datetime import timedelta
 
 from .crypto_util import new_token
+from .i18n import t
 from .timeutil import as_utc
 
 DEVICE_PREFIX = "cbgd_"
@@ -43,42 +44,51 @@ def has_scope(value, scope: str) -> bool:
     return scope in parse_scopes(value)
 
 
-def protection_state(hb: dict, now) -> dict:
+def protection_state(hb: dict, now, lang: str = "en") -> dict:
     """hb: last_heartbeat_at (aware UTC or None), notification_access, listener_connected,
-    battery_exempt, queued. Returns {state, protection_on, reasons[]}.
+    battery_exempt, queued. Returns {state, protection_on, reasons[], reason_codes[]}.
 
     state: on | attention (works, but something could be better) | silent (no report for a
     while: phone off, app removed, no internet) | off (notification access turned off) |
-    unknown (never reported: old app or not set up yet)."""
+    unknown (never reported: old app or not set up yet).
+    reasons = plain-language lines in `lang`; reason_codes = the same, as stable keys
+    (not_reported, access_off, stale, listener_paused, battery_optimized, queue_backlog)
+    for the app to match on in any language."""
     if not hb or hb.get("last_heartbeat_at") is None:
         return {"state": "unknown", "protection_on": None,
-                "reasons": ["The phone has not reported yet."]}
+                "reasons": [t(lang, "The phone has not reported yet.")], "reason_codes": ["not_reported"]}
     last = as_utc(hb["last_heartbeat_at"])
     now = as_utc(now)
     age = now - last
-    reasons, state = [], "on"
+    reasons, codes, state = [], [], "on"
     if hb.get("notification_access") is False:
         state = "off"
-        reasons.append("Notification access is turned off on the phone, so messages cannot be checked.")
+        reasons.append(t(lang, "Notification access is turned off on the phone, so messages cannot be checked."))
+        codes.append("access_off")
     if age > STALE_AFTER:
         hours = int(age.total_seconds() // 3600)
         if state != "off":
             state = "silent"
-        reasons.append(f"The phone has not checked in for {hours} hours (switched off, no internet, "
-                       "or the app was removed).")
+        reasons.append(t(lang, "The phone has not checked in for {hours} hours (switched off, no internet, "
+                               "or the app was removed).", hours=hours))
+        codes.append("stale")
     if state == "on":
         if hb.get("notification_access") is True and hb.get("listener_connected") is False:
             # Night round 5: access is on, but Android stopped the app's message listener.
             state = "attention"
-            reasons.append("Android paused the message listener on the phone. Opening the app "
-                           "on the phone usually restarts it.")
+            reasons.append(t(lang, "Android paused the message listener on the phone. Opening the app "
+                                   "on the phone usually restarts it."))
+            codes.append("listener_paused")
         if hb.get("battery_exempt") is False:
             state = "attention"
-            reasons.append("Battery optimisation is on: protection may be delayed when the phone rests.")
+            reasons.append(t(lang, "Battery optimisation is on: protection may be delayed when the phone rests."))
+            codes.append("battery_optimized")
         if int(hb.get("queued") or 0) >= QUEUE_WARN:
             state = "attention"
-            reasons.append(f"{int(hb['queued'])} messages are waiting for internet on the phone.")
-    return {"state": state, "protection_on": state in ("on", "attention"), "reasons": reasons}
+            reasons.append(t(lang, "{n} messages are waiting for internet on the phone.", n=int(hb["queued"])))
+            codes.append("queue_backlog")
+    return {"state": state, "protection_on": state in ("on", "attention"), "reasons": reasons,
+            "reason_codes": codes}
 
 
 def health_push(state: str, notified_state, last_heartbeat_at, now):

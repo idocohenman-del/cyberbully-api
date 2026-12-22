@@ -31,6 +31,7 @@ from ..dependencies import child_device_auth, get_current_user
 from ..devices import clamp_posted_at
 from ..explain import explain_alert
 from ..fcm import send_push
+from ..i18n import get_lang, localized, t, user_lang
 from ..models import Alert, Family, ModelFeedback, User, real_alerts
 from ..policy import apply_policy, push_decision, should_monitor_app
 from ..reports import build_digest, sender_stats
@@ -69,19 +70,39 @@ def purge_old_alerts(db: Session) -> int:
     return purge_expired(db)["alerts"]
 
 
-def push_to_guardians(db: Session, family: Family, title: str, body: str, data: dict = None) -> int:
+def push_to_guardians(db: Session, family: Family, title, body: str = None, data: dict = None) -> int:
     """One push per guardian device of the family. Returns how many were sent.
+    `title` is a str (with `body`) or a callable lang -> (title, body): each guardian gets
+    the push in their own stored language (users.language, None = English).
     `data` = what the app opens when the push is tapped (ids only, never text)."""
+    render, texts = localized(title, body), {}
     sent, seen = 0, set()
     for g in guardians_of(db, family):
         if g.fcm_token and g.fcm_token not in seen:
             seen.add(g.fcm_token)
+            lang = user_lang(g)
+            if lang not in texts:
+                texts[lang] = render(lang)
+            g_title, g_body = texts[lang]
             if data:
-                send_push(g.fcm_token, title, body, data=data)
+                send_push(g.fcm_token, g_title, g_body, data=data)
             else:
-                send_push(g.fcm_token, title, body)
+                send_push(g.fcm_token, g_title, g_body)
             sent += 1
     return sent
+
+
+def alert_push_text(lang, child_name, flagged, severity: int, repeated: bool, source_app) -> tuple:
+    """(title, body) of the push for one new alert, in `lang`. No message text."""
+    labels = [t(lang, LABELS.get(c, c)) for c in flagged[:2]]
+    what = labels[0] if len(labels) == 1 else t(lang, "{a} and {b}", a=labels[0], b=labels[1])
+    title = t(lang, "URGENT: Cyberbullying alert" if severity >= 3 else "Cyberbullying alert")
+    name = child_name or t(lang, "Your child")
+    if source_app:
+        tmpl = "{name} received {what} (repeatedly) on {app}" if repeated else "{name} received {what} on {app}"
+        return title, t(lang, tmpl, name=name, what=what, app=source_app)
+    tmpl = "{name} received {what} (repeatedly) on an app" if repeated else "{name} received {what} on an app"
+    return title, t(lang, tmpl, name=name, what=what)
 
 
 def _status(a: Alert) -> str:
@@ -160,12 +181,10 @@ def process_message(db: Session, child: User, text: str, source_app: str | None,
     if decision == "now" and family:
         if alert.id is None:
             db.flush()                     # the push carries the alert id
-        what = " and ".join(LABELS.get(c, c) for c in flagged[:2])
-        urgent = "URGENT: " if severity >= 3 else ""
-        again = " (repeatedly)" if repeated else ""
-        n = push_to_guardians(db, family, f"{urgent}Cyberbullying alert",
-                              f"{child.first_name or 'Your child'} received {what}{again} on {source_app or 'an app'}",
-                              data={"type": "alert", "alert_id": alert.id})
+        n = push_to_guardians(
+            db, family,
+            lambda lang: alert_push_text(lang, child.first_name, flagged, severity, repeated, source_app),
+            data={"type": "alert", "alert_id": alert.id})
         alert.pushed = n > 0
         alert.pushed_at = now if n > 0 else None
 
@@ -247,7 +266,8 @@ TEST_SAMPLE = "you are such a loser, nobody in class likes you"   # fixed, serve
 
 
 @router.post("/test", status_code=201, dependencies=[Depends(rate_limit("alert_test", 6, 3600))])
-def test_alert(current_user: User = Depends(child_device_auth("monitor")), db: Session = Depends(get_db)):
+def test_alert(current_user: User = Depends(child_device_auth("monitor")), db: Session = Depends(get_db),
+               lang: str = Depends(get_lang)):
     """The child's "Test protection" button (one phone can check the whole chain).
 
     Uses the same credentials as the native sender (device token or access token), runs
@@ -268,19 +288,24 @@ def test_alert(current_user: User = Depends(child_device_auth("monitor")), db: S
         model_ok = False
     db.query(Alert).filter(Alert.child_id == current_user.id, Alert.is_test == True)  \
         .delete(synchronize_session=False)                                          # noqa: E712
-    name = current_user.first_name or "Your child"
+    first = current_user.first_name
     now = utcnow()
     alert = Alert(
         family_id=member.family_id, child_id=current_user.id,
-        message_text=f"TEST: {name} pressed \"Test protection\". This is not a real message.",
+        # stored text, in the language of the child's phone (the guardian reads it in the app)
+        message_text=t(lang, 'TEST: {name} pressed "Test protection". This is not a real message.',
+                       name=first or t(lang, "Your child")),
         source_app=TEST_APP, sender=None, sender_key=None, prob_bully=0.0, is_bullying=True,
         categories="test", severity=1, repeated=False, status="new", scores=None,
         timestamp=now, is_test=True, push_decision="now")
     db.add(alert)
     db.flush()                             # the push carries the alert id
-    n = push_to_guardians(db, family, "Test alert",
-                          f"{name}'s phone: protection is connected. This was only a test.",
-                          data={"type": "alert", "alert_id": alert.id}) if family else 0
+    n = push_to_guardians(
+        db, family,
+        lambda g_lang: (t(g_lang, "Test alert"),
+                        t(g_lang, "{name}'s phone: protection is connected. This was only a test.",
+                          name=first or t(g_lang, "Your child"))),
+        data={"type": "alert", "alert_id": alert.id}) if family else 0
     alert.pushed = n > 0
     alert.pushed_at = now if n > 0 else None
     db.commit()
@@ -378,21 +403,23 @@ def get_alerts(status: Optional[str] = Query(None, description="comma list: new,
 
 @router.get("/digest")
 def get_digest(hours: int = Query(24, ge=1, le=168),
-               current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+               current_user: User = Depends(get_current_user), db: Session = Depends(get_db),
+               lang: str = Depends(get_lang)):
     """The same summary the daily push sends, for an in-app card. No message text."""
     family = _guardian_family(db, current_user)
     if not family:
-        return build_digest([], {}) | {"since": None, "hours": hours}
+        return build_digest([], {}, lang=lang) | {"since": None, "hours": hours}
     since = utcnow() - timedelta(hours=hours)
     rows = (db.query(Alert).filter(Alert.family_id == family.id, Alert.timestamp >= since,
                                    real_alerts()).all())
-    digest = build_digest([_plain(a) for a in rows], children_names(db, family))
+    digest = build_digest([_plain(a) for a in rows], children_names(db, family), lang=lang)
     return digest | {"since": since.isoformat(), "hours": hours}
 
 
 @router.get("/senders")
 def get_senders(days: int = Query(30, ge=1, le=90), child_id: Optional[str] = None,
-                current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+                current_user: User = Depends(get_current_user), db: Session = Depends(get_db),
+                lang: str = Depends(get_lang)):
     """Per-sender counts and trend (last 7 days vs the 7 before). No message text."""
     family = _guardian_family(db, current_user)
     if not family:
@@ -403,7 +430,7 @@ def get_senders(days: int = Query(30, ge=1, le=90), child_id: Optional[str] = No
                                or_(Alert.status.is_(None), Alert.status != "false_positive"))
     if child_id:
         q = q.filter(Alert.child_id == child_id)
-    return sender_stats([_plain(a) for a in q.all()], utcnow(), children_names(db, family))
+    return sender_stats([_plain(a) for a in q.all()], utcnow(), children_names(db, family), lang=lang)
 
 
 def _plain(a: Alert) -> dict:
@@ -413,22 +440,25 @@ def _plain(a: Alert) -> dict:
 
 
 @router.get("/{alert_id}/explain")
-def explain(alert_id: str, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def explain(alert_id: str, current_user: User = Depends(get_current_user), db: Session = Depends(get_db),
+            lang: str = Depends(get_lang)):
     """Why this alert fired, in plain language. Does not quote the message."""
     _, a = _family_alert(db, current_user, alert_id)
     return explain_alert({"id": a.id, "categories": _cats(a), "scores": _scores(a),
                           "severity": a.severity or 2, "repeated": bool(a.repeated),
-                          "prob_bully": a.prob_bully, "source_app": a.source_app, "sender": a.sender})
+                          "prob_bully": a.prob_bully, "source_app": a.source_app, "sender": a.sender},
+                         lang)
 
 
 @router.get("/{alert_id}/coach")
 def coach(alert_id: str, age_band: Optional[str] = Query(None, description="8-10, 11-13 or 14-17"),
-          current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+          current_user: User = Depends(get_current_user), db: Session = Depends(get_db),
+          lang: str = Depends(get_lang)):
     """Conversation coach: how to talk with your child about this alert, for their age.
     Templates only (no external AI); built from the categories, never from the message."""
     _, a = _family_alert(db, current_user, alert_id)
     return {"alert_id": a.id, **build_coach(_cats(a), a.severity or 2, bool(a.repeated), age_band,
-                                            a.source_app)}
+                                            a.source_app, lang)}
 
 
 @router.put("/{alert_id}/read", status_code=200)

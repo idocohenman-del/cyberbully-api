@@ -37,6 +37,9 @@ class TokenResponse(BaseModel):
 
 class FCMTokenUpdate(BaseModel):
     fcm_token: str = Field(max_length=4096)
+    # "en" / "he" (or a tag like "he-IL"): the language of this user's pushes. Optional:
+    # without it the request's Accept-Language is used; with neither, nothing changes.
+    language: Optional[str] = Field(default=None, max_length=16)
 
 class RefreshRequest(BaseModel):
     refresh_token: str = Field(min_length=20, max_length=200)

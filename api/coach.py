@@ -9,6 +9,8 @@ on the guardian's phone and passes it as ?age_band=.
 Pure Python, unit-tested in tests/test_round3_logic.py.
 """
 
+from .i18n import t
+
 AGE_BANDS = ("8-10", "11-13", "14-17")
 DEFAULT_AGE_BAND = "11-13"
 
@@ -149,6 +151,9 @@ RESOURCES = [
 
 URGENT_CATEGORIES = ("threat", "sexual", "self_harm")
 
+PRIVACY = ("Generated on our server from the alert's category only. The message is not quoted "
+           "and nothing is sent to any other service.")
+
 
 def _band(age_band) -> str:
     return age_band if age_band in AGE_BANDS else DEFAULT_AGE_BAND
@@ -163,47 +168,48 @@ def _dedupe(items):
 
 
 def coach(categories, severity: int = 2, repeated: bool = False, age_band: str = None,
-          source_app: str = None) -> dict:
-    """Talking points for one alert. Categories come from the alert; nothing else."""
+          source_app: str = None, lang: str = "en") -> dict:
+    """Talking points for one alert. Categories come from the alert; nothing else.
+    `lang`: 'en' (default) or 'he' for every text field."""
     band = _band(age_band)
     cats = [c for c in (categories or []) if c in OPENERS] or ["bullying"]
-    app = (source_app or "that app").strip() or "that app"
+    app = (source_app or "").strip() or t(lang, "that app")
     severity = int(severity or 2)
     urgent = severity >= 3 or any(c in URGENT_CATEGORIES for c in cats)
 
     openers, listen, steps = [], [], []
     for c in cats:
-        openers += [o.replace("{app}", app) for o in OPENERS[c][band]]
-        listen += LISTEN_FOR.get(c, [])
-        steps += NEXT_STEPS.get(c, [])
+        openers += [t(lang, o).replace("{app}", app) for o in OPENERS[c][band]]
+        listen += [t(lang, x) for x in LISTEN_FOR.get(c, [])]
+        steps += [t(lang, x) for x in NEXT_STEPS.get(c, [])]
     if repeated:
-        steps.append(REPEATED_STEP)
+        steps.append(t(lang, REPEATED_STEP))
 
     urgent_note = None
     if "self_harm" in cats:
-        urgent_note = ("Talk today, in person. Asking directly about self-harm does not put the idea in "
-                       "their head; it shows them they can tell you. If you think they are in danger, "
-                       "call emergency services.")
+        urgent_note = t(lang, "Talk today, in person. Asking directly about self-harm does not put the idea in "
+                              "their head; it shows them they can tell you. If you think they are in danger, "
+                              "call emergency services.")
     elif "threat" in cats or "sexual" in cats:
-        urgent_note = ("Talk today. Keep evidence before anything is deleted, and do not hesitate to "
-                       "involve the police: this is what they are there for.")
+        urgent_note = t(lang, "Talk today. Keep evidence before anything is deleted, and do not hesitate to "
+                              "involve the police: this is what they are there for.")
     elif urgent:
-        urgent_note = "This was rated high risk. Try to talk today rather than waiting for the weekend."
+        urgent_note = t(lang, "This was rated high risk. Try to talk today rather than waiting for the weekend.")
 
+    resources = RESOURCES if urgent else [r for r in RESOURCES if r["contact"] in ("1201", "105")]
     return {
         "age_band": band,
         "age_bands": list(AGE_BANDS),
         "categories": cats,
         "urgent": urgent,
         "urgent_note": urgent_note,
-        "tone": TONE[band],
-        "before_you_start": BEFORE,
+        "tone": t(lang, TONE[band]),
+        "before_you_start": [t(lang, x) for x in BEFORE],
         "openers": _dedupe(openers)[:4],
         "listen_for": _dedupe(listen)[:4],
-        "avoid": AVOID,
+        "avoid": [t(lang, x) for x in AVOID],
         "next_steps": _dedupe(steps)[:5],
-        "if_not_ready": NOT_READY,
-        "resources": RESOURCES if urgent else [r for r in RESOURCES if r["contact"] in ("1201", "105")],
-        "privacy": "Generated on our server from the alert's category only. The message is not quoted "
-                   "and nothing is sent to any other service.",
+        "if_not_ready": [t(lang, x) for x in NOT_READY],
+        "resources": [{**r, "name": t(lang, r["name"]), "when": t(lang, r["when"])} for r in resources],
+        "privacy": t(lang, PRIVACY),
     }

@@ -4,6 +4,7 @@ Pure Python, unit-tested in tests/test_explain.py. Uses only what is stored on t
 alert (categories, per-category scores, severity, repeat flag); it does not re-run
 the model and does not quote the message.
 """
+from .i18n import category_name, t
 from .predictor import BASE_SEVERITY
 
 DESCRIPTIONS = {
@@ -31,24 +32,25 @@ CAVEAT = ("This is an automatic assessment from a single message notification. I
           "helps improve the model.")
 
 
-def confidence_word(score) -> str:
+def confidence_word(score, lang: str = "en") -> str:
     if score is None:
-        return "flagged"
+        return t(lang, "flagged")
     s = float(score)
     if s >= 0.9:
-        return "very likely"
+        return t(lang, "very likely")
     if s >= 0.7:
-        return "likely"
-    return "possible"
+        return t(lang, "likely")
+    return t(lang, "possible")
 
 
-def severity_label(sev: int) -> str:
-    return {3: "High risk", 2: "Medium risk", 1: "Low risk"}.get(int(sev or 0), "Low risk")
+def severity_label(sev: int, lang: str = "en") -> str:
+    return t(lang, {3: "High risk", 2: "Medium risk", 1: "Low risk"}.get(int(sev or 0), "Low risk"))
 
 
-def explain_alert(alert: dict) -> dict:
+def explain_alert(alert: dict, lang: str = "en") -> dict:
     """alert: categories (list), scores ({cat: p} or {}), severity, repeated, prob_bully,
-    source_app, sender, status, id."""
+    source_app, sender, status, id. `lang`: 'en' (default) or 'he' for the text fields;
+    category keys stay English."""
     cats = [c for c in (alert.get("categories") or []) if c] or ["bullying"]
     scores = alert.get("scores") or {}
     severity = int(alert.get("severity") or 2)
@@ -61,8 +63,8 @@ def explain_alert(alert: dict) -> dict:
             score = alert.get("prob_bully")
         fired.append({
             "category": c,
-            "description": DESCRIPTIONS.get(c, "A category of harmful content."),
-            "confidence": confidence_word(score),
+            "description": t(lang, DESCRIPTIONS.get(c, "A category of harmful content.")),
+            "confidence": confidence_word(score, lang),
             "score": round(float(score), 2) if score is not None else None,
         })
     fired.sort(key=lambda f: -(f["score"] or 0))
@@ -70,38 +72,42 @@ def explain_alert(alert: dict) -> dict:
     reasons = []
     base = max((BASE_SEVERITY.get(c, 2) for c in cats), default=2)
     if severity <= 1:
-        reasons.append("The message was borderline: you see it because sensitivity is set to "
-                       "'high' for this category. It did not send a notification.")
+        reasons.append(t(lang, "The message was borderline: you see it because sensitivity is set to "
+                               "'high' for this category. It did not send a notification."))
     elif base >= 3:
         worst = next(c for c in cats if BASE_SEVERITY.get(c, 2) >= 3)
-        reasons.append(f"'{worst.replace('_', ' ')}' is always treated as high risk.")
+        reasons.append(t(lang, "'{category}' is always treated as high risk.",
+                         category=category_name(lang, worst)))
     else:
-        reasons.append("Insults, exclusion and hate speech start as medium risk.")
+        reasons.append(t(lang, "Insults, exclusion and hate speech start as medium risk."))
     if repeated:
-        reasons.append("The same sender sent several harmful messages to your child within "
-                       "24 hours, so the risk was raised.")
+        reasons.append(t(lang, "The same sender sent several harmful messages to your child within "
+                               "24 hours, so the risk was raised."))
     if severity >= 3:
-        reasons.append("High-risk alerts are always sent to you straight away, even during quiet hours.")
+        reasons.append(t(lang, "High-risk alerts are always sent to you straight away, even during quiet hours."))
 
     top = fired[0]
-    who = f" from {alert['sender']}" if alert.get("sender") else ""
-    app = alert.get("source_app") or "a messaging app"
-    headline = (f"A message{who} on {app} looks like "
-                f"{top['category'].replace('_', ' ')} ({top['confidence']}).")
+    app = alert.get("source_app") or t(lang, "a messaging app")
+    kw = {"app": app, "category": category_name(lang, top["category"]), "confidence": top["confidence"]}
+    if alert.get("sender"):
+        headline = t(lang, "A message from {sender} on {app} looks like {category} ({confidence}).",
+                     sender=alert["sender"], **kw)
+    else:
+        headline = t(lang, "A message on {app} looks like {category} ({confidence}).", **kw)
 
     suggestions = []
     for c in cats:
         s = SUGGESTIONS.get(c)
-        if s and s not in suggestions:
-            suggestions.append(s)
+        if s and t(lang, s) not in suggestions:
+            suggestions.append(t(lang, s))
     if repeated:
-        suggestions.append("Because this sender keeps going, consider blocking them and keeping screenshots.")
+        suggestions.append(t(lang, "Because this sender keeps going, consider blocking them and keeping screenshots."))
 
     return {
         "alert_id": alert.get("id"),
         "headline": headline,
         "categories": fired,
-        "severity": {"level": severity, "label": severity_label(severity), "reasons": reasons},
+        "severity": {"level": severity, "label": severity_label(severity, lang), "reasons": reasons},
         "suggestions": suggestions[:4],
-        "caveat": CAVEAT,
+        "caveat": t(lang, CAVEAT),
     }

@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 
 from .access import children_names, family_settings
 from .devices import health_push, protection_state
+from .i18n import t
 from .models import Alert, DeviceToken, Family, User, real_alerts
 from .policy import catchup_due, digest_due, hold_reason
 from .reports import build_digest
@@ -41,14 +42,18 @@ def send_due_digests(db: Session, now=None) -> int:
         rows = (db.query(Alert).filter(Alert.family_id == fam.id, Alert.timestamp >= since,
                                        Alert.timestamp < now, real_alerts()).all())
         rows = [a for a in rows if (a.status or "") != "false_positive"]
-        digest = build_digest([{"child_id": a.child_id,
-                                "categories": [c for c in (a.categories or "bullying").split(",") if c],
-                                "severity": a.severity or 2, "timestamp": as_utc(a.timestamp),
-                                "status": a.status or ("seen" if a.is_read else "new")} for a in rows],
-                              children_names(db, fam), s)
+        plain = [{"child_id": a.child_id,
+                  "categories": [c for c in (a.categories or "bullying").split(",") if c],
+                  "severity": a.severity or 2, "timestamp": as_utc(a.timestamp),
+                  "status": a.status or ("seen" if a.is_read else "new")} for a in rows]
+        names = children_names(db, fam)
         fam.last_digest_at = now
-        if digest["total"]:
-            if push_to_guardians(db, fam, digest["title"], digest["body"]):
+        if plain:
+            # each guardian gets the summary in their own language
+            def text(lang, plain=plain, names=names, s=s):
+                d = build_digest(plain, names, s, lang)
+                return d["title"], d["body"]
+            if push_to_guardians(db, fam, text):
                 sent += 1
     db.commit()
     if sent:
@@ -79,13 +84,18 @@ def send_catchups(db: Session, now=None) -> int:
         rows = [a for a in rows if (a.status or "new") == "new"]     # already looked at = no push
         if not rows:
             continue
-        digest = build_digest([{"child_id": a.child_id,
-                                "categories": [c for c in (a.categories or "bullying").split(",") if c],
-                                "severity": a.severity or 2, "status": "new"} for a in rows],
-                              children_names(db, fam))
-        n = digest["total"]
-        title = f"While notifications were paused: {n} alert{'s' if n != 1 else ''}"
-        if push_to_guardians(db, fam, title, digest["body"]):
+        plain = [{"child_id": a.child_id,
+                  "categories": [c for c in (a.categories or "bullying").split(",") if c],
+                  "severity": a.severity or 2, "status": "new"} for a in rows]
+        names = children_names(db, fam)
+
+        def text(lang, plain=plain, names=names):
+            d = build_digest(plain, names, lang=lang)
+            n = d["total"]
+            title = (t(lang, "While notifications were paused: 1 alert") if n == 1 else
+                     t(lang, "While notifications were paused: {n} alerts", n=n))
+            return title, d["body"]
+        if push_to_guardians(db, fam, text):
             sent += 1
             for a in rows:
                 a.push_decision = "caught_up"
@@ -122,12 +132,17 @@ def send_health_alerts(db: Session, now=None) -> int:
         if not s.get("health_alerts", True) or hold_reason(now, s) == "quiet_hours":
             continue
         child = db.query(User).filter(User.id == dev.child_id).first()
-        name = (child.first_name if child else None) or "your child"
-        body = (f"Notification access was turned off on {name}'s phone, so messages are not being checked."
-                if what == "off" else
-                f"{name}'s phone has not checked in for over a day. It may be off, offline, or the app was removed.")
+        first = child.first_name if child else None
+
+        def text(lang, first=first, what=what):
+            name = first or t(lang, "your child")
+            body = (t(lang, "Notification access was turned off on {name}'s phone, so messages are not "
+                            "being checked.", name=name) if what == "off" else
+                    t(lang, "{name}'s phone has not checked in for over a day. It may be off, offline, "
+                            "or the app was removed.", name=name))
+            return t(lang, "Protection may be off"), body
         # data: the app opens this child's protection history when the push is tapped
-        if push_to_guardians(db, fam, "Protection may be off", body,
+        if push_to_guardians(db, fam, text,
                              data={"type": "protection", "child_id": dev.child_id, "state": what}):
             sent += 1
         dev.health_notified_state = what

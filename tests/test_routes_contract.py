@@ -64,6 +64,8 @@ APP_CALLS_OK = [
     "DELETE /family/guardians/{guardian_id}", "PUT /checkins/{checkin_id}/ack",
     # night round (app branch night-feat): the child's "Test protection" button
     "POST /alerts/test",
+    # night round 4: open an alert from a tapped push
+    "GET /alerts/{alert_id}",
 ]
 
 
@@ -89,3 +91,11 @@ def test_app_status_words_match_server():
     from api.schemas import AlertStatusUpdate
     for word in ("open", "resolved", "false_positive"):
         AlertStatusUpdate(status=word)
+
+
+def test_alert_by_id_route_is_registered_after_digest_and_senders():
+    """FastAPI matches in order: GET /alerts/{alert_id} must not swallow /digest or /senders."""
+    paths = [r.path for r in app.routes if "GET" in (getattr(r, "methods", None) or ())]
+    assert "/alerts/{alert_id}" in paths
+    assert paths.index("/alerts/digest") < paths.index("/alerts/{alert_id}")
+    assert paths.index("/alerts/senders") < paths.index("/alerts/{alert_id}")

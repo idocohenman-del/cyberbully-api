@@ -86,7 +86,7 @@ def client(monkeypatch):
     pushes = []
     pushes_to = []    # (device token, title): which guardian/child device got each push
 
-    def _push(tok, title, body):
+    def _push(tok, title, body, data=None):
         pushes.append((title, body))
         pushes_to.append((tok, title))
     monkeypatch.setattr(alerts_mod, "send_push", _push)
@@ -138,9 +138,19 @@ def srv(monkeypatch):
     getattr(alerts_mod, "_seen", {}).clear()     # batch-monitor resend cache
     monkeypatch.setattr(api.classifier, "classify", lambda text: SAFE)
     pushes = []
-    monkeypatch.setattr(alerts_mod, "send_push", lambda tok, title, body: pushes.append((tok, title, body)))
-    monkeypatch.setattr(checkins_mod, "send_push", lambda tok, title, body: pushes.append((tok, title, body)))
+    monkeypatch.setattr(alerts_mod, "send_push",
+                        lambda tok, title, body, data=None: pushes.append((tok, title, body)))
+    monkeypatch.setattr(checkins_mod, "send_push",
+                        lambda tok, title, body, data=None: pushes.append((tok, title, body)))
+    a_data = []     # the `data` of each alert push (tests/test_direct_get_alert.py)
+    _orig = alerts_mod.send_push
+
+    def _push_with_data(tok, title, body, data=None):
+        a_data.append(data)
+        _orig(tok, title, body, data=data)
+    monkeypatch.setattr(alerts_mod, "send_push", _push_with_data)
     a = Api(pushes)
+    a.push_data = a_data
 
     def classify_with(fn):
         monkeypatch.setattr(api.classifier, "classify", fn)

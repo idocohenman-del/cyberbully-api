@@ -54,5 +54,9 @@ The child token used by `monitor()` must also refresh (store `child_refresh_toke
 - `POST /alerts/test` (C, device token or access token, 6/hour) → `{status, alert_id, notified_guardians, model_ok, model_flagged}`. No body: the server runs the model on a fixed sample (proves the model is up) and stores ONE alert with `is_test: true`, `categories: ["test"]`, severity 1, `source_app: "CyberBully Guard test"`; the child's previous test alert is replaced. Every guardian gets a "Test alert" push (regardless of quiet hours). 400 if the child is not linked.
 - `GET /alerts` items carry `is_test` (default false). Test alerts are left out of the digest, senders, wellbeing, insights, catch-up, repeat counting, push cooldown and retraining feedback.
 
+## Open an alert from a push (night round 4)
+- `GET /alerts/{alert_id}` (G) → one `AlertResponse` of the guardian's family (404 otherwise). Registered after `/alerts/digest` and `/alerts/senders`.
+- Alert pushes (and test-alert pushes) now carry FCM `data`: `{"type": "alert", "alert_id": "<id>"}`. Ids only, never message text. `fcm.send_push(token, title, body, data=None)`; other pushes are unchanged.
+
 ## Not done yet
 - Dart method stubs in `lib/services/api_service.dart` were NOT added (ran out of time). B: add them from this table.

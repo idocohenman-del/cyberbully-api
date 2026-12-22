@@ -8,6 +8,7 @@ from ..database import get_db
 from ..models import Family, FamilyMember, RegisteredChild, User
 from ..schemas import FamilyCreateResponse, FamilyJoinRequest, RegisteredChildRequest, RegisteredChildResponse
 from ..dependencies import get_current_user
+from ..i18n import get_lang
 from ..security import id_hash, id_last3, masked, rate_limit
 
 router = APIRouter(prefix="/family", tags=["family"])
@@ -99,12 +100,13 @@ def join_family(
 def list_members(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
+    lang: str = Depends(get_lang),
 ):
     family = require_family(db, current_user)
 
     members = db.query(FamilyMember).filter(FamilyMember.family_id == family.id).all()
     from .devices import child_protection     # Round 3: is each child's phone protecting?
-    health = child_protection(db, family.id, [m.child_id for m in members])
+    health = child_protection(db, family.id, [m.child_id for m in members], lang)
     children = []
     for m in members:
         child = db.query(User).filter(User.id == m.child_id).first()
@@ -119,6 +121,7 @@ def list_members(
                 "protection_on":     h.get("protection_on"),
                 "protection":        h.get("state", "unknown"),
                 "protection_reasons": h.get("reasons", []),
+                "protection_reason_codes": h.get("reason_codes", []),
                 "last_heartbeat_at": h.get("last_heartbeat_at"),
                 "devices":           h.get("devices", 0),
             })

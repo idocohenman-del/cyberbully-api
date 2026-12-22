@@ -10,6 +10,7 @@ from ..access import (RETENTION_DAYS, audit, child_membership, family_of_guardia
 from ..crypto_util import hash_token, new_code
 from ..database import get_db
 from ..dependencies import child_device_auth, get_current_user
+from ..i18n import get_lang, t
 from ..models import Alert, AuditLog, Family, FamilyGuardian, FamilyMember, RegisteredChild, User
 from ..policy import (KNOWN_CATEGORIES, NEVER_OFF, PUSH_MODES, SENSITIVITY_LEVELS, SettingsError,
                       normalize_settings)
@@ -181,7 +182,8 @@ def remove_guardian(guardian_id: str, current_user: User = Depends(get_current_u
 
 @router.get("/audit")
 def get_audit(limit: int = Query(100, ge=1, le=500), before: Optional[str] = None,
-              current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+              current_user: User = Depends(get_current_user), db: Session = Depends(get_db),
+              lang: str = Depends(get_lang)):
     """What the family's guardians did, newest first. Holds no message text."""
     family = require_family(db, current_user)
     q = db.query(AuditLog).filter(AuditLog.family_id == family.id)
@@ -196,6 +198,6 @@ def get_audit(limit: int = Query(100, ge=1, le=500), before: Optional[str] = Non
     names = {u.id: f"{u.first_name or ''} {u.last_name or ''}".strip() or u.email
              for u in db.query(User).filter(User.id.in_(ids)).all()} if ids else {}
     return [{"id": r.id, "action": r.action, "actor_id": r.actor_id,
-             "actor_name": names.get(r.actor_id, "Deleted user" if r.actor_id is None else "Unknown"),
+             "actor_name": names.get(r.actor_id, t(lang, "Deleted user" if r.actor_id is None else "Unknown")),
              "target_id": r.target_id, "detail": r.detail, "created_at": iso(r.created_at)}
             for r in rows]

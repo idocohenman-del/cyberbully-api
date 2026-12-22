@@ -108,6 +108,7 @@ def send_health_alerts(db: Session, now=None) -> int:
                 .filter(DeviceToken.revoked_at.is_(None), DeviceToken.last_heartbeat_at.isnot(None)).all()):
         state = protection_state({"last_heartbeat_at": dev.last_heartbeat_at,
                                   "notification_access": dev.notification_access,
+                                  "listener_connected": dev.listener_connected,
                                   "battery_exempt": dev.battery_exempt, "queued": dev.queued}, now)["state"]
         what = health_push(state, dev.health_notified_state, dev.last_heartbeat_at, now)
         if not what:
@@ -125,7 +126,9 @@ def send_health_alerts(db: Session, now=None) -> int:
         body = (f"Notification access was turned off on {name}'s phone, so messages are not being checked."
                 if what == "off" else
                 f"{name}'s phone has not checked in for over a day. It may be off, offline, or the app was removed.")
-        if push_to_guardians(db, fam, "Protection may be off", body):
+        # data: the app opens this child's protection history when the push is tapped
+        if push_to_guardians(db, fam, "Protection may be off", body,
+                             data={"type": "protection", "child_id": dev.child_id, "state": what}):
             sent += 1
         dev.health_notified_state = what
     db.commit()

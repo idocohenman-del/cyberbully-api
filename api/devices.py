@@ -67,6 +67,11 @@ def protection_state(hb: dict, now) -> dict:
         reasons.append(f"The phone has not checked in for {hours} hours (switched off, no internet, "
                        "or the app was removed).")
     if state == "on":
+        if hb.get("notification_access") is True and hb.get("listener_connected") is False:
+            # Night round 5: access is on, but Android stopped the app's message listener.
+            state = "attention"
+            reasons.append("Android paused the message listener on the phone. Opening the app "
+                           "on the phone usually restarts it.")
         if hb.get("battery_exempt") is False:
             state = "attention"
             reasons.append("Battery optimisation is on: protection may be delayed when the phone rests.")

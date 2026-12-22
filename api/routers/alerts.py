@@ -69,13 +69,17 @@ def purge_old_alerts(db: Session) -> int:
     return purge_expired(db)["alerts"]
 
 
-def push_to_guardians(db: Session, family: Family, title: str, body: str) -> int:
-    """One push per guardian device of the family. Returns how many were sent."""
+def push_to_guardians(db: Session, family: Family, title: str, body: str, data: dict = None) -> int:
+    """One push per guardian device of the family. Returns how many were sent.
+    `data` = what the app opens when the push is tapped (ids only, never text)."""
     sent, seen = 0, set()
     for g in guardians_of(db, family):
         if g.fcm_token and g.fcm_token not in seen:
             seen.add(g.fcm_token)
-            send_push(g.fcm_token, title, body)
+            if data:
+                send_push(g.fcm_token, title, body, data=data)
+            else:
+                send_push(g.fcm_token, title, body)
             sent += 1
     return sent
 
@@ -154,11 +158,14 @@ def process_message(db: Session, child: User, text: str, source_app: str | None,
     decision = push_decision(severity, borderline, settings, now, recent_push)
     alert.push_decision = decision
     if decision == "now" and family:
+        if alert.id is None:
+            db.flush()                     # the push carries the alert id
         what = " and ".join(LABELS.get(c, c) for c in flagged[:2])
         urgent = "URGENT: " if severity >= 3 else ""
         again = " (repeatedly)" if repeated else ""
         n = push_to_guardians(db, family, f"{urgent}Cyberbullying alert",
-                              f"{child.first_name or 'Your child'} received {what}{again} on {source_app or 'an app'}")
+                              f"{child.first_name or 'Your child'} received {what}{again} on {source_app or 'an app'}",
+                              data={"type": "alert", "alert_id": alert.id})
         alert.pushed = n > 0
         alert.pushed_at = now if n > 0 else None
 
@@ -270,8 +277,10 @@ def test_alert(current_user: User = Depends(child_device_auth("monitor")), db: S
         categories="test", severity=1, repeated=False, status="new", scores=None,
         timestamp=now, is_test=True, push_decision="now")
     db.add(alert)
+    db.flush()                             # the push carries the alert id
     n = push_to_guardians(db, family, "Test alert",
-                          f"{name}'s phone: protection is connected. This was only a test.") if family else 0
+                          f"{name}'s phone: protection is connected. This was only a test.",
+                          data={"type": "alert", "alert_id": alert.id}) if family else 0
     alert.pushed = n > 0
     alert.pushed_at = now if n > 0 else None
     db.commit()
@@ -484,3 +493,16 @@ def delete_alert(alert_id: str, current_user: User = Depends(get_current_user),
     audit(db, family.id, current_user, "alert.delete", alert_id)
     db.commit()
     return {"status": "deleted"}
+
+
+@router.get("/{alert_id}", response_model=AlertResponse)
+def get_alert(alert_id: str, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """One alert of the guardian's family (the app opens it straight from a tapped push).
+    Defined last so /digest and /senders keep their own routes."""
+    family, a = _family_alert(db, current_user, alert_id)
+    names = children_names(db, family)
+    if a.child_id not in names:     # a child who was removed from the family: keep the name
+        u = db.query(User).filter(User.id == a.child_id).first()
+        if u:
+            names[a.child_id] = u.first_name
+    return _to_response(a, names)

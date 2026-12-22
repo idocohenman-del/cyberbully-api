@@ -61,7 +61,9 @@ def _get_app():
         return None
 
 
-def send_push(token: str, title: str, body: str) -> None:
+def send_push(token: str, title: str, body: str, data: dict | None = None) -> None:
+    """`data` (optional, strings only, never message text) lets the app open the right
+    screen when the notification is tapped, e.g. {"type": "alert", "alert_id": "..."}."""
     if not _get_app():
         return
     try:
@@ -77,6 +79,7 @@ def send_push(token: str, title: str, body: str) -> None:
             notification=messaging.Notification(title=title, body=body),
             android=android,
             token=token,
+            data={str(k): str(v) for k, v in (data or {}).items() if v is not None} or None,
         )
         messaging.send(msg)
     except Exception as exc:

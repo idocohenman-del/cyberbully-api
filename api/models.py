@@ -83,6 +83,14 @@ class Alert(Base):
     guardian_note     = Column(String, nullable=True)   # the guardian's own note, <= 200 chars
     scores            = Column(String, nullable=True)   # JSON {category: probability}; no text
     push_decision     = Column(String, nullable=True)   # now / cooldown / deferred / caught_up (Round 3)
+    is_test           = Column(Boolean, default=False)  # "Test protection" button: not a real message
+
+
+def real_alerts():
+    """SQL condition: leave out test alerts (the child's "Test protection" button) from
+    summaries, reports, repeat counting and retraining. Old rows have NULL = real."""
+    from sqlalchemy import or_
+    return or_(Alert.is_test.is_(None), Alert.is_test == False)  # noqa: E712
 
 
 # ── v3: sessions, multi-guardian, audit, feedback, check-ins ─────────────────

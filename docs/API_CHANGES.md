@@ -50,5 +50,9 @@ The child token used by `monitor()` must also refresh (store `child_refresh_toke
 ## Reports
 - `GET /reports/wellbeing?days=7&child_id=` (G) → `{period, children:[{child_id, first_name, alerts_total, previous_period_total, trend, by_category, by_severity, by_day[{date, alerts}], top_apps, distinct_senders, repeat_senders, reviewed, false_positives, help_requests, checkins_sent, checkins_answered, ok_signals, summary[]}], retention_days, comparison_complete}`. No text, no sender names.
 
+## Test alerts (night round)
+- `POST /alerts/test` (C, device token or access token, 6/hour) → `{status, alert_id, notified_guardians, model_ok, model_flagged}`. No body: the server runs the model on a fixed sample (proves the model is up) and stores ONE alert with `is_test: true`, `categories: ["test"]`, severity 1, `source_app: "CyberBully Guard test"`; the child's previous test alert is replaced. Every guardian gets a "Test alert" push (regardless of quiet hours). 400 if the child is not linked.
+- `GET /alerts` items carry `is_test` (default false). Test alerts are left out of the digest, senders, wellbeing, insights, catch-up, repeat counting, push cooldown and retraining feedback.
+
 ## Not done yet
 - Dart method stubs in `lib/services/api_service.dart` were NOT added (ran out of time). B: add them from this table.

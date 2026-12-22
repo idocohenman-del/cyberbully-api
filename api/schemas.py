@@ -140,6 +140,7 @@ class AlertResponse(BaseModel):
     status:           str = "new"           # new / seen / resolved / false_positive
     guardian_note:    Optional[str] = None
     scores:           dict = {}             # {category: probability} for the flagged categories
+    is_test:          bool = False          # from the child's "Test protection" button
     model_config = {"from_attributes": True}
 
 class AlertStatusUpdate(BaseModel):

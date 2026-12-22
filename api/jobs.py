@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from .access import children_names, family_settings
 from .devices import health_push, protection_state
-from .models import Alert, DeviceToken, Family, User
+from .models import Alert, DeviceToken, Family, User, real_alerts
 from .policy import catchup_due, digest_due, hold_reason
 from .reports import build_digest
 from .timeutil import as_utc, utcnow
@@ -39,7 +39,7 @@ def send_due_digests(db: Session, now=None) -> int:
             continue
         since = max(last or now - timedelta(hours=24), now - MAX_DIGEST_SPAN)
         rows = (db.query(Alert).filter(Alert.family_id == fam.id, Alert.timestamp >= since,
-                                       Alert.timestamp < now).all())
+                                       Alert.timestamp < now, real_alerts()).all())
         rows = [a for a in rows if (a.status or "") != "false_positive"]
         digest = build_digest([{"child_id": a.child_id,
                                 "categories": [c for c in (a.categories or "bullying").split(",") if c],
@@ -74,7 +74,8 @@ def send_catchups(db: Session, now=None) -> int:
         since = max(as_utc(fam.last_catchup_at) or now - CATCHUP_SPAN, now - CATCHUP_SPAN)
         rows = (db.query(Alert)
                 .filter(Alert.family_id == fam.id, Alert.push_decision == "deferred",
-                        Alert.severity >= 2, Alert.timestamp >= since, Alert.timestamp < now).all())
+                        Alert.severity >= 2, Alert.timestamp >= since, Alert.timestamp < now,
+                        real_alerts()).all())
         rows = [a for a in rows if (a.status or "new") == "new"]     # already looked at = no push
         if not rows:
             continue

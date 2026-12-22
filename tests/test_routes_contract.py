@@ -62,6 +62,8 @@ APP_CALLS_OK = [
     "POST /checkins", "POST /checkins/{checkin_id}/reply", "POST /checkins/help",
     "POST /family/guardians/invite", "POST /family/guardians/join", "POST /family/invite/rotate",
     "DELETE /family/guardians/{guardian_id}", "PUT /checkins/{checkin_id}/ack",
+    # night round (app branch night-feat): the child's "Test protection" button
+    "POST /alerts/test",
 ]
 
 

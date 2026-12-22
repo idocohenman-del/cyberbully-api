@@ -33,6 +33,8 @@ _NEW_COLUMNS["families"] = [("settings", "VARCHAR"), ("last_digest_at", "DATETIM
 # Round 3 (new table device_tokens comes from create_all)
 _NEW_COLUMNS["alerts"] += [("push_decision", "VARCHAR")]
 _NEW_COLUMNS["families"] += [("last_catchup_at", "DATETIME")]
+# Night round: test alerts from the child's "Test protection" button
+_NEW_COLUMNS["alerts"] += [("is_test", "BOOLEAN")]
 
 # Indexes that create_all() does not add to tables that already exist.
 _NEW_INDEXES = [

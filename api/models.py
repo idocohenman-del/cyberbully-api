@@ -22,6 +22,7 @@ class User(Base):
     fcm_token     = Column(String, nullable=True)
     created_at    = Column(DateTime, default=lambda: datetime.now(timezone.utc))
     token_version = Column(Integer, default=0)   # bump = every access token of this user is revoked
+    language      = Column(String(5), nullable=True)  # push language: "en" / "he" (None = en)
 
 
 class Family(Base):

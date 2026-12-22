@@ -15,12 +15,15 @@ from api.database import SessionLocal
 from api.dependencies import get_current_user
 
 
-def _fill_defaults(fn, kw):
+def _fill_defaults(fn, kw, req=None):
+    from api.i18n import get_lang, header_lang
     for name, p in inspect.signature(fn).parameters.items():
         if name in kw or p.default is inspect.Parameter.empty:
             continue
         d = p.default
         if type(d).__name__ == "Depends":
+            if getattr(d, "dependency", None) in (get_lang, header_lang):   # Accept-Language
+                kw[name] = d.dependency(req)
             continue
         if type(d).__module__.startswith("fastapi") and hasattr(d, "default"):
             v = d.default
@@ -44,12 +47,13 @@ class Api:
         return get_current_user(HTTPAuthorizationCredentials(scheme="Bearer", credentials=token), db)
 
     @staticmethod
-    def request(ip="127.0.0.1"):
+    def request(ip="127.0.0.1", headers=None):
         from conftest import HAVE_STACK
         from fastapi import Request
         if HAVE_STACK:
-            return Request({"type": "http", "headers": [], "client": (ip, 1234)})
-        return Request(client_host=ip)
+            raw = [(k.lower().encode(), v.encode()) for k, v in (headers or {}).items()]
+            return Request({"type": "http", "headers": raw, "client": (ip, 1234)})
+        return Request(headers=headers, client_host=ip)
 
     def call(self, fn, token=None, **kw):
         """Runs the route like FastAPI would for its auth dependency: get_current_user, or
@@ -59,7 +63,7 @@ class Api:
             try:
                 if "db" in params:
                     kw["db"] = db
-                req = kw.get("request") or self.request()
+                req = kw.pop("request", None) or self.request()
                 if "request" in params:
                     kw["request"] = req
                 if token is not None and "current_user" in params:
@@ -69,7 +73,7 @@ class Api:
                         kw["current_user"] = self.user(token, db)
                     else:
                         kw["current_user"] = dep(request=req, credentials=creds, db=db)
-                return fn(**_fill_defaults(fn, kw))
+                return fn(**_fill_defaults(fn, kw, req))
             except HTTPException:
                 db.rollback()
                 raise

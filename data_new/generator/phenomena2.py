@@ -155,7 +155,7 @@ def toks(s):
 def main():
     import pandas as pd
     held = []
-    for f in ["eval/gold.csv", "eval/gold_slang.csv", "eval/gold_blind.csv", "eval/gold_blind2.csv"]:
+    for f in ["eval/gold.csv", "eval/gold_slang.csv", "eval/gold_blind.csv", "eval/gold_blind2.csv", "eval/gold_blind3.csv"]:
         p = ROOT / f
         if p.exists():
             held += [toks(t) for t in pd.read_csv(p).text.astype(str)]

@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from ..access import child_in_family, children_names, family_settings, require_family
 from ..database import get_db
 from ..dependencies import get_current_user
-from ..models import Alert, CheckIn, User
+from ..models import Alert, CheckIn, User, real_alerts
 from ..insights import risk_insights
 from ..reports import wellbeing_report
 from ..timeutil import as_utc, utcnow
@@ -33,7 +33,8 @@ def wellbeing(days: int = Query(7, ge=1, le=30), child_id: Optional[str] = None,
     alerts = [{"child_id": a.child_id, "categories": [c for c in (a.categories or "bullying").split(",") if c],
                "severity": a.severity or 2, "timestamp": as_utc(a.timestamp), "source_app": a.source_app,
                "sender_key": a.sender_key, "status": a.status or ("seen" if a.is_read else "new")}
-              for a in db.query(Alert).filter(Alert.family_id == family.id, Alert.timestamp >= since).all()]
+              for a in db.query(Alert).filter(Alert.family_id == family.id, Alert.timestamp >= since,
+                                                     real_alerts()).all()]
     checkins = [{"child_id": c.child_id, "initiator": c.initiator, "response": c.response,
                  "created_at": as_utc(c.created_at)}
                 for c in db.query(CheckIn).filter(CheckIn.family_id == family.id, CheckIn.created_at >= start).all()]
@@ -57,7 +58,7 @@ def insights(days: int = Query(30, ge=7, le=90), child_id: Optional[str] = None,
     s = family_settings(family)
     days = max(7, min(days, s["retention_days"]))
     since = utcnow() - timedelta(days=days)
-    q = db.query(Alert).filter(Alert.family_id == family.id, Alert.timestamp >= since)
+    q = db.query(Alert).filter(Alert.family_id == family.id, Alert.timestamp >= since, real_alerts())
     if child_id:
         q = q.filter(Alert.child_id == child_id)
     rows = [{"timestamp": as_utc(a.timestamp), "source_app": a.source_app,

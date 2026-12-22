@@ -31,7 +31,7 @@ from ..dependencies import child_device_auth, get_current_user
 from ..devices import clamp_posted_at
 from ..explain import explain_alert
 from ..fcm import send_push
-from ..models import Alert, Family, ModelFeedback, User
+from ..models import Alert, Family, ModelFeedback, User, real_alerts
 from ..policy import apply_policy, push_decision, should_monitor_app
 from ..reports import build_digest, sender_stats
 from ..retention import purge_expired
@@ -124,7 +124,7 @@ def process_message(db: Session, child: User, text: str, source_app: str | None,
         since = utcnow() - REPEAT_WINDOW
         recent = (db.query(Alert)
                   .filter(Alert.child_id == child.id, Alert.sender_key == key, Alert.timestamp >= since,
-                          or_(Alert.severity.is_(None), Alert.severity >= 2))
+                          or_(Alert.severity.is_(None), Alert.severity >= 2), real_alerts())
                   .count())
         if recent + 1 >= REPEAT_COUNT:
             repeated = True
@@ -146,7 +146,8 @@ def process_message(db: Session, child: User, text: str, source_app: str | None,
     now = utcnow()
     recent_push = (db.query(Alert)
                    .filter(Alert.child_id == child.id, Alert.source_app == source_app,
-                           Alert.pushed == True, Alert.pushed_at >= now - PUSH_COOLDOWN)  # noqa: E712
+                           Alert.pushed == True, Alert.pushed_at >= now - PUSH_COOLDOWN,  # noqa: E712
+                           real_alerts())
                    # pushed_at, not timestamp: batch alerts carry the (older) time the phone saw them,
                    # so a late batch of N insults would otherwise send N pushes.
                    .first()) is not None
@@ -234,6 +235,50 @@ def help_alias(body: AlertHelpRequest, current_user: User = Depends(child_device
     return record_signal(db, current_user, "help", body.note)
 
 
+TEST_APP = "CyberBully Guard test"
+TEST_SAMPLE = "you are such a loser, nobody in class likes you"   # fixed, server-side only
+
+
+@router.post("/test", status_code=201, dependencies=[Depends(rate_limit("alert_test", 6, 3600))])
+def test_alert(current_user: User = Depends(child_device_auth("monitor")), db: Session = Depends(get_db)):
+    """The child's "Test protection" button (one phone can check the whole chain).
+
+    Uses the same credentials as the native sender (device token or access token), runs
+    the model on a fixed sample (no text from the phone), and stores ONE clearly marked
+    test alert (is_test) that every guardian is pushed about. Test alerts are left out of
+    summaries, reports, repeat counts, push cooldowns and retraining feedback. Only the
+    newest test alert of a child is kept."""
+    if current_user.role != "child":
+        raise HTTPException(403, "only child apps can send a test")
+    member = child_membership(db, current_user)
+    family = db.query(Family).filter(Family.id == member.family_id).first()
+    model_ok, model_flagged = True, False
+    try:
+        result = classifier.classify(TEST_SAMPLE)
+        model_flagged = bool(result.get("flagged"))
+    except Exception:                      # model missing / failed: the rest still works
+        log.exception("test alert: classifier failed")
+        model_ok = False
+    db.query(Alert).filter(Alert.child_id == current_user.id, Alert.is_test == True)  \
+        .delete(synchronize_session=False)                                          # noqa: E712
+    name = current_user.first_name or "Your child"
+    now = utcnow()
+    alert = Alert(
+        family_id=member.family_id, child_id=current_user.id,
+        message_text=f"TEST: {name} pressed \"Test protection\". This is not a real message.",
+        source_app=TEST_APP, sender=None, sender_key=None, prob_bully=0.0, is_bullying=True,
+        categories="test", severity=1, repeated=False, status="new", scores=None,
+        timestamp=now, is_test=True, push_decision="now")
+    db.add(alert)
+    n = push_to_guardians(db, family, "Test alert",
+                          f"{name}'s phone: protection is connected. This was only a test.") if family else 0
+    alert.pushed = n > 0
+    alert.pushed_at = now if n > 0 else None
+    db.commit()
+    return {"status": "sent", "alert_id": alert.id, "notified_guardians": n,
+            "model_ok": model_ok, "model_flagged": model_flagged}
+
+
 @router.post("", status_code=201, dependencies=[Depends(rate_limit("monitor", 120, 60))])
 def create_alert(body: AlertCreateRequest, current_user: User = Depends(get_current_user),
                  db: Session = Depends(get_db)):
@@ -258,6 +303,7 @@ def _to_response(a: Alert, names: dict) -> AlertResponse:
         severity=a.severity or 2, sender=a.sender, repeated=bool(a.repeated),
         timestamp=a.timestamp, is_read=bool(a.is_read),
         status=_status(a), guardian_note=a.guardian_note, scores=_scores(a),
+        is_test=bool(getattr(a, "is_test", False)),
     )
 
 
@@ -329,7 +375,8 @@ def get_digest(hours: int = Query(24, ge=1, le=168),
     if not family:
         return build_digest([], {}) | {"since": None, "hours": hours}
     since = utcnow() - timedelta(hours=hours)
-    rows = (db.query(Alert).filter(Alert.family_id == family.id, Alert.timestamp >= since).all())
+    rows = (db.query(Alert).filter(Alert.family_id == family.id, Alert.timestamp >= since,
+                                   real_alerts()).all())
     digest = build_digest([_plain(a) for a in rows], children_names(db, family))
     return digest | {"since": since.isoformat(), "hours": hours}
 
@@ -343,7 +390,7 @@ def get_senders(days: int = Query(30, ge=1, le=90), child_id: Optional[str] = No
         return []
     since = utcnow() - timedelta(days=days)
     q = db.query(Alert).filter(Alert.family_id == family.id, Alert.timestamp >= since,
-                               Alert.sender_key.isnot(None),
+                               Alert.sender_key.isnot(None), real_alerts(),
                                or_(Alert.status.is_(None), Alert.status != "false_positive"))
     if child_id:
         q = q.filter(Alert.child_id == child_id)
@@ -405,7 +452,7 @@ def set_status(alert_id: str, body: AlertStatusUpdate, current_user: User = Depe
 
     existing = db.query(ModelFeedback).filter(ModelFeedback.alert_id == alert.id).first()
     recorded = False
-    if status in ("resolved", "false_positive"):
+    if status in ("resolved", "false_positive") and not alert.is_test:
         fb = existing or ModelFeedback(family_id=family.id, child_id=alert.child_id, alert_id=alert.id)
         fb.verdict = "false_positive" if status == "false_positive" else "confirmed"
         fb.categories, fb.scores, fb.severity = alert.categories, alert.scores, alert.severity

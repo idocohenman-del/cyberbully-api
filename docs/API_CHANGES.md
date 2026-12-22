@@ -58,5 +58,9 @@ The child token used by `monitor()` must also refresh (store `child_refresh_toke
 - `GET /alerts/{alert_id}` (G) → one `AlertResponse` of the guardian's family (404 otherwise). Registered after `/alerts/digest` and `/alerts/senders`.
 - Alert pushes (and test-alert pushes) now carry FCM `data`: `{"type": "alert", "alert_id": "<id>"}`. Ids only, never message text. `fcm.send_push(token, title, body, data=None)`; other pushes are unchanged.
 
+## Protection health (night round 5)
+- The "Protection may be off" push now carries `data {"type": "protection", "child_id", "state": "off"|"silent"}` so the app opens that child's protection history.
+- `protection_state`: notification access on but `listener_connected: false` (from the heartbeat) = `attention` with a reason ("Android paused the message listener..."). Never pushes; older apps (null) are unaffected.
+
 ## Not done yet
 - Dart method stubs in `lib/services/api_service.dart` were NOT added (ran out of time). B: add them from this table.

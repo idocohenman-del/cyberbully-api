@@ -10,7 +10,8 @@ A check-in dict has: child_id, initiator, response, created_at.
 from collections import Counter, defaultdict
 from datetime import timedelta
 
-from .insights import BAND_LABELS, band_of
+from .i18n import t
+from .insights import band_label, band_of
 from .timeutil import as_utc, local_time
 
 LABELS = {
@@ -20,12 +21,12 @@ LABELS = {
 }
 
 
-def label(cat: str) -> str:
-    return LABELS.get(cat, cat.replace("_", " "))
+def label(cat: str, lang: str = "en") -> str:
+    return t(lang, LABELS[cat]) if cat in LABELS else cat.replace("_", " ")
 
 
-def _counts_phrase(counter: Counter, limit: int = 3) -> str:
-    parts = [f"{n} {label(c)}" for c, n in counter.most_common(limit)]
+def _counts_phrase(counter: Counter, limit: int = 3, lang: str = "en") -> str:
+    parts = [f"{n} {label(c, lang)}" for c, n in counter.most_common(limit)]
     return ", ".join(parts)
 
 
@@ -40,10 +41,11 @@ def trend(current: int, previous: int) -> str:
 
 # ── daily digest ──────────────────────────────────────────────────────────────
 
-def build_digest(alerts: list, names: dict, settings: dict = None) -> dict:
+def build_digest(alerts: list, names: dict, settings: dict = None, lang: str = "en") -> dict:
     """One summary for the family. names = {child_id: first_name}.
     With `settings` (and alert timestamps), Round 3 adds when the alerts arrived
-    (school hours / late at night), which is the part a guardian can act on."""
+    (school hours / late at night), which is the part a guardian can act on.
+    `lang` = the language of title/body/first_name fallback ('en' or 'he')."""
     by_child = defaultdict(list)
     for a in alerts:
         by_child[a["child_id"]].append(a)
@@ -52,7 +54,7 @@ def build_digest(alerts: list, names: dict, settings: dict = None) -> dict:
         cats = Counter(c for a in items for c in (a.get("categories") or []))
         children.append({
             "child_id": cid,
-            "first_name": names.get(cid) or "Your child",
+            "first_name": names.get(cid) or t(lang, "Your child"),
             "alerts": len(items),
             "high": sum(1 for a in items if (a.get("severity") or 0) >= 3),
             "unseen": sum(1 for a in items if (a.get("status") or "new") == "new"),
@@ -61,14 +63,16 @@ def build_digest(alerts: list, names: dict, settings: dict = None) -> dict:
     children.sort(key=lambda c: (-c["high"], -c["alerts"]))
     total = sum(c["alerts"] for c in children)
     if total == 0:
-        title, body = "Daily summary", "No alerts today."
+        title, body = t(lang, "Daily summary"), t(lang, "No alerts today.")
     else:
         lines = []
         for c in children[:3]:
             cats = Counter(c["by_category"])
-            lines.append(f"{c['first_name']}: {c['alerts']} alert{'s' if c['alerts'] != 1 else ''}"
-                         + (f" ({_counts_phrase(cats)})" if cats else ""))
-        title = f"Daily summary: {total} alert{'s' if total != 1 else ''}"
+            line = (t(lang, "{name}: 1 alert", name=c["first_name"]) if c["alerts"] == 1 else
+                    t(lang, "{name}: {n} alerts", name=c["first_name"], n=c["alerts"]))
+            lines.append(line + (f" ({_counts_phrase(cats, lang=lang)})" if cats else ""))
+        title = (t(lang, "Daily summary: 1 alert") if total == 1 else
+                 t(lang, "Daily summary: {n} alerts", n=total))
         body = "; ".join(lines)
     by_band = Counter()
     if settings is not None:
@@ -77,20 +81,20 @@ def build_digest(alerts: list, names: dict, settings: dict = None) -> dict:
                 by_band[band_of(a["timestamp"], settings)] += 1
         when = []
         if by_band.get("school"):
-            when.append(f"{by_band['school']} during school hours")
+            when.append(t(lang, "{n} during school hours", n=by_band["school"]))
         late = by_band.get("late", 0) + by_band.get("night", 0)
         if late:
-            when.append(f"{late} after 22:00")
+            when.append(t(lang, "{n} after 22:00", n=late))
         if total and when:
             body = f"{body}. {', '.join(when)}"
     return {"total": total, "children": children, "title": title, "body": body[:240],
-            "by_band": dict(by_band), "band_labels": {b: BAND_LABELS[b] for b in by_band}}
+            "by_band": dict(by_band), "band_labels": {b: band_label(b, lang) for b in by_band}}
 
 
 # ── weekly wellbeing report ──────────────────────────────────────────────────
 
 def wellbeing_report(alerts: list, checkins: list, names: dict, start, end, days: int,
-                     tz_name: str = None, offset_minutes: int = 0, child_ids=None) -> dict:
+                     tz_name: str = None, offset_minutes: int = 0, child_ids=None, lang: str = "en") -> dict:
     """alerts/checkins may span [start - days, end]; the earlier half is the comparison period."""
     start, end = as_utc(start), as_utc(end)
     prev_start = start - timedelta(days=days)
@@ -127,7 +131,7 @@ def wellbeing_report(alerts: list, checkins: list, names: dict, start, end, days
 
         report = {
             "child_id": cid,
-            "first_name": names.get(cid) or "Child",
+            "first_name": names.get(cid) or t(lang, "Child"),
             "alerts_total": len(cur),
             "previous_period_total": len(prev),
             "trend": tr,
@@ -144,45 +148,63 @@ def wellbeing_report(alerts: list, checkins: list, names: dict, start, end, days
             "checkins_answered": answered,
             "ok_signals": sum(1 for k in cks if k.get("response") == "ok"),
         }
-        report["summary"] = _summary_lines(report, days)
+        report["summary"] = _summary_lines(report, days, lang)
         out.append(report)
     return {"period": {"start": start.isoformat(), "end": end.isoformat(), "days": days},
             "children": out}
 
 
-def _summary_lines(r: dict, days: int) -> list:
+def _summary_lines(r: dict, days: int, lang: str = "en") -> list:
     name, n = r["first_name"], r["alerts_total"]
-    period = "this week" if days == 7 else f"in the last {days} days"
+    period = t(lang, "this week") if days == 7 else t(lang, "in the last {days} days", days=days)
     lines = []
     if n == 0:
-        lines.append(f"No harmful messages were detected for {name} {period}.")
+        lines.append(t(lang, "No harmful messages were detected for {name} {period}.", name=name, period=period))
     else:
         cats = Counter(r["by_category"])
-        lines.append(f"{name} received {n} flagged message{'s' if n != 1 else ''} {period}"
-                     + (f", mostly {_counts_phrase(cats, 2)}." if cats else "."))
+        if n == 1:
+            tmpl = ("{name} received 1 flagged message {period}, mostly {cats}." if cats else
+                    "{name} received 1 flagged message {period}.")
+        else:
+            tmpl = ("{name} received {n} flagged messages {period}, mostly {cats}." if cats else
+                    "{name} received {n} flagged messages {period}.")
+        kw = {"name": name, "period": period}
+        if n != 1:
+            kw["n"] = n
+        if cats:
+            kw["cats"] = _counts_phrase(cats, 2, lang)
+        lines.append(t(lang, tmpl, **kw))
         if r["by_severity"]["3"]:
             hi = r["by_severity"]["3"]
-            lines.append(f"{hi} {'was' if hi == 1 else 'were'} high risk "
-                         "(threats, sexual content, self-harm pressure or a sender who kept going).")
+            lines.append(t(lang, "1 was high risk (threats, sexual content, self-harm pressure or a "
+                                 "sender who kept going).") if hi == 1 else
+                         t(lang, "{n} were high risk (threats, sexual content, self-harm pressure or a "
+                                 "sender who kept going).", n=hi))
     if r["trend"] == "up":
-        lines.append(f"That is more than the period before ({r['previous_period_total']}).")
+        lines.append(t(lang, "That is more than the period before ({n}).", n=r["previous_period_total"]))
     elif r["trend"] == "down":
-        lines.append(f"That is fewer than the period before ({r['previous_period_total']}). A good sign.")
+        lines.append(t(lang, "That is fewer than the period before ({n}). A good sign.",
+                       n=r["previous_period_total"]))
     if r["repeat_senders"]:
-        lines.append(f"{r['repeat_senders']} sender{'s' if r['repeat_senders'] != 1 else ''} "
-                     "sent several harmful messages: worth a calm conversation.")
+        rs = r["repeat_senders"]
+        lines.append(t(lang, "1 sender sent several harmful messages: worth a calm conversation.") if rs == 1 else
+                     t(lang, "{n} senders sent several harmful messages: worth a calm conversation.", n=rs))
     if r["help_requests"]:
-        lines.append(f"{name} asked for help {r['help_requests']} time{'s' if r['help_requests'] != 1 else ''}.")
+        h = r["help_requests"]
+        lines.append(t(lang, "{name} asked for help 1 time.", name=name) if h == 1 else
+                     t(lang, "{name} asked for help {n} times.", name=name, n=h))
     if r["checkins_sent"]:
-        lines.append(f"{name} answered {r['checkins_answered']} of {r['checkins_sent']} check-ins.")
+        lines.append(t(lang, "{name} answered {answered} of {sent} check-ins.", name=name,
+                       answered=r["checkins_answered"], sent=r["checkins_sent"]))
     if n and r["false_positives"]:
-        lines.append(f"You marked {r['false_positives']} as a false alarm; that feedback helps improve the model.")
+        lines.append(t(lang, "You marked {n} as a false alarm; that feedback helps improve the model.",
+                       n=r["false_positives"]))
     return lines
 
 
 # ── per-sender trends ────────────────────────────────────────────────────────
 
-def sender_stats(alerts: list, now, names: dict = None, limit: int = 50) -> list:
+def sender_stats(alerts: list, now, names: dict = None, limit: int = 50, lang: str = "en") -> list:
     """Who keeps sending harmful messages. Trend = last 7 days vs the 7 before."""
     now = as_utc(now)
     week, two_weeks = now - timedelta(days=7), now - timedelta(days=14)
@@ -199,7 +221,7 @@ def sender_stats(alerts: list, now, names: dict = None, limit: int = 50) -> list
         out.append({
             "sender": items[-1].get("sender") or key,
             "child_id": cid,
-            "child_first_name": (names or {}).get(cid) or "Child",
+            "child_first_name": (names or {}).get(cid) or t(lang, "Child"),
             "alerts": len(items),
             "last_7_days": last7,
             "previous_7_days": prev7,

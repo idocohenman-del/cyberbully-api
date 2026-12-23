@@ -69,5 +69,44 @@ English stays the default and the fallback. Category keys, enum values (`state`,
 - **App todo:** send `language` (the phone/app locale, `he` or `en`) in `PUT /auth/fcm-token` at every token registration and whenever the user's language changes; send `Accept-Language` on all calls.
 - `protection` objects (members list, devices) add **`reason_codes`** next to `reasons` (same order): `not_reported`, `access_off`, `stale`, `listener_paused`, `battery_optimized`, `queue_backlog`; `/family/members` children add `protection_reason_codes`. Match on these instead of English text (e.g. `contains('listener')` breaks in Hebrew).
 
+## Error codes (night server5)
+Error bodies of the errors below add a stable machine **`code`** next to `detail`: `{"detail": "invite code not found", "code": "invite_not_found"}`. `detail` is unchanged (old apps keep matching its words); **new app code should switch on `code`**, which never changes and is never translated. Errors without a code (FastAPI's own 404/405/422 validation errors, a few others) are unchanged. 429s from the rate limiter and the per-account login lock also send a **`Retry-After`** header (seconds).
+
+| code | status | where | detail (unchanged) |
+|---|---|---|---|
+| `invalid_credentials` | 401 | POST /auth/login | invalid credentials |
+| `login_locked` | 429 | POST /auth/login (10 failed logins for this email in 15 min) | too many failed logins for this account, try again later |
+| `rate_limited` | 429 | any rate-limited route (login, register, join, help, test alert, ...) | too many requests, slow down |
+| `email_taken` | 409 | POST /auth/register | email already registered |
+| `invalid_role` | 400 | POST /auth/register | role must be 'guardian' or 'child' |
+| `invalid_refresh_token` | 401 | POST /auth/refresh | invalid refresh token |
+| `refresh_reused` | 401 | POST /auth/refresh (old token reused after the 60 s grace: all sessions ended) | refresh token already used or revoked, please sign in again |
+| `session_expired` | 401 | POST /auth/refresh | session expired, please sign in again |
+| `wrong_password` | 401 | PUT /auth/password, POST /auth/delete-account | current password is wrong / password is wrong |
+| `same_password` | 400 | PUT /auth/password | the new password must be different |
+| `invalid_token` | 401 | every authenticated route | invalid or expired token |
+| `session_revoked` | 401 | every authenticated route (password change / sign out everywhere) | session revoked, please sign in again |
+| `user_not_found` | 401 | every authenticated route (account deleted) | user not found |
+| `device_revoked` | 401 | child-phone routes with a device token | device token revoked, please sign in again |
+| `device_scope` | 403 | child-phone routes with a device token | this device token cannot do that |
+| `guardian_only` | 403 | guardian routes called by a child | guardians only / only guardians can create a family / only guardian accounts can join as a guardian |
+| `child_only` | 403 | child routes called by a guardian | children only / only child accounts can join a family / only child apps can send ... |
+| `owner_only` | 403 | guardian invite / removing another guardian | only the guardian who created the family ... / only the owner can remove another guardian |
+| `no_family` | 404 (400 on POST /family/registered-children) | guardian routes before POST /family/create | no family created yet |
+| `invite_not_found` | 404 | POST /family/join, POST /family/guardians/join | invite code not found / invite code not found or expired |
+| `profile_missing` | 403 | POST /family/join | Your guardian has to add your profile (name + ID) before you can join. |
+| `id_mismatch` | 403 | POST /family/join | Your ID number does not match any child registered by the guardian. ... |
+| `already_in_family` | 409 | POST /family/join (child in another family), POST /family/guardians/join | You are already linked to another family. ... / You already belong to another family. ... |
+| `already_owner` | 400 | POST /family/guardians/join with your own family's code | you already own this family |
+| `not_linked` | 400 (404 on GET /family/child-status) | child-phone routes (monitor, test alert, help, child-config...), GET /family/child-status | child is not linked to any family - use POST /family/join first / not linked to any family |
+| `child_not_in_family` | 404 | child_id of another family (check-ins, reports, remove child...) | child not found in your family |
+| `checkins_disabled` | 409 | POST /checkins | check-ins are switched off in the family settings |
+| `checkin_daily_limit` | 429 | POST /checkins | at most 5 check-ins per child per day |
+| `already_answered` | 409 | POST /checkins/{id}/reply | already answered |
+| `not_found` | 404 | one alert / check-in / device / session / registered child / guardian by id | ... not found |
+| `invalid_settings` | 422 | PUT /family/settings | readable reason |
+
+**App todo:** in `api_core.dart` read `code` from the error JSON into `ApiException.code`; in `child_onboarding.dart` / `friendly_errors.dart` switch on `code` first and keep the substring checks only as a fallback for older servers. Show "wait N minutes" from `Retry-After` on 429.
+
 ## Not done yet
 - Dart method stubs in `lib/services/api_service.dart` were NOT added (ran out of time). B: add them from this table.

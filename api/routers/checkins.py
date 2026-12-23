@@ -9,6 +9,7 @@ from datetime import timedelta
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from ..errors import ApiError
 from sqlalchemy.orm import Session
 
 from ..access import (audit, child_in_family, child_membership, children_names, family_settings,
@@ -69,7 +70,7 @@ def _notify_guardians(db: Session, family: Family, title, body: str = None, urge
 @router.get("/templates")
 def templates(current_user: User = Depends(get_current_user), lang: str = Depends(get_lang)):
     if current_user.role != "guardian":
-        raise HTTPException(403, "guardians only")
+        raise ApiError(403, "guardians only", "guardian_only")
     return [{"id": x["id"], "text": t(lang, x["text"])} for x in TEMPLATES]
 
 
@@ -79,7 +80,7 @@ def send_checkin(body: CheckInCreate, current_user: User = Depends(get_current_u
     family = require_family(db, current_user)
     child = child_in_family(db, family, body.child_id)
     if not family_settings(family)["checkins_enabled"]:
-        raise HTTPException(409, "check-ins are switched off in the family settings")
+        raise ApiError(409, "check-ins are switched off in the family settings", "checkins_disabled")
     # a template is stored in the sending guardian's language (the child reads that text)
     text = (body.message or "").strip() or t(lang, _TEMPLATE_TEXT.get(body.template_id or "", ""))
     if not text:
@@ -88,7 +89,7 @@ def send_checkin(body: CheckInCreate, current_user: User = Depends(get_current_u
     sent_today = (db.query(CheckIn).filter(CheckIn.child_id == child.id, CheckIn.initiator == "guardian",
                                            CheckIn.created_at >= since).count())
     if sent_today >= MAX_CHECKINS_PER_DAY:
-        raise HTTPException(429, f"at most {MAX_CHECKINS_PER_DAY} check-ins per child per day")
+        raise ApiError(429, f"at most {MAX_CHECKINS_PER_DAY} check-ins per child per day", "checkin_daily_limit")
 
     c = CheckIn(family_id=family.id, child_id=child.id, initiator="guardian",
                 guardian_id=current_user.id, message=text[:200])
@@ -127,7 +128,7 @@ def acknowledge(checkin_id: str, current_user: User = Depends(get_current_user),
     family = require_family(db, current_user)
     c = db.query(CheckIn).filter(CheckIn.id == checkin_id, CheckIn.family_id == family.id).first()
     if not c:
-        raise HTTPException(404, "check-in not found")
+        raise ApiError(404, "check-in not found", "not_found")
     if c.acknowledged_at is None:
         c.acknowledged_at, c.acknowledged_by = utcnow(), current_user.id
         audit(db, family.id, current_user, "checkin.ack", c.id)
@@ -177,9 +178,9 @@ def reply(checkin_id: str, body: CheckInReply, current_user: User = Depends(get_
     c = db.query(CheckIn).filter(CheckIn.id == checkin_id, CheckIn.child_id == current_user.id,
                                  CheckIn.initiator == "guardian").first()
     if not c:
-        raise HTTPException(404, "check-in not found")
+        raise ApiError(404, "check-in not found", "not_found")
     if c.response:
-        raise HTTPException(409, "already answered")
+        raise ApiError(409, "already answered", "already_answered")
     c.response, c.note, c.responded_at = body.response, (body.note or "").strip()[:140] or None, utcnow()
     first, response = current_user.first_name, body.response
     titles = {"ok": "{name} is OK", "talk": "{name} would like to talk", "help": "URGENT: {name} needs help"}

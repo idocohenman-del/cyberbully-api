@@ -4,7 +4,7 @@ import json
 import logging
 import os
 
-from fastapi import HTTPException
+from .errors import ApiError
 from sqlalchemy.orm import Session
 
 from .models import AuditLog, Family, FamilyGuardian, FamilyMember, User
@@ -18,7 +18,7 @@ RETENTION_DAYS = int(os.getenv("ALERT_RETENTION_DAYS", "30"))
 def family_of_guardian(db: Session, user: User):
     """The family this guardian owns or co-guards, or None. 403 for non-guardians."""
     if user.role != "guardian":
-        raise HTTPException(403, "guardians only")
+        raise ApiError(403, "guardians only", "guardian_only")
     fam = db.query(Family).filter(Family.guardian_id == user.id).first()
     if fam:
         return fam
@@ -29,7 +29,7 @@ def family_of_guardian(db: Session, user: User):
 def require_family(db: Session, user: User, missing_status: int = 404) -> Family:
     fam = family_of_guardian(db, user)
     if not fam:
-        raise HTTPException(missing_status, "no family created yet")
+        raise ApiError(missing_status, "no family created yet", "no_family")
     return fam
 
 
@@ -49,10 +49,10 @@ def guardians_of(db: Session, family: Family) -> list:
 
 def child_membership(db: Session, user: User, required: bool = True):
     if user.role != "child":
-        raise HTTPException(403, "children only")
+        raise ApiError(403, "children only", "child_only")
     m = db.query(FamilyMember).filter(FamilyMember.child_id == user.id).first()
     if not m and required:
-        raise HTTPException(400, "child is not linked to any family - use POST /family/join first")
+        raise ApiError(400, "child is not linked to any family - use POST /family/join first", "not_linked")
     return m
 
 
@@ -61,7 +61,7 @@ def child_in_family(db: Session, family: Family, child_id: str) -> User:
                                       FamilyMember.child_id == child_id).first()
     child = m and db.query(User).filter(User.id == child_id).first()
     if not child:
-        raise HTTPException(404, "child not found in your family")
+        raise ApiError(404, "child not found in your family", "child_not_in_family")
     return child
 
 

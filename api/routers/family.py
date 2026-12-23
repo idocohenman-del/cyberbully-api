@@ -2,6 +2,7 @@ import os
 import secrets
 import string
 from fastapi import APIRouter, Depends, HTTPException
+from ..errors import ApiError
 from sqlalchemy.orm import Session
 from ..access import audit, family_of_guardian, require_family
 from ..database import get_db
@@ -24,7 +25,7 @@ def create_family(
     db: Session = Depends(get_db),
 ):
     if current_user.role != "guardian":
-        raise HTTPException(403, "only guardians can create a family")
+        raise ApiError(403, "only guardians can create a family", "guardian_only")
 
     # Owner or co-guardian: return the family they already belong to.
     existing = family_of_guardian(db, current_user)
@@ -50,18 +51,18 @@ def join_family(
     db: Session = Depends(get_db),
 ):
     if current_user.role != "child":
-        raise HTTPException(403, "only child accounts can join a family")
+        raise ApiError(403, "only child accounts can join a family", "child_only")
 
     family = db.query(Family).filter(Family.invite_code == body.invite_code.strip().upper()).first()
     if not family:
-        raise HTTPException(404, "invite code not found")
+        raise ApiError(404, "invite code not found", "invite_not_found")
 
     # One family per child: otherwise alerts would go to whichever family was found first.
     other = db.query(FamilyMember).filter(FamilyMember.child_id == current_user.id,
                                           FamilyMember.family_id != family.id).first()
     if other:
-        raise HTTPException(409, "You are already linked to another family. "
-                                 "Ask that guardian to remove you first.")
+        raise ApiError(409, "You are already linked to another family. "
+                            "Ask that guardian to remove you first.", "already_in_family")
 
     already = db.query(FamilyMember).filter(
         FamilyMember.family_id == family.id,
@@ -76,17 +77,19 @@ def join_family(
             RegisteredChild.family_id == family.id
         ).all()
         if not registered:
-            raise HTTPException(
-                403, "Your guardian has to add your profile (name + ID) before you can join.")
+            raise ApiError(
+                403, "Your guardian has to add your profile (name + ID) before you can join.",
+                "profile_missing")
         if registered:
             child_id_number = current_user.id_number or ""
             match = next((r for r in registered
                           if r.id_number == child_id_number and not r.linked_child_id), None)
             if not match:
-                raise HTTPException(
+                raise ApiError(
                     403,
                     "Your ID number does not match any child registered by the guardian. "
-                    "Ask your guardian to add your profile first."
+                    "Ask your guardian to add your profile first.",
+                    "id_mismatch",
                 )
             match.linked_child_id = current_user.id
             db.commit()
@@ -146,7 +149,7 @@ def remove_child(
         FamilyMember.child_id == child_id,
     ).first()
     if not member:
-        raise HTTPException(404, "child not found in your family")
+        raise ApiError(404, "child not found in your family", "child_not_in_family")
 
     db.delete(member)
     from .devices import revoke_child_devices
@@ -166,11 +169,11 @@ def child_status(
     db: Session = Depends(get_db),
 ):
     if current_user.role != "child":
-        raise HTTPException(403, "children only")
+        raise ApiError(403, "children only", "child_only")
 
     member = db.query(FamilyMember).filter(FamilyMember.child_id == current_user.id).first()
     if not member:
-        raise HTTPException(404, "not linked to any family")
+        raise ApiError(404, "not linked to any family", "not_linked")
 
     return {"family_id": member.family_id, "linked": True}
 
@@ -234,7 +237,7 @@ def remove_registered_child(
         RegisteredChild.family_id == family.id,
     ).first()
     if not rc:
-        raise HTTPException(404, "registered child not found")
+        raise ApiError(404, "registered child not found", "not_found")
 
     db.delete(rc)
     audit(db, family.id, current_user, "registered_child.remove", rc_id)

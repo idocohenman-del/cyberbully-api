@@ -110,6 +110,9 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+from . import errors as _errors   # noqa: E402
+_errors.install(app)              # ApiError -> {"detail": ..., "code": ...}
+
 app.include_router(auth.router)
 app.include_router(classify.router)
 app.include_router(family.router)

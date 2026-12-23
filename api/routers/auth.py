@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 from fastapi import APIRouter, Depends, HTTPException
+from ..errors import ApiError
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
@@ -13,7 +14,7 @@ from ..i18n import header_lang, normalize
 from ..models import RefreshToken, User
 from ..schemas import (FCMTokenUpdate, LoginRequest, LogoutRequest, PasswordChangeRequest, RefreshRequest,
                        RegisterRequest, TokenResponse)
-from ..security import hit, id_hash, id_last3, is_limited, rate_limit
+from ..security import hit, id_hash, id_last3, is_limited, rate_limit, retry_after
 from ..timeutil import as_utc, iso, utcnow
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -69,9 +70,9 @@ def revoke_all_sessions(db: Session, user: User) -> None:
              dependencies=[Depends(rate_limit("register", 5, 600))])
 def register(body: RegisterRequest, db: Session = Depends(get_db)):
     if body.role not in ("guardian", "child"):
-        raise HTTPException(400, "role must be 'guardian' or 'child'")
+        raise ApiError(400, "role must be 'guardian' or 'child'", "invalid_role")
     if db.query(User).filter(func.lower(User.email) == body.email).first():
-        raise HTTPException(409, "email already registered")
+        raise ApiError(409, "email already registered", "email_taken")
 
     user = User(
         email=body.email,
@@ -96,15 +97,16 @@ def login(body: LoginRequest, db: Session = Depends(get_db), lang=Depends(header
     # a user who logs in correctly is never slowed down).
     email_key = body.email.strip().lower()
     if is_limited("login_fail", email_key, 10, 900):
-        raise HTTPException(429, "too many failed logins for this account, try again later")
+        raise ApiError(429, "too many failed logins for this account, try again later", "login_locked",
+                       headers={"Retry-After": str(retry_after("login_fail", email_key, 900))})
     user = db.query(User).filter(func.lower(User.email) == body.email.strip().lower()).first()
     if not user:
         burn_password_check(body.password)     # same timing as a wrong password
         hit("login_fail", email_key, 10, 900)
-        raise HTTPException(401, "invalid credentials")
+        raise ApiError(401, "invalid credentials", "invalid_credentials")
     if not verify_password(body.password, user.password_hash):
         hit("login_fail", email_key, 10, 900)
-        raise HTTPException(401, "invalid credentials")
+        raise ApiError(401, "invalid credentials", "invalid_credentials")
     if isinstance(lang, str) and lang != user.language:   # Accept-Language sent: pushes follow it
         user.language = lang
     return issue_session(db, user, body.device)
@@ -117,11 +119,11 @@ def refresh(body: RefreshRequest, db: Session = Depends(get_db)):
     Store the new refresh token; the old one stops working."""
     rt = db.query(RefreshToken).filter(RefreshToken.token_hash == hash_token(body.refresh_token)).first()
     if not rt:
-        raise HTTPException(401, "invalid refresh token")
+        raise ApiError(401, "invalid refresh token", "invalid_refresh_token")
     now = utcnow()
     user = db.query(User).filter(User.id == rt.user_id).first()
     if not user:
-        raise HTTPException(401, "invalid refresh token")
+        raise ApiError(401, "invalid refresh token", "invalid_refresh_token")
     if rt.revoked_at is None and as_utc(rt.expires_at) > now:
         # Atomic compare-and-set: only one request can flip an active token to rotated. A loser
         # (concurrent refresh, or a logout-all that committed first) re-reads and falls through
@@ -139,8 +141,8 @@ def refresh(body: RefreshRequest, db: Session = Depends(get_db)):
         if rt.rotated:
             revoke_all_sessions(db, user)
             db.commit()
-        raise HTTPException(401, "refresh token already used or revoked, please sign in again")
-    raise HTTPException(401, "session expired, please sign in again")
+        raise ApiError(401, "refresh token already used or revoked, please sign in again", "refresh_reused")
+    raise ApiError(401, "session expired, please sign in again", "session_expired")
 
 
 @router.post("/logout", status_code=200)
@@ -177,9 +179,9 @@ def change_password(body: PasswordChangeRequest, current_user: User = Depends(ge
     """Changes the password and ends every other session. Returns a fresh session for
     this device (store the new tokens)."""
     if not verify_password(body.current_password, current_user.password_hash):
-        raise HTTPException(401, "current password is wrong")
+        raise ApiError(401, "current password is wrong", "wrong_password")
     if body.new_password == body.current_password:
-        raise HTTPException(400, "the new password must be different")
+        raise ApiError(400, "the new password must be different", "same_password")
     current_user.password_hash = hash_password(body.new_password)
     revoke_all_sessions(db, current_user)
     db.flush()
@@ -203,7 +205,7 @@ def revoke_session(session_id: str, current_user: User = Depends(get_current_use
     r = db.query(RefreshToken).filter(RefreshToken.id == session_id,
                                       RefreshToken.user_id == current_user.id).first()
     if not r:
-        raise HTTPException(404, "session not found")
+        raise ApiError(404, "session not found", "not_found")
     if r.revoked_at is None:
         r.revoked_at = utcnow()
         db.commit()

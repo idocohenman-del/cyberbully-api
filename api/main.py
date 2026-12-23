@@ -45,7 +45,22 @@ _NEW_INDEXES = [
     ("ix_family_members_child_id", "family_members", "child_id"),
     ("ix_family_members_family_id", "family_members", "family_id"),
     ("ix_alerts_child_id", "alerts", "child_id"),
+    # Night server5: the hot queries. GET /alerts, digest, weekly, reports and insights all
+    # filter alerts on family_id + a time range; check-ins likewise, and per child for the
+    # daily limit / pending list; the protection-health job reads devices per child.
+    ("ix_alerts_family_ts", "alerts", "family_id, timestamp"),
+    ("ix_alerts_child_ts", "alerts", "child_id, timestamp"),
+    ("ix_checkins_family_created", "checkins", "family_id, created_at"),
+    ("ix_checkins_child_created", "checkins", "child_id, created_at"),
+    ("ix_device_tokens_child_id", "device_tokens", "child_id"),
 ]
+
+
+def index_statements(has_table) -> list:
+    """CREATE INDEX IF NOT EXISTS for every _NEW_INDEXES entry whose table exists.
+    Idempotent: safe on every start (tests/test_night5.py runs it twice)."""
+    return [f"CREATE INDEX IF NOT EXISTS {name} ON {table} ({cols})"
+            for name, table, cols in _NEW_INDEXES if has_table(table)]
 
 
 def _migrate_db():
@@ -59,9 +74,8 @@ def _migrate_db():
                 if col not in existing:
                     conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {col} {type_}"))
                     log.info("Migration: added column %s.%s", table, col)
-        for name, table, col in _NEW_INDEXES:
-            if inspector.has_table(table):
-                conn.execute(text(f"CREATE INDEX IF NOT EXISTS {name} ON {table} ({col})"))
+        for stmt in index_statements(inspector.has_table):
+            conn.execute(text(stmt))
         conn.commit()
 
     # Replace any ID numbers still stored in clear with their HMAC.

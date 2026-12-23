@@ -592,3 +592,83 @@ def test_body_limit_is_installed(client):
     r = client.post("/auth/login", content=b"{" + b" " * (bodylimit.MAX_BODY_BYTES + 10) + b"}",
                     headers={"content-type": "application/json"})
     assert r.status_code == 413 and r.json()["code"] == "payload_too_large"
+
+
+# ── 5. indexes for the hot queries ───────────────────────────────────────────
+
+import sqlite3  # noqa: E402
+
+from api import main as api_main  # noqa: E402
+
+HOT = {"ix_alerts_family_ts", "ix_alerts_child_ts", "ix_checkins_family_created",
+       "ix_checkins_child_created", "ix_device_tokens_child_id"}
+
+
+def _old_db():
+    """A database as an older server left it: the tables, the single-column indexes, none of the new ones."""
+    con = sqlite3.connect(":memory:")
+    con.executescript("""
+        CREATE TABLE alerts (id VARCHAR PRIMARY KEY, family_id VARCHAR, child_id VARCHAR, timestamp DATETIME,
+                             severity INTEGER);
+        CREATE INDEX ix_alerts_family_id ON alerts (family_id);
+        CREATE INDEX ix_alerts_timestamp ON alerts (timestamp);
+        CREATE TABLE checkins (id VARCHAR PRIMARY KEY, family_id VARCHAR, child_id VARCHAR, created_at DATETIME);
+        CREATE TABLE device_tokens (id VARCHAR PRIMARY KEY, child_id VARCHAR, family_id VARCHAR);
+        CREATE TABLE family_members (id VARCHAR PRIMARY KEY, family_id VARCHAR, child_id VARCHAR);
+    """)
+    return con
+
+
+def _tables(con):
+    return {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+
+
+def _indexes(con):
+    return {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='index'")}
+
+
+def test_index_migration_is_idempotent_and_adds_the_hot_indexes():
+    con = _old_db()
+    tables = _tables(con)
+    for _ in range(3):                     # every restart runs it again
+        for stmt in api_main.index_statements(lambda t: t in tables):
+            con.execute(stmt)
+    assert HOT <= _indexes(con)
+    cols = {r[2] for r in con.execute("PRAGMA index_info(ix_alerts_family_ts)")}
+    assert cols == {"family_id", "timestamp"}
+
+
+def test_index_migration_skips_missing_tables():
+    stmts = api_main.index_statements(lambda t: t == "alerts")
+    assert stmts and all(" ON alerts " in s for s in stmts)
+
+
+def test_hot_queries_use_the_new_indexes():
+    con = _old_db()
+    tables = _tables(con)
+    for stmt in api_main.index_statements(lambda t: t in tables):
+        con.execute(stmt)
+    plan = " ".join(str(r) for r in con.execute(
+        "EXPLAIN QUERY PLAN SELECT * FROM alerts WHERE family_id = ? AND timestamp >= ? AND timestamp < ?",
+        ("f", "2026-01-01", "2026-02-01")))
+    assert "ix_alerts_family_ts" in plan, plan
+    plan = " ".join(str(r) for r in con.execute(
+        "EXPLAIN QUERY PLAN SELECT * FROM checkins WHERE family_id = ? AND created_at >= ?", ("f", "2026-01-01")))
+    assert "ix_checkins_family_created" in plan, plan
+
+
+def test_startup_migration_twice_on_the_real_database():
+    """Real SQLAlchemy only (the fake has no SQL engine): _migrate_db() on the live test DB
+    twice, then the indexes are there."""
+    from conftest import HAVE_STACK
+    if not HAVE_STACK:
+        assert all(len(x) == 3 for x in api_main._NEW_INDEXES)
+        return
+    from sqlalchemy import inspect as sa_inspect
+    from api.database import Base, engine
+    Base.metadata.create_all(bind=engine)
+    api_main._migrate_db()
+    api_main._migrate_db()
+    names = {ix["name"] for t in ("alerts", "checkins", "device_tokens")
+             for ix in sa_inspect(engine).get_indexes(t)}
+    assert HOT <= names

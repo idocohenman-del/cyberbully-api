@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from ..errors import ApiError
 from sqlalchemy import func
 from sqlalchemy.orm import Session

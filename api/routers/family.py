@@ -1,7 +1,7 @@
 import os
 import secrets
 import string
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from ..errors import ApiError
 from sqlalchemy.orm import Session
 from ..access import audit, family_of_guardian, require_family

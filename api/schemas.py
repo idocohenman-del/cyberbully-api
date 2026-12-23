@@ -100,7 +100,7 @@ class RegisteredChildResponse(BaseModel):
 class AlertCreateRequest(BaseModel):
     """Old app versions. prob_bully / is_bullying are ignored: the server decides."""
     message_text: str = Field(max_length=2000)
-    source_app:   Optional[str] = None
+    source_app:   Optional[str] = Field(default=None, max_length=200)   # stored cut to 60, like /monitor
     prob_bully:   Optional[float] = None
     is_bullying:  Optional[bool] = None
 

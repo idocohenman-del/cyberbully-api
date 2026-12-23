@@ -105,6 +105,10 @@ Error bodies of the errors below add a stable machine **`code`** next to `detail
 | `already_answered` | 409 | POST /checkins/{id}/reply | already answered |
 | `not_found` | 404 | one alert / check-in / device / session / registered child / guardian by id | ... not found |
 | `invalid_settings` | 422 | PUT /family/settings | readable reason |
+| `too_many_children` | 409 | POST /family/registered-children (max 20 per family, `MAX_REGISTERED_CHILDREN`) | a family can register at most 20 children; remove one first |
+| `payload_too_large` | 413 | any request with a body over 1 MB (`MAX_BODY_BYTES`) | request body too large |
+| `model_unavailable` | 503 | POST /alerts/monitor(/batch), POST /classify | the model is not available right now, try again shortly (**changed**: used to include the server's model folder) |
+| `model_error` | 500 | POST /classify | Model error (**changed**: used to include the exception text) |
 
 **App todo:** in `api_core.dart` read `code` from the error JSON into `ApiException.code`; in `child_onboarding.dart` / `friendly_errors.dart` switch on `code` first and keep the substring checks only as a fallback for older servers. Show "wait N minutes" from `Retry-After` on 429.
 

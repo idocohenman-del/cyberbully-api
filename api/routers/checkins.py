@@ -142,9 +142,10 @@ def acknowledge(checkin_id: str, current_user: User = Depends(get_current_user),
 def pending(current_user: User = Depends(get_current_user), db: Session = Depends(get_db),
             lang: str = Depends(get_lang)):
     """Check-ins from a guardian this child has not answered yet (last 7 days)."""
-    child_membership(db, current_user)
-    rows = (db.query(CheckIn)
-            .filter(CheckIn.child_id == current_user.id, CheckIn.initiator == "guardian",
+    m = child_membership(db, current_user)
+    rows = (db.query(CheckIn)          # a former family's check-ins stay with that family
+            .filter(CheckIn.child_id == current_user.id, CheckIn.family_id == m.family_id,
+                    CheckIn.initiator == "guardian",
                     CheckIn.response.is_(None), CheckIn.created_at >= utcnow() - PENDING_WINDOW)
             .order_by(CheckIn.created_at.desc()).all())
     gids = list({c.guardian_id for c in rows if c.guardian_id})
@@ -156,9 +157,10 @@ def pending(current_user: User = Depends(get_current_user), db: Session = Depend
 @router.get("/mine")
 def my_signals(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     """The child's own recent signals and answers, with whether a guardian saw them."""
-    child_membership(db, current_user)
+    m = child_membership(db, current_user)
     rows = (db.query(CheckIn)
-            .filter(CheckIn.child_id == current_user.id, CheckIn.response.isnot(None),
+            .filter(CheckIn.child_id == current_user.id, CheckIn.family_id == m.family_id,
+                    CheckIn.response.isnot(None),
                     CheckIn.created_at >= utcnow() - PENDING_WINDOW)
             .order_by(CheckIn.created_at.desc()).limit(20).all())
     return [{"id": c.id, "initiator": c.initiator, "response": c.response,
@@ -176,6 +178,7 @@ def reply(checkin_id: str, body: CheckInReply, current_user: User = Depends(get_
           db: Session = Depends(get_db)):
     family = _child_family(db, current_user)
     c = db.query(CheckIn).filter(CheckIn.id == checkin_id, CheckIn.child_id == current_user.id,
+                                 CheckIn.family_id == family.id,      # not a former family's
                                  CheckIn.initiator == "guardian").first()
     if not c:
         raise ApiError(404, "check-in not found", "not_found")

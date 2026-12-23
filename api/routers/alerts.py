@@ -18,7 +18,7 @@ from datetime import timedelta
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from ..errors import ApiError
+from ..errors import ApiError, model_unavailable
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
@@ -137,7 +137,8 @@ def process_message(db: Session, child: User, text: str, source_app: str | None,
     try:
         result = classifier.classify(text)
     except FileNotFoundError as exc:
-        raise HTTPException(503, str(exc))
+        log.warning("monitor: model unavailable: %s", exc)
+        raise model_unavailable()
 
     verdict = apply_policy(result, settings)
     if not verdict["store"]:
@@ -320,7 +321,8 @@ def create_alert(body: AlertCreateRequest, current_user: User = Depends(get_curr
     """Kept for old app versions. Whatever they claim, the server re-classifies."""
     if current_user.role != "child":
         raise ApiError(403, "only child apps can send alerts", "child_only")
-    verdict = process_message(db, current_user, body.message_text, body.source_app, None)
+    app = (body.source_app or "").strip()[:60] or None
+    verdict = process_message(db, current_user, body.message_text, app, None)
     return {"alert_id": verdict.get("alert_id"), "status": "created" if verdict["flagged"] else "ignored"}
 
 

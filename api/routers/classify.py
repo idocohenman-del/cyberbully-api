@@ -1,9 +1,13 @@
-from fastapi import APIRouter, Depends, HTTPException
+import logging
+
+from fastapi import APIRouter, Depends
 
 from .. import classifier
+from ..errors import ApiError, model_unavailable
 from ..schemas import ClassifyRequest, ClassifyResponse
 from ..security import rate_limit
 
+log = logging.getLogger(__name__)
 router = APIRouter(prefix="/classify", tags=["classify"])
 
 
@@ -14,9 +18,11 @@ def classify_text(body: ClassifyRequest):
     try:
         r = classifier.classify(body.text)
     except FileNotFoundError as exc:
-        raise HTTPException(503, str(exc))
-    except Exception as exc:
-        raise HTTPException(500, f"Model error: {exc}")
+        log.warning("classify: model unavailable: %s", exc)
+        raise model_unavailable()
+    except Exception:
+        log.exception("classify: model error")      # the details stay in the log
+        raise ApiError(500, "Model error", "model_error")
 
     is_bully = bool(r["flagged"])
     return ClassifyResponse(

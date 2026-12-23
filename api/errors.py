@@ -25,8 +25,18 @@ CODES = {
     # check-ins
     "checkins_disabled", "checkin_daily_limit", "already_answered",
     # generic
-    "not_found", "invalid_settings",
+    "not_found", "invalid_settings", "too_many_children", "payload_too_large",
+    # model
+    "model_unavailable", "model_error",
 }
+
+# What the client sees when the model is down. The real reason (folder, repo, exception) is
+# only logged: it named server paths before.
+MODEL_UNAVAILABLE = "the model is not available right now, try again shortly"
+
+
+def model_unavailable() -> "ApiError":
+    return ApiError(503, MODEL_UNAVAILABLE, "model_unavailable")
 
 
 class ApiError(HTTPException):

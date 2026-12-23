@@ -73,6 +73,9 @@ class FastAPI(APIRouter):
             return fn
         return deco
 
+    def add_middleware(self, cls, **kw):     # the fake TestClient does not run middleware
+        self.middleware = getattr(self, "middleware", []) + [(cls, kw)]
+
     def add_exception_handler(self, exc_class, fn):
         self.exception_handlers[exc_class] = fn
 

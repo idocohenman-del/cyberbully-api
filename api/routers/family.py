@@ -14,6 +14,8 @@ from ..security import id_hash, id_last3, masked, rate_limit
 
 router = APIRouter(prefix="/family", tags=["family"])
 
+MAX_REGISTERED_CHILDREN = int(os.getenv("MAX_REGISTERED_CHILDREN", "20"))   # storage abuse guard
+
 
 def _gen_code(length: int = 8) -> str:
     return "".join(secrets.choice(string.ascii_uppercase + string.digits) for _ in range(length))
@@ -185,6 +187,9 @@ def add_registered_child(
     db: Session = Depends(get_db),
 ):
     family = require_family(db, current_user, missing_status=400)
+    if db.query(RegisteredChild).filter(RegisteredChild.family_id == family.id).count() >= MAX_REGISTERED_CHILDREN:
+        raise ApiError(409, f"a family can register at most {MAX_REGISTERED_CHILDREN} children; "
+                            "remove one first", "too_many_children")
 
     rc = RegisteredChild(
         family_id=family.id,

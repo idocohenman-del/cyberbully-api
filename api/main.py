@@ -113,7 +113,9 @@ app = FastAPI(
 )
 
 from . import errors as _errors   # noqa: E402
+from .bodylimit import BodySizeLimit  # noqa: E402
 _errors.install(app)              # ApiError -> {"detail": ..., "code": ...}
+app.add_middleware(BodySizeLimit)  # 413 for bodies over MAX_BODY_BYTES (1 MB)
 
 app.include_router(auth.router)
 app.include_router(classify.router)

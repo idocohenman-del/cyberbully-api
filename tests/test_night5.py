@@ -444,3 +444,151 @@ def test_weekly_job_runs_from_run_jobs_once(srv, monkeypatch):
     monkeypatch.setattr(jobs, "send_weekly_summaries", lambda db, now=None: called.append(1) or 0)
     jobs.run_jobs_once()
     assert called == [1]
+
+
+# ── 4. security / robustness pass ────────────────────────────────────────────
+
+import asyncio  # noqa: E402
+
+import api.classifier  # noqa: E402
+from api import bodylimit  # noqa: E402
+from api.models import CheckIn, DeviceToken, RegisteredChild  # noqa: E402
+from api.routers import classify, devices, reports  # noqa: E402
+from api.schemas import (AlertCreateRequest, CheckInReply, ClassifyRequest, HelpSignal,  # noqa: E402
+                         MonitorRequest)
+
+
+def test_model_errors_do_not_leak_server_details(srv):
+    f = family_with_child(srv)
+
+    def missing(text):
+        raise api.classifier.ModelUnavailable("No model: put the model in /var/data/models/secret-dir")
+
+    def broken(text):
+        raise RuntimeError("tensor shape mismatch at /app/api/predictor.py")
+    srv.classify_with(missing)
+    for s, d, c in (err(srv, alerts.monitor, f["k"], body=MonitorRequest(text="hi")),
+                    err(srv, classify.classify_text, body=ClassifyRequest(text="hi"))):
+        assert (s, c) == (503, "model_unavailable")
+        assert "/" not in d and "secret" not in d
+    srv.classify_with(broken)
+    assert err(srv, classify.classify_text, body=ClassifyRequest(text="hi")) == (500, "Model error", "model_error")
+
+
+def test_old_alert_route_bounds_source_app(srv):
+    from pydantic import ValidationError
+    f = family_with_child(srv)
+    srv.classify_with(lambda text: verdict("insult"))
+    with pytest.raises(ValidationError):
+        AlertCreateRequest(message_text="x", source_app="A" * 201)
+    srv.call(alerts.create_alert, f["k"], body=AlertCreateRequest(message_text="x", source_app="  " + "B" * 150))
+    assert srv.rows(Alert)[0].source_app == "B" * 60
+
+
+def test_child_checkins_are_scoped_to_the_current_family(srv):
+    a = family_with_child(srv, "a", child_id="123456789")
+    old = srv.call(checkins.send_checkin, a["g"], body=CheckInCreate(child_id=a["k_id"], message="from A"))["id"]
+    srv.call(checkins.help_signal, a["k"], body=HelpSignal(kind="ok"))
+    srv.call(family.remove_child, a["g"], child_id=a["k_id"])
+    # the same child joins family B
+    gb = register(srv, "b-guardian@example.com", "guardian", "222222222")
+    fb = srv.call(family.create_family, gb.access_token)
+    srv.call(family.add_registered_child, gb.access_token,
+             body=RegisteredChildRequest(first_name="Kid", last_name="User", id_number="123456789"))
+    srv.call(family.join_family, a["k"], body=FamilyJoinRequest(invite_code=fb.invite_code))
+    assert srv.call(checkins.pending, a["k"]) == []
+    assert srv.call(checkins.my_signals, a["k"]) == []
+    assert err(srv, checkins.reply, a["k"], checkin_id=old, body=CheckInReply(response="help"))[::2] == \
+        (404, "not_found")
+    assert srv.rows(CheckIn, CheckIn.id == old)[0].response is None
+
+
+def test_registered_children_capped_per_family(srv, monkeypatch):
+    monkeypatch.setattr(family, "MAX_REGISTERED_CHILDREN", 2)
+    g = register(srv, "cap@example.com", "guardian", "111111111")
+    srv.call(family.create_family, g.access_token)
+    for idn in ("100000001", "100000002"):
+        srv.call(family.add_registered_child, g.access_token,
+                 body=RegisteredChildRequest(first_name="K", last_name="U", id_number=idn))
+    s, d, c = err(srv, family.add_registered_child, g.access_token,
+                  body=RegisteredChildRequest(first_name="K", last_name="U", id_number="100000003"))
+    assert (s, c) == (409, "too_many_children")
+    assert srv.count(RegisteredChild) == 2
+
+
+def test_guardian_cannot_use_child_routes_and_vice_versa(srv):
+    f = family_with_child(srv)
+    for fn, kw in [(checkins.pending, {}), (checkins.my_signals, {}), (family.child_status, {}),
+                   (family_admin.child_config, {}), (checkins.help_signal, {"body": HelpSignal(kind="help")}),
+                   (alerts.monitor, {"body": MonitorRequest(text="x")}), (alerts.test_alert, {}),
+                   (devices.register_device, {"body": devices.DeviceRegister()})]:
+        assert err(srv, fn, f["g"], **kw)[0] == 403, fn.__name__
+    for fn in (family_admin.list_guardians, family_admin.rotate_invite, family_admin.invite_guardian,
+               devices.list_devices, reports.insights, checkins.list_checkins):
+        assert err(srv, fn, f["k"])[::2] == (403, "guardian_only"), fn.__name__
+    assert srv.call(family.list_registered_children, f["g"])          # guardian: fine
+    assert err(srv, family.list_registered_children, f["k"])[2] == "guardian_only"
+
+
+def test_other_family_cannot_open_alert_coach_insights_or_devices(srv):
+    a = family_with_child(srv, "a", child_id="123456789", fcm="a-device")
+    b = family_with_child(srv, "b", child_id="987654321", fcm="b-device")
+    srv.classify_with(lambda text: verdict("insult"))
+    alert_id = monitor(srv, a["k"], "family A text")["alert_id"]
+    for fn in (alerts.get_alert, alerts.coach, alerts.explain):
+        assert err(srv, fn, b["g"], alert_id=alert_id)[::2] == (404, "not_found"), fn.__name__
+    assert err(srv, reports.insights, b["g"], child_id=a["k_id"])[0] == 404
+    dev = srv.call(devices.register_device, a["k"], body=devices.DeviceRegister(name="Pixel"))
+    assert err(srv, devices.revoke_device, b["g"], device_id=dev["device_id"])[0] == 404
+    assert srv.rows(DeviceToken, DeviceToken.id == dev["device_id"])[0].revoked_at is None
+    assert srv.call(devices.list_devices, b["g"]) == []
+
+
+def _asgi(mw, headers, chunks):
+    """Run the middleware once. Returns (sent messages, what the app received)."""
+    sent, got = [], []
+
+    async def app(scope, receive, send):
+        while True:
+            msg = await receive()
+            got.append(msg)
+            if msg["type"] == "http.disconnect" or not msg.get("more_body"):
+                break
+        await send({"type": "http.response.start", "status": 200, "headers": []})
+        await send({"type": "http.response.body", "body": b"{}"})
+    queue = [{"type": "http.request", "body": c, "more_body": i < len(chunks) - 1} for i, c in enumerate(chunks)]
+
+    async def receive():
+        return queue.pop(0)
+
+    async def send(msg):
+        sent.append(msg)
+    asyncio.run(bodylimit.BodySizeLimit(app, max_bytes=mw)(
+        {"type": "http", "headers": headers}, receive, send))
+    return sent, got
+
+
+def test_body_limit_rejects_large_content_length():
+    sent, got = _asgi(100, [(b"content-length", b"101")], [b"x" * 101])
+    assert sent[0]["status"] == 413 and got == []
+    import json as _json
+    assert _json.loads(sent[1]["body"]) == {"detail": "request body too large", "code": "payload_too_large"}
+
+
+def test_body_limit_lets_normal_bodies_through_and_cuts_chunked_floods():
+    sent, got = _asgi(100, [(b"content-length", b"100")], [b"x" * 100])
+    assert sent[0]["status"] == 200 and got[0]["body"] == b"x" * 100
+    sent, got = _asgi(100, [], [b"x" * 60, b"x" * 60])          # chunked, no length
+    assert got[-1] == {"type": "http.disconnect"}
+    assert bodylimit.MAX_BODY_BYTES >= 600_000                  # a full monitor batch still fits
+
+
+def test_body_limit_is_installed(client):
+    from conftest import HAVE_STACK
+    from api.main import app
+    if not HAVE_STACK:
+        assert any(cls is bodylimit.BodySizeLimit for cls, _ in app.middleware)
+        return
+    r = client.post("/auth/login", content=b"{" + b" " * (bodylimit.MAX_BODY_BYTES + 10) + b"}",
+                    headers={"content-type": "application/json"})
+    assert r.status_code == 413 and r.json()["code"] == "payload_too_large"

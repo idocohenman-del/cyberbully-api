@@ -61,11 +61,16 @@ def _get_app():
         return None
 
 
-def send_push(token: str, title: str, body: str, data: dict | None = None) -> None:
+SENT, UNREGISTERED, FAILED, DISABLED = "sent", "unregistered", "failed", "disabled"
+
+
+def send_push(token: str, title: str, body: str, data: dict | None = None) -> str:
     """`data` (optional, strings only, never message text) lets the app open the right
-    screen when the notification is tapped, e.g. {"type": "alert", "alert_id": "..."}."""
+    screen when the notification is tapped, e.g. {"type": "alert", "alert_id": "..."}.
+    Returns SENT, UNREGISTERED (the app was removed / the token is dead: callers forget
+    it), FAILED or DISABLED (no FCM credentials)."""
     if not _get_app():
-        return
+        return DISABLED
     try:
         from firebase_admin import messaging
         # visibility=private: on a locked screen Android shows only "CyberBully Guard"
@@ -82,5 +87,21 @@ def send_push(token: str, title: str, body: str, data: dict | None = None) -> No
             data={str(k): str(v) for k, v in (data or {}).items() if v is not None} or None,
         )
         messaging.send(msg)
+        return SENT
     except Exception as exc:
+        if _is_dead_token(exc):
+            logger.info("FCM token no longer registered: dropping it")
+            return UNREGISTERED
         logger.warning("FCM send failed: %s", exc)
+        return FAILED
+
+
+def _is_dead_token(exc) -> bool:
+    """Firebase says this token will never work again (app uninstalled, token rotated)."""
+    try:
+        from firebase_admin import messaging
+    except Exception:
+        return False
+    dead = tuple(c for c in (getattr(messaging, "UnregisteredError", None),
+                             getattr(messaging, "SenderIdMismatchError", None)) if isinstance(c, type))
+    return bool(dead) and isinstance(exc, dead)

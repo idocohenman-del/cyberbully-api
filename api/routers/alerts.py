@@ -86,9 +86,12 @@ def push_to_guardians(db: Session, family: Family, title, body: str = None, data
                 texts[lang] = render(lang)
             g_title, g_body = texts[lang]
             if data:
-                send_push(g.fcm_token, g_title, g_body, data=data)
+                r = send_push(g.fcm_token, g_title, g_body, data=data)
             else:
-                send_push(g.fcm_token, g_title, g_body)
+                r = send_push(g.fcm_token, g_title, g_body)
+            if r == "unregistered":         # dead token: forget it, and it was not delivered
+                g.fcm_token = None
+                continue
             sent += 1
     return sent
 

@@ -62,9 +62,12 @@ def _notify_guardians(db: Session, family: Family, title, body: str = None, urge
             if lang not in texts:
                 texts[lang] = render(lang)
             if data:
-                send_push(g.fcm_token, *texts[lang], data=data)
+                r = send_push(g.fcm_token, *texts[lang], data=data)
             else:
-                send_push(g.fcm_token, *texts[lang])
+                r = send_push(g.fcm_token, *texts[lang])
+            if r == "unregistered":         # dead token: forget it; "notified 0" tells the child to call
+                g.fcm_token = None
+                continue
             sent += 1
     return sent
 
@@ -103,11 +106,13 @@ def send_checkin(body: CheckInCreate, current_user: User = Depends(get_current_u
     pushed = False
     if child.fcm_token:
         c_lang = user_lang(child)          # the child's phone language
-        send_push(child.fcm_token,
-                  t(c_lang, "{name} checked in", name=current_user.first_name or t(c_lang, "Your guardian")),
-                  t(c_lang, "Tap to reply"),
-                  data={"type": "checkin", "checkin_id": c.id})      # the child app opens the reply
-        pushed = True
+        r = send_push(child.fcm_token,
+                      t(c_lang, "{name} checked in", name=current_user.first_name or t(c_lang, "Your guardian")),
+                      t(c_lang, "Tap to reply"),
+                      data={"type": "checkin", "checkin_id": c.id})      # the child app opens the reply
+        pushed = r != "unregistered"
+        if not pushed:
+            child.fcm_token = None
     db.commit()
     return _out(c) | {"pushed": pushed}
 

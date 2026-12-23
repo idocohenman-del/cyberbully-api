@@ -735,3 +735,61 @@ def test_checkin_and_help_pushes_carry_ids_only_data(srv, monkeypatch):
     assert got[-1][3] == {"type": "help", "checkin_id": h["id"], "child_id": f["k_id"]}
     for tok, title, body, data in got:
         assert not any(w in f"{title} {body} {data}" for w in ("private", "secret"))
+
+
+def test_fcm_send_push_reports_dead_tokens(monkeypatch):
+    import sys
+    import types
+    from api import fcm
+
+    class UnregisteredError(Exception):
+        pass
+
+    class Boom(Exception):
+        pass
+    sent = []
+    messaging = types.SimpleNamespace(
+        UnregisteredError=UnregisteredError, SenderIdMismatchError=None,
+        AndroidConfig=lambda **kw: kw, AndroidNotification=lambda **kw: kw,
+        Notification=lambda **kw: kw, Message=lambda **kw: kw, send=lambda msg: sent.append(msg))
+    pkg = types.ModuleType("firebase_admin")
+    pkg.messaging = messaging
+    monkeypatch.setitem(sys.modules, "firebase_admin", pkg)
+    monkeypatch.setitem(sys.modules, "firebase_admin.messaging", messaging)
+    monkeypatch.setattr(fcm, "_get_app", lambda: object())
+    assert fcm.send_push("tok", "t", "b", data={"type": "weekly"}) == fcm.SENT
+    assert sent[0]["data"] == {"type": "weekly"}
+
+    def dead(msg):
+        raise UnregisteredError("gone")
+    monkeypatch.setattr(messaging, "send", dead)
+    assert fcm.send_push("tok", "t", "b") == fcm.UNREGISTERED
+
+    def other(msg):
+        raise Boom("quota")
+    monkeypatch.setattr(messaging, "send", other)
+    assert fcm.send_push("tok", "t", "b") == fcm.FAILED
+    monkeypatch.setattr(fcm, "_get_app", lambda: None)
+    assert fcm.send_push("tok", "t", "b") == fcm.DISABLED
+
+
+def test_dead_guardian_token_is_dropped_and_not_counted(srv, monkeypatch):
+    import api.routers.alerts as alerts_mod
+    import api.routers.checkins as checkins_mod
+    from api.schemas import HelpSignal
+    f = family_with_child(srv, fcm="dead-phone")
+    srv.call(auth.update_fcm_token, f["g"], body=FCMTokenUpdate(fcm_token="dead-phone"))
+    calls = []
+
+    def fake(tok, title, body, data=None):
+        calls.append(tok)
+        return "unregistered" if tok == "dead-phone" else "sent"
+    monkeypatch.setattr(checkins_mod, "send_push", fake)
+    monkeypatch.setattr(alerts_mod, "send_push", fake)
+    out = srv.call(checkins.help_signal, f["k"], body=HelpSignal(kind="help"))
+    assert out["notified_guardians"] == 0          # the child app then says "call your guardian"
+    assert {u.id: u.fcm_token for u in srv.rows(User)}[f["g_id"]] is None
+    srv.classify_with(lambda text: verdict("threat", severity=3))
+    monitor(srv, f["k"], "x")
+    assert calls == ["dead-phone"]                 # never tried again
+    assert srv.rows(Alert)[0].pushed is False

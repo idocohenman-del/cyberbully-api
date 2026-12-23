@@ -109,6 +109,12 @@ With Docker: `docker build -t cyberbully-api . && docker run -p 8000:8000 --env-
 | `DATABASE_URL` | `sqlite:///./cyberbully.db` | SQLAlchemy URL |
 | `TOKEN_TTL_HOURS` | `24` | JWT lifetime |
 | `MODEL_DRIVE_URL` | – | Old Google Drive download (start.sh), for the v1 model only |
+| `MAX_BODY_BYTES` | `1048576` | Requests with a bigger body get 413 `payload_too_large` |
+| `MAX_REGISTERED_CHILDREN` | `20` | Children a family can pre-register |
+
+Daily check-up: the server logs one line at startup and once a day, counts only:
+`ops: disk_used_pct=NN db_bytes=N model_dir=<name> users=N alerts_30d=N` (search the Render logs for `ops:`).
+Errors carry a machine `code` next to `detail`; see docs/API_CHANGES.md "Error codes".
 
 ---
 

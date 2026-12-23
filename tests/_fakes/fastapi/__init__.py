@@ -65,6 +65,19 @@ class FastAPI(APIRouter):
         super().__init__()
         self.title, self.version, self.router = title, version, self
         self.router.lifespan_context = lifespan
+        self.exception_handlers = {}
+
+    def exception_handler(self, exc_class):
+        def deco(fn):
+            self.exception_handlers[exc_class] = fn
+            return fn
+        return deco
+
+    def add_middleware(self, cls, **kw):     # the fake TestClient does not run middleware
+        self.middleware = getattr(self, "middleware", []) + [(cls, kw)]
+
+    def add_exception_handler(self, exc_class, fn):
+        self.exception_handlers[exc_class] = fn
 
     def include_router(self, router, prefix=""):
         self.routes.extend(router.routes)

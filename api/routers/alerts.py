@@ -18,6 +18,7 @@ from datetime import timedelta
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from ..errors import ApiError, model_unavailable
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
@@ -85,9 +86,12 @@ def push_to_guardians(db: Session, family: Family, title, body: str = None, data
                 texts[lang] = render(lang)
             g_title, g_body = texts[lang]
             if data:
-                send_push(g.fcm_token, g_title, g_body, data=data)
+                r = send_push(g.fcm_token, g_title, g_body, data=data)
             else:
-                send_push(g.fcm_token, g_title, g_body)
+                r = send_push(g.fcm_token, g_title, g_body)
+            if r == "unregistered":         # dead token: forget it, and it was not delivered
+                g.fcm_token = None
+                continue
             sent += 1
     return sent
 
@@ -136,7 +140,8 @@ def process_message(db: Session, child: User, text: str, source_app: str | None,
     try:
         result = classifier.classify(text)
     except FileNotFoundError as exc:
-        raise HTTPException(503, str(exc))
+        log.warning("monitor: model unavailable: %s", exc)
+        raise model_unavailable()
 
     verdict = apply_policy(result, settings)
     if not verdict["store"]:
@@ -199,7 +204,7 @@ def process_message(db: Session, child: User, text: str, source_app: str | None,
 def monitor(body: MonitorRequest, current_user: User = Depends(child_device_auth("monitor")),
             db: Session = Depends(get_db)):
     if current_user.role != "child":
-        raise HTTPException(403, "only child apps can send messages")
+        raise ApiError(403, "only child apps can send messages", "child_only")
     return process_message(db, current_user, body.text, body.source_app, body.sender)
 
 
@@ -228,7 +233,7 @@ def monitor_batch(body: MonitorBatchRequest, current_user: User = Depends(child_
     `incomplete: true`; the phone keeps the rest and retries them. A resent client_id
     returns the earlier verdict instead of storing a duplicate."""
     if current_user.role != "child":
-        raise HTTPException(403, "only child apps can send messages")
+        raise ApiError(403, "only child apps can send messages", "child_only")
     child_membership(db, current_user)           # 400 "not linked" before any work
     results, now = [], utcnow()
     for item in body.items:
@@ -276,7 +281,7 @@ def test_alert(current_user: User = Depends(child_device_auth("monitor")), db: S
     summaries, reports, repeat counts, push cooldowns and retraining feedback. Only the
     newest test alert of a child is kept."""
     if current_user.role != "child":
-        raise HTTPException(403, "only child apps can send a test")
+        raise ApiError(403, "only child apps can send a test", "child_only")
     member = child_membership(db, current_user)
     family = db.query(Family).filter(Family.id == member.family_id).first()
     model_ok, model_flagged = True, False
@@ -318,8 +323,9 @@ def create_alert(body: AlertCreateRequest, current_user: User = Depends(get_curr
                  db: Session = Depends(get_db)):
     """Kept for old app versions. Whatever they claim, the server re-classifies."""
     if current_user.role != "child":
-        raise HTTPException(403, "only child apps can send alerts")
-    verdict = process_message(db, current_user, body.message_text, body.source_app, None)
+        raise ApiError(403, "only child apps can send alerts", "child_only")
+    app = (body.source_app or "").strip()[:60] or None
+    verdict = process_message(db, current_user, body.message_text, app, None)
     return {"alert_id": verdict.get("alert_id"), "status": "created" if verdict["flagged"] else "ignored"}
 
 
@@ -345,7 +351,7 @@ def _family_alert(db: Session, user: User, alert_id: str) -> tuple:
     family = _guardian_family(db, user)
     alert = family and db.query(Alert).filter(Alert.id == alert_id, Alert.family_id == family.id).first()
     if not alert:
-        raise HTTPException(404, "alert not found")
+        raise ApiError(404, "alert not found", "not_found")
     return family, alert
 
 
@@ -412,6 +418,8 @@ def get_digest(hours: int = Query(24, ge=1, le=168),
     since = utcnow() - timedelta(hours=hours)
     rows = (db.query(Alert).filter(Alert.family_id == family.id, Alert.timestamp >= since,
                                    real_alerts()).all())
+    # BUG-DIG-1: false alarms are left out, as in the daily push (the card and the push agree)
+    rows = [a for a in rows if (a.status or "") != "false_positive"]
     digest = build_digest([_plain(a) for a in rows], children_names(db, family), lang=lang)
     return digest | {"since": since.isoformat(), "hours": hours}
 

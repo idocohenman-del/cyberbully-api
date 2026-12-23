@@ -393,11 +393,11 @@ def test_utc_offset_alone_drives_quiet_hours(srv):
     assert monitor(srv, a["k"], "x")["notified"] == "deferred"
 
 
-def test_in_app_digest_and_push_digest_disagree_on_false_positives(srv):
-    """Documents BUG-DIG-1 (low): the daily push leaves out alerts marked false_positive, the
-    in-app GET /alerts/digest card counts them."""
+def test_in_app_digest_and_push_digest_agree_on_false_positives(srv):
+    """BUG-DIG-1 (fixed in night server5): the daily push leaves out alerts marked
+    false_positive, and so does the in-app GET /alerts/digest card."""
     a = family_with_child(srv)
     srv.classify_with(INSULT)
     aid = monitor(srv, a["k"], "x")["alert_id"]
     srv.call(alerts.set_status, a["g"], alert_id=aid, body=AlertStatusUpdate(status="false_positive"))
-    assert srv.call(alerts.get_digest, a["g"])["total"] == 1          # push job would say 0
+    assert srv.call(alerts.get_digest, a["g"])["total"] == 0          # same as the push job

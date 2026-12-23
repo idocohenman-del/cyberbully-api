@@ -5,7 +5,8 @@ import os
 import time
 from collections import defaultdict, deque
 
-from fastapi import HTTPException, Request
+from fastapi import Request
+from .errors import ApiError
 
 # ── Israeli ID numbers ────────────────────────────────────────────────────────
 # Stored as an HMAC so they can still be matched (guardian registers a child,
@@ -80,10 +81,24 @@ def hit(bucket: str, key: str, limit: int, per_seconds: int) -> bool:
     return True
 
 
+def retry_after(bucket: str, key: str, per_seconds: int) -> int:
+    """Whole seconds until the oldest hit of (bucket, key) leaves the window (>= 1)."""
+    q = _hits.get((bucket, key))
+    if not q:
+        return 1
+    return max(1, int(per_seconds - (time.monotonic() - q[0])) + 1)
+
+
+def reset(bucket: str, key: str) -> None:
+    """Forget the hits of (bucket, key), e.g. failed logins after a correct one."""
+    _hits.pop((bucket, key), None)
+
+
 def rate_limit(bucket: str, limit: int, per_seconds: int):
     def dep(request: Request):
         ip = client_ip(request.headers.get("x-forwarded-for"),
                        request.client.host if request.client else "?", TRUSTED_PROXY_HOPS)
         if not hit(bucket, ip, limit, per_seconds):
-            raise HTTPException(429, "too many requests, slow down")
+            raise ApiError(429, "too many requests, slow down", "rate_limited",
+                           headers={"Retry-After": str(retry_after(bucket, ip, per_seconds))})
     return dep

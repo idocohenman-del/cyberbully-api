@@ -11,6 +11,7 @@ See api/devices.py for the token design. Nothing here stores or returns message 
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request
+from ..errors import ApiError
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -202,7 +203,7 @@ def revoke_device(device_id: str, current_user: User = Depends(get_current_user)
     dev = db.query(DeviceToken).filter(DeviceToken.id == device_id, DeviceToken.family_id == family.id,
                                        DeviceToken.revoked_at.is_(None)).first()
     if not dev:
-        raise HTTPException(404, "device not found")
+        raise ApiError(404, "device not found", "not_found")
     dev.revoked_at, dev.revoked_by = utcnow(), "guardian"
     audit(db, family.id, current_user, "device.revoke", dev.id)
     db.commit()

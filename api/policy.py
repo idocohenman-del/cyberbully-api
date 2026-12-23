@@ -11,7 +11,7 @@ Safety rules that no setting can switch off:
 """
 import os
 import re
-from datetime import datetime, time
+from datetime import datetime, time, timedelta
 
 from .predictor import BASE_SEVERITY, CATEGORIES
 from .timeutil import local_time
@@ -50,6 +50,10 @@ def default_settings(server_retention_days: int = 30) -> dict:
         "catchup_push":   True,
         # Round 3: tell guardians when a child's phone stops protecting (access off / silent).
         "health_alerts":  True,
+        # Night server5: one push a week ("This week: N alerts (M high risk)") on weekly_day
+        # (0 = Monday ... 6 = Sunday) at digest_hour local time. Opt-in.
+        "weekly_summary": False,
+        "weekly_day":     6,
     }
 
 
@@ -155,9 +159,18 @@ def normalize_settings(raw, server_retention_days: int = 30, base: dict = None) 
             raise SettingsError("school_hours must be an object")
         out["school_hours"] = _clean_school_hours({**out["school_hours"], **sh}, strict=True)
 
-    for key in ("catchup_push", "health_alerts"):
+    for key in ("catchup_push", "health_alerts", "weekly_summary"):
         if key in raw:
             out[key] = bool(raw[key])
+
+    if "weekly_day" in raw:
+        d = raw["weekly_day"]
+        if not isinstance(d, int) or isinstance(d, bool) or not 0 <= d <= 6:
+            raise SettingsError("weekly_day must be a whole number 0-6 (0 = Monday, 6 = Sunday)")
+        out["weekly_day"] = d
+    if not isinstance(out.get("weekly_day"), int) or isinstance(out["weekly_day"], bool) \
+            or not 0 <= out["weekly_day"] <= 6:
+        out["weekly_day"] = 6          # stored junk: back to Sunday
 
     # "Urgent only" without a summary would hide medium alerts until the guardian opens the app.
     if out["push_mode"] == "urgent_only":
@@ -294,6 +307,40 @@ def catchup_due(now_utc: datetime, settings: dict) -> bool:
     (that relies on the daily summary) and nothing is holding pushes at this moment."""
     return (bool(settings.get("catchup_push", True)) and settings.get("push_mode") != "urgent_only"
             and hold_reason(now_utc, settings) is None)
+
+
+WEEKLY_GRACE_HOURS = 36   # quiet hours / a sleeping server may push the weekly summary this late
+
+
+def weekly_moment(now_utc: datetime, settings: dict) -> datetime:
+    """This week's summary time: the latest weekly_day at digest_hour:00 local time that is
+    not after now (aware, in the family's zone)."""
+    tz, off = settings.get("timezone"), settings.get("utc_offset_minutes", 0)
+    now_local = local_time(now_utc, tz, off)
+    back = (now_local.weekday() - int(settings.get("weekly_day", 6))) % 7
+    day = (now_local - timedelta(days=back)).date()
+    hour = int(settings.get("digest_hour", 19))
+
+    def at(d):
+        # a ZoneInfo gives that day's own offset (DST); a fixed offset is the same every day
+        return datetime(d.year, d.month, d.day, hour, tzinfo=now_local.tzinfo)
+    moment = at(day)
+    if moment > now_local:
+        moment = at(day - timedelta(days=7))
+    return moment
+
+
+def weekly_due(now_utc: datetime, settings: dict, last_weekly_at) -> bool:
+    """The weekly summary may go out now: it is switched on, this week's moment has come
+    (within WEEKLY_GRACE_HOURS), it was not sent since, and no quiet/school hours hold pushes."""
+    if not settings.get("weekly_summary"):
+        return False
+    moment = weekly_moment(now_utc, settings)
+    if now_utc - moment > timedelta(hours=WEEKLY_GRACE_HOURS):
+        return False
+    if last_weekly_at is not None and last_weekly_at >= moment:
+        return False
+    return hold_reason(now_utc, settings) is None
 
 
 def digest_due(now_utc: datetime, settings: dict, last_digest_at) -> bool:

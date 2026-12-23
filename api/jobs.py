@@ -17,7 +17,7 @@ from .access import children_names, family_settings
 from .devices import health_push, protection_state
 from .i18n import t
 from .models import Alert, DeviceToken, Family, User, real_alerts
-from .policy import catchup_due, digest_due, hold_reason
+from .policy import catchup_due, digest_due, hold_reason, weekly_due
 from .reports import build_digest
 from .timeutil import as_utc, utcnow
 
@@ -150,12 +150,59 @@ def send_health_alerts(db: Session, now=None) -> int:
     return sent
 
 
+WEEK = timedelta(days=7)
+
+
+def weekly_push_text(lang, total: int, high: int) -> tuple:
+    """(title, body) of the weekly summary push. Counts only, never names or text."""
+    if total == 0:
+        body = t(lang, "This week: no alerts — tap for the summary")
+    elif high == 0:
+        body = (t(lang, "This week: 1 alert — tap for the summary") if total == 1 else
+                t(lang, "This week: {n} alerts — tap for the summary", n=total))
+    elif total == 1:
+        body = t(lang, "This week: 1 alert (high risk) — tap for the summary")
+    else:
+        body = t(lang, "This week: {n} alerts ({m} high risk) — tap for the summary", n=total, m=high)
+    return t(lang, "Weekly summary"), body
+
+
+def send_weekly_summaries(db: Session, now=None) -> int:
+    """Night server5. Families that switched on `weekly_summary` get one push a week on
+    `weekly_day` at `digest_hour` (their local time): the last 7 days' alert count and how
+    many were high risk. Sent even for a quiet week (reassurance; the family opted in).
+    Held while quiet/school hours hold pushes (it goes out after them, within 36 h).
+    data = {"type": "weekly"}: the app opens the weekly report. Returns families pushed."""
+    from .routers.alerts import push_to_guardians
+    now = as_utc(now) or utcnow()
+    sent = 0
+    for fam in db.query(Family).filter(Family.settings.isnot(None)).all():
+        s = family_settings(fam)
+        if not weekly_due(now, s, as_utc(fam.last_weekly_at)):
+            continue
+        rows = (db.query(Alert).filter(Alert.family_id == fam.id, Alert.timestamp >= now - WEEK,
+                                       Alert.timestamp < now, real_alerts()).all())
+        rows = [a for a in rows if (a.status or "") != "false_positive"]
+        total, high = len(rows), sum(1 for a in rows if (a.severity or 0) >= 3)
+        fam.last_weekly_at = now        # once per week even if no guardian has a device yet
+        if push_to_guardians(db, fam, lambda lang, n=total, m=high: weekly_push_text(lang, n, m),
+                             data={"type": "weekly"}):
+            sent += 1
+    db.commit()
+    if sent:
+        log.info("weekly: sent to %d families", sent)
+    return sent
+
+
 def run_jobs_once() -> None:
     from .database import SessionLocal
+    from .ops import maybe_log_ops
     from .retention import purge_expired
     db = SessionLocal()
     try:
+        maybe_log_ops(db)      # once a day: disk / db size / counts (never raises)
         send_due_digests(db)
+        send_weekly_summaries(db)
         send_catchups(db)
         send_health_alerts(db)
         purge_expired(db)

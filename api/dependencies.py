@@ -1,4 +1,5 @@
-from fastapi import Depends, HTTPException, Request, status
+from fastapi import Depends, Request, status
+from .errors import ApiError
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 from jose import JWTError
@@ -18,16 +19,16 @@ def get_current_user(
         user_id: str = payload["sub"]
         token_version = int(payload.get("tv", 0))
     except (JWTError, KeyError, TypeError, ValueError):
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "invalid or expired token")
+        raise ApiError(status.HTTP_401_UNAUTHORIZED, "invalid or expired token", "invalid_token")
     if payload.get("typ", "access") != "access":
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "invalid or expired token")
+        raise ApiError(status.HTTP_401_UNAUTHORIZED, "invalid or expired token", "invalid_token")
 
     user = db.query(User).filter(User.id == user_id).first()
     if not user:
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "user not found")
+        raise ApiError(status.HTTP_401_UNAUTHORIZED, "user not found", "user_not_found")
     # Tokens issued before a password change / "log out everywhere" stop working.
     if token_version != (user.token_version or 0):
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "session revoked, please sign in again")
+        raise ApiError(status.HTTP_401_UNAUTHORIZED, "session revoked, please sign in again", "session_revoked")
     return user
 
 
@@ -42,16 +43,16 @@ def _device_user(raw: str, scope: str, db: Session):
 
     dev = db.query(DeviceToken).filter(DeviceToken.token_hash == hash_token(raw)).first()
     if not dev or dev.revoked_at is not None:
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "device token revoked, please sign in again")
+        raise ApiError(status.HTTP_401_UNAUTHORIZED, "device token revoked, please sign in again", "device_revoked")
     if not has_scope(dev.scopes, scope):
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "this device token cannot do that")
+        raise ApiError(status.HTTP_403_FORBIDDEN, "this device token cannot do that", "device_scope")
     child = db.query(User).filter(User.id == dev.child_id).first()
     if not child or child.role != "child":
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "device token revoked, please sign in again")
+        raise ApiError(status.HTTP_401_UNAUTHORIZED, "device token revoked, please sign in again", "device_revoked")
     member = db.query(FamilyMember).filter(FamilyMember.child_id == child.id).first()
     if member and member.family_id != dev.family_id:
         # The child moved to another family: this phone was paired with the old one.
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "device token revoked, please sign in again")
+        raise ApiError(status.HTTP_401_UNAUTHORIZED, "device token revoked, please sign in again", "device_revoked")
     now = utcnow()
     if dev.last_used_at is None or now - as_utc(dev.last_used_at) > LAST_USED_EVERY:
         dev.last_used_at = now

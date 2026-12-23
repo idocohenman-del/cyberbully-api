@@ -9,6 +9,7 @@ from datetime import timedelta
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from ..errors import ApiError
 from sqlalchemy.orm import Session
 
 from ..access import (audit, child_in_family, child_membership, children_names, family_settings,
@@ -46,9 +47,10 @@ def _out(c: CheckIn, names: dict = None) -> dict:
             "acknowledged_at": iso(c.acknowledged_at)}
 
 
-def _notify_guardians(db: Session, family: Family, title, body: str = None, urgent: bool = False) -> int:
+def _notify_guardians(db: Session, family: Family, title, body: str = None, urgent: bool = False,
+                      data: dict = None) -> int:
     """`title` is a str (with `body`) or a callable lang -> (title, body): each guardian
-    gets the push in their own stored language."""
+    gets the push in their own stored language. `data` = ids only (what the app opens)."""
     if not urgent and in_quiet_hours(utcnow(), family_settings(family)):
         return 0
     render, texts = localized(title, body), {}
@@ -59,7 +61,13 @@ def _notify_guardians(db: Session, family: Family, title, body: str = None, urge
             lang = user_lang(g)
             if lang not in texts:
                 texts[lang] = render(lang)
-            send_push(g.fcm_token, *texts[lang])
+            if data:
+                r = send_push(g.fcm_token, *texts[lang], data=data)
+            else:
+                r = send_push(g.fcm_token, *texts[lang])
+            if r == "unregistered":         # dead token: forget it; "notified 0" tells the child to call
+                g.fcm_token = None
+                continue
             sent += 1
     return sent
 
@@ -69,7 +77,7 @@ def _notify_guardians(db: Session, family: Family, title, body: str = None, urge
 @router.get("/templates")
 def templates(current_user: User = Depends(get_current_user), lang: str = Depends(get_lang)):
     if current_user.role != "guardian":
-        raise HTTPException(403, "guardians only")
+        raise ApiError(403, "guardians only", "guardian_only")
     return [{"id": x["id"], "text": t(lang, x["text"])} for x in TEMPLATES]
 
 
@@ -79,7 +87,7 @@ def send_checkin(body: CheckInCreate, current_user: User = Depends(get_current_u
     family = require_family(db, current_user)
     child = child_in_family(db, family, body.child_id)
     if not family_settings(family)["checkins_enabled"]:
-        raise HTTPException(409, "check-ins are switched off in the family settings")
+        raise ApiError(409, "check-ins are switched off in the family settings", "checkins_disabled")
     # a template is stored in the sending guardian's language (the child reads that text)
     text = (body.message or "").strip() or t(lang, _TEMPLATE_TEXT.get(body.template_id or "", ""))
     if not text:
@@ -88,7 +96,7 @@ def send_checkin(body: CheckInCreate, current_user: User = Depends(get_current_u
     sent_today = (db.query(CheckIn).filter(CheckIn.child_id == child.id, CheckIn.initiator == "guardian",
                                            CheckIn.created_at >= since).count())
     if sent_today >= MAX_CHECKINS_PER_DAY:
-        raise HTTPException(429, f"at most {MAX_CHECKINS_PER_DAY} check-ins per child per day")
+        raise ApiError(429, f"at most {MAX_CHECKINS_PER_DAY} check-ins per child per day", "checkin_daily_limit")
 
     c = CheckIn(family_id=family.id, child_id=child.id, initiator="guardian",
                 guardian_id=current_user.id, message=text[:200])
@@ -98,10 +106,13 @@ def send_checkin(body: CheckInCreate, current_user: User = Depends(get_current_u
     pushed = False
     if child.fcm_token:
         c_lang = user_lang(child)          # the child's phone language
-        send_push(child.fcm_token,
-                  t(c_lang, "{name} checked in", name=current_user.first_name or t(c_lang, "Your guardian")),
-                  t(c_lang, "Tap to reply"))
-        pushed = True
+        r = send_push(child.fcm_token,
+                      t(c_lang, "{name} checked in", name=current_user.first_name or t(c_lang, "Your guardian")),
+                      t(c_lang, "Tap to reply"),
+                      data={"type": "checkin", "checkin_id": c.id})      # the child app opens the reply
+        pushed = r != "unregistered"
+        if not pushed:
+            child.fcm_token = None
     db.commit()
     return _out(c) | {"pushed": pushed}
 
@@ -127,7 +138,7 @@ def acknowledge(checkin_id: str, current_user: User = Depends(get_current_user),
     family = require_family(db, current_user)
     c = db.query(CheckIn).filter(CheckIn.id == checkin_id, CheckIn.family_id == family.id).first()
     if not c:
-        raise HTTPException(404, "check-in not found")
+        raise ApiError(404, "check-in not found", "not_found")
     if c.acknowledged_at is None:
         c.acknowledged_at, c.acknowledged_by = utcnow(), current_user.id
         audit(db, family.id, current_user, "checkin.ack", c.id)
@@ -141,9 +152,10 @@ def acknowledge(checkin_id: str, current_user: User = Depends(get_current_user),
 def pending(current_user: User = Depends(get_current_user), db: Session = Depends(get_db),
             lang: str = Depends(get_lang)):
     """Check-ins from a guardian this child has not answered yet (last 7 days)."""
-    child_membership(db, current_user)
-    rows = (db.query(CheckIn)
-            .filter(CheckIn.child_id == current_user.id, CheckIn.initiator == "guardian",
+    m = child_membership(db, current_user)
+    rows = (db.query(CheckIn)          # a former family's check-ins stay with that family
+            .filter(CheckIn.child_id == current_user.id, CheckIn.family_id == m.family_id,
+                    CheckIn.initiator == "guardian",
                     CheckIn.response.is_(None), CheckIn.created_at >= utcnow() - PENDING_WINDOW)
             .order_by(CheckIn.created_at.desc()).all())
     gids = list({c.guardian_id for c in rows if c.guardian_id})
@@ -155,9 +167,10 @@ def pending(current_user: User = Depends(get_current_user), db: Session = Depend
 @router.get("/mine")
 def my_signals(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     """The child's own recent signals and answers, with whether a guardian saw them."""
-    child_membership(db, current_user)
+    m = child_membership(db, current_user)
     rows = (db.query(CheckIn)
-            .filter(CheckIn.child_id == current_user.id, CheckIn.response.isnot(None),
+            .filter(CheckIn.child_id == current_user.id, CheckIn.family_id == m.family_id,
+                    CheckIn.response.isnot(None),
                     CheckIn.created_at >= utcnow() - PENDING_WINDOW)
             .order_by(CheckIn.created_at.desc()).limit(20).all())
     return [{"id": c.id, "initiator": c.initiator, "response": c.response,
@@ -175,11 +188,12 @@ def reply(checkin_id: str, body: CheckInReply, current_user: User = Depends(get_
           db: Session = Depends(get_db)):
     family = _child_family(db, current_user)
     c = db.query(CheckIn).filter(CheckIn.id == checkin_id, CheckIn.child_id == current_user.id,
+                                 CheckIn.family_id == family.id,      # not a former family's
                                  CheckIn.initiator == "guardian").first()
     if not c:
-        raise HTTPException(404, "check-in not found")
+        raise ApiError(404, "check-in not found", "not_found")
     if c.response:
-        raise HTTPException(409, "already answered")
+        raise ApiError(409, "already answered", "already_answered")
     c.response, c.note, c.responded_at = body.response, (body.note or "").strip()[:140] or None, utcnow()
     first, response = current_user.first_name, body.response
     titles = {"ok": "{name} is OK", "talk": "{name} would like to talk", "help": "URGENT: {name} needs help"}
@@ -187,7 +201,8 @@ def reply(checkin_id: str, body: CheckInReply, current_user: User = Depends(get_
         db, family,
         lambda lang: (t(lang, titles[response], name=first or t(lang, "Your child")),
                       t(lang, "Open the app to see the reply")),
-        urgent=response == "help")
+        urgent=response == "help",
+        data={"type": "checkin_reply", "checkin_id": c.id, "child_id": current_user.id})
     db.commit()
     return {"status": "sent", "notified_guardians": sent}
 
@@ -206,7 +221,7 @@ def record_signal(db: Session, child: User, kind: str, note: Optional[str]) -> d
             db, family,
             lambda lang: (t(lang, "URGENT: {name} needs help", name=first or t(lang, "Your child")),
                           t(lang, 'They pressed "I need help". Open the app.')),
-            urgent=True)
+            urgent=True, data={"type": "help", "checkin_id": c.id, "child_id": child.id})
     db.commit()
     return {"id": c.id, "status": "sent", "notified_guardians": sent}
 

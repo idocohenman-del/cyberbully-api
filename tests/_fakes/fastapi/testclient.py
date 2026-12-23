@@ -8,6 +8,7 @@ route-level dependencies (rate limits), HTTPBearer, response_model serialisation
 minimal /openapi.json. The real run (`pip install -r requirements.txt pytest httpx`) is
 authoritative.
 """
+import asyncio
 import inspect
 import json
 import re
@@ -131,7 +132,17 @@ class TestClient:
                                         mode="json")
             return _Resp(status, _encode(result))
         except HTTPException as exc:
-            return _Resp(exc.status_code, {"detail": exc.detail})
+            handler = self._handler_for(exc)
+            if handler is not None:          # app.exception_handler(...) (api/errors.py)
+                out = handler(req, exc)
+                if inspect.iscoroutine(out):
+                    out = asyncio.run(out)
+                resp = _Resp(out.status_code, out.content)
+                resp.headers.update({k.lower(): v for k, v in (out.headers or {}).items()})
+                return resp
+            resp = _Resp(exc.status_code, {"detail": exc.detail})
+            resp.headers.update({k.lower(): v for k, v in (exc.headers or {}).items()})
+            return resp
         except ValidationError as exc:
             return _Resp(422, {"detail": json_safe(exc.errors())})
         except _Invalid as exc:
@@ -142,6 +153,13 @@ class TestClient:
                     next(gen)
                 except StopIteration:
                     pass
+
+    def _handler_for(self, exc):
+        handlers = getattr(self.app, "exception_handlers", {}) or {}
+        for cls in type(exc).__mro__:
+            if cls in handlers:
+                return handlers[cls]
+        return None
 
     # ── dependency injection ─────────────────────────────────────────────────
     def _call(self, fn, req, pathp, query, body, cleanups):

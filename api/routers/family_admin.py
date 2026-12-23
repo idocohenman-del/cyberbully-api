@@ -3,6 +3,7 @@ from datetime import timedelta
 from typing import Optional
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Query
+from ..errors import ApiError
 from sqlalchemy.orm import Session
 
 from ..access import (RETENTION_DAYS, audit, child_membership, family_of_guardian, family_settings,
@@ -50,7 +51,7 @@ def update_settings(body: dict = Body(...), current_user: User = Depends(get_cur
     try:
         new = normalize_settings(body, RETENTION_DAYS, base=current)
     except SettingsError as exc:
-        raise HTTPException(422, str(exc))
+        raise ApiError(422, str(exc), "invalid_settings")
     changed = sorted(k for k in new if new[k] != current.get(k))
     save_settings(family, new)
     if changed:
@@ -111,7 +112,7 @@ def invite_guardian(current_user: User = Depends(get_current_user), db: Session 
     stored, so show it now: it cannot be read back later (make a new one instead)."""
     family = require_family(db, current_user)
     if not is_owner(family, current_user):
-        raise HTTPException(403, "only the guardian who created the family can invite another guardian")
+        raise ApiError(403, "only the guardian who created the family can invite another guardian", "owner_only")
     code = new_code(10)
     family.guardian_invite_hash = hash_token(code)
     family.guardian_invite_expires = utcnow() + GUARDIAN_INVITE_TTL
@@ -130,13 +131,13 @@ def _is_empty_family(db: Session, family: Family) -> bool:
 def join_as_guardian(body: GuardianJoinRequest, current_user: User = Depends(get_current_user),
                      db: Session = Depends(get_db)):
     if current_user.role != "guardian":
-        raise HTTPException(403, "only guardian accounts can join as a guardian")
+        raise ApiError(403, "only guardian accounts can join as a guardian", "guardian_only")
     family = (db.query(Family)
               .filter(Family.guardian_invite_hash == hash_token(body.code.strip().upper())).first())
     if not family or not family.guardian_invite_expires or as_utc(family.guardian_invite_expires) <= utcnow():
-        raise HTTPException(404, "invite code not found or expired")
+        raise ApiError(404, "invite code not found or expired", "invite_not_found")
     if family.guardian_id == current_user.id:
-        raise HTTPException(400, "you already own this family")
+        raise ApiError(400, "you already own this family", "already_owner")
 
     mine = family_of_guardian(db, current_user)
     if mine and mine.id == family.id:
@@ -145,7 +146,7 @@ def join_as_guardian(body: GuardianJoinRequest, current_user: User = Depends(get
         # The app creates a family on first open, so a new guardian usually owns an empty one.
         if not is_owner(mine, current_user) or not _is_empty_family(db, mine) \
                 or db.query(FamilyGuardian).filter(FamilyGuardian.family_id == mine.id).first():
-            raise HTTPException(409, "You already belong to another family. Leave it or delete it first.")
+            raise ApiError(409, "You already belong to another family. Leave it or delete it first.", "already_in_family")
         db.query(AuditLog).filter(AuditLog.family_id == mine.id).delete(synchronize_session=False)
         db.delete(mine)
         db.flush()
@@ -166,11 +167,11 @@ def remove_guardian(guardian_id: str, current_user: User = Depends(get_current_u
     if guardian_id == family.guardian_id:
         raise HTTPException(400, "the family owner cannot be removed (delete the account instead)")
     if not is_owner(family, current_user) and guardian_id != current_user.id:
-        raise HTTPException(403, "only the owner can remove another guardian")
+        raise ApiError(403, "only the owner can remove another guardian", "owner_only")
     link = db.query(FamilyGuardian).filter(FamilyGuardian.family_id == family.id,
                                            FamilyGuardian.guardian_id == guardian_id).first()
     if not link:
-        raise HTTPException(404, "guardian not found in your family")
+        raise ApiError(404, "guardian not found in your family", "not_found")
     db.delete(link)
     audit(db, family.id, current_user, "guardian.remove" if guardian_id != current_user.id
           else "guardian.leave", guardian_id)

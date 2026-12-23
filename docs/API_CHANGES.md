@@ -69,5 +69,63 @@ English stays the default and the fallback. Category keys, enum values (`state`,
 - **App todo:** send `language` (the phone/app locale, `he` or `en`) in `PUT /auth/fcm-token` at every token registration and whenever the user's language changes; send `Accept-Language` on all calls.
 - `protection` objects (members list, devices) add **`reason_codes`** next to `reasons` (same order): `not_reported`, `access_off`, `stale`, `listener_paused`, `battery_optimized`, `queue_backlog`; `/family/members` children add `protection_reason_codes`. Match on these instead of English text (e.g. `contains('listener')` breaks in Hebrew).
 
+## Error codes (night server5)
+Error bodies of the errors below add a stable machine **`code`** next to `detail`: `{"detail": "invite code not found", "code": "invite_not_found"}`. `detail` is unchanged (old apps keep matching its words); **new app code should switch on `code`**, which never changes and is never translated. Errors without a code (FastAPI's own 404/405/422 validation errors, a few others) are unchanged. 429s from the rate limiter and the per-account login lock also send a **`Retry-After`** header (seconds).
+
+| code | status | where | detail (unchanged) |
+|---|---|---|---|
+| `invalid_credentials` | 401 | POST /auth/login | invalid credentials |
+| `login_locked` | 429 | POST /auth/login (10 failed logins for this email in 15 min) | too many failed logins for this account, try again later |
+| `rate_limited` | 429 | any rate-limited route (login, register, join, help, test alert, ...) | too many requests, slow down |
+| `email_taken` | 409 | POST /auth/register | email already registered |
+| `invalid_role` | 400 | POST /auth/register | role must be 'guardian' or 'child' |
+| `invalid_refresh_token` | 401 | POST /auth/refresh | invalid refresh token |
+| `refresh_reused` | 401 | POST /auth/refresh (old token reused after the 60 s grace: all sessions ended) | refresh token already used or revoked, please sign in again |
+| `session_expired` | 401 | POST /auth/refresh | session expired, please sign in again |
+| `wrong_password` | 401 | PUT /auth/password, POST /auth/delete-account | current password is wrong / password is wrong |
+| `same_password` | 400 | PUT /auth/password | the new password must be different |
+| `invalid_token` | 401 | every authenticated route | invalid or expired token |
+| `session_revoked` | 401 | every authenticated route (password change / sign out everywhere) | session revoked, please sign in again |
+| `user_not_found` | 401 | every authenticated route (account deleted) | user not found |
+| `device_revoked` | 401 | child-phone routes with a device token | device token revoked, please sign in again |
+| `device_scope` | 403 | child-phone routes with a device token | this device token cannot do that |
+| `guardian_only` | 403 | guardian routes called by a child | guardians only / only guardians can create a family / only guardian accounts can join as a guardian |
+| `child_only` | 403 | child routes called by a guardian | children only / only child accounts can join a family / only child apps can send ... |
+| `owner_only` | 403 | guardian invite / removing another guardian | only the guardian who created the family ... / only the owner can remove another guardian |
+| `no_family` | 404 (400 on POST /family/registered-children) | guardian routes before POST /family/create | no family created yet |
+| `invite_not_found` | 404 | POST /family/join, POST /family/guardians/join | invite code not found / invite code not found or expired |
+| `profile_missing` | 403 | POST /family/join | Your guardian has to add your profile (name + ID) before you can join. |
+| `id_mismatch` | 403 | POST /family/join | Your ID number does not match any child registered by the guardian. ... |
+| `already_in_family` | 409 | POST /family/join (child in another family), POST /family/guardians/join | You are already linked to another family. ... / You already belong to another family. ... |
+| `already_owner` | 400 | POST /family/guardians/join with your own family's code | you already own this family |
+| `not_linked` | 400 (404 on GET /family/child-status) | child-phone routes (monitor, test alert, help, child-config...), GET /family/child-status | child is not linked to any family - use POST /family/join first / not linked to any family |
+| `child_not_in_family` | 404 | child_id of another family (check-ins, reports, remove child...) | child not found in your family |
+| `checkins_disabled` | 409 | POST /checkins | check-ins are switched off in the family settings |
+| `checkin_daily_limit` | 429 | POST /checkins | at most 5 check-ins per child per day |
+| `already_answered` | 409 | POST /checkins/{id}/reply | already answered |
+| `not_found` | 404 | one alert / check-in / device / session / registered child / guardian by id | ... not found |
+| `invalid_settings` | 422 | PUT /family/settings | readable reason |
+| `too_many_children` | 409 | POST /family/registered-children (max 20 per family, `MAX_REGISTERED_CHILDREN`) | a family can register at most 20 children; remove one first |
+| `payload_too_large` | 413 | any request with a body over 1 MB (`MAX_BODY_BYTES`) | request body too large |
+| `model_unavailable` | 503 | POST /alerts/monitor(/batch), POST /classify | the model is not available right now, try again shortly (**changed**: used to include the server's model folder) |
+| `model_error` | 500 | POST /classify | Model error (**changed**: used to include the exception text) |
+
+**App todo:** in `api_core.dart` read `code` from the error JSON into `ApiException.code`; in `child_onboarding.dart` / `friendly_errors.dart` switch on `code` first and keep the substring checks only as a fallback for older servers. Show "wait N minutes" from `Retry-After` on 429.
+
+## Weekly summary push (night server5)
+- New family settings (GET/PUT `/family/settings`): **`weekly_summary`** (bool, default `false`) and **`weekly_day`** (0 = Monday ... 6 = Sunday, default 6; 422 `invalid_settings` otherwise). The push goes out at **`digest_hour`** local time on that day (same timezone fields as the daily summary).
+- Every guardian device gets title "Weekly summary" and body "This week: N alerts (M high risk) — tap for the summary" (variants for 0/1 alerts and no high-risk ones), in each guardian's language. A quiet week still sends "This week: no alerts" (the family opted in). Counts = the last 7 days, test alerts and false alarms left out.
+- Push **`data`: `{"type": "weekly"}`** (no ids, no text): open the weekly wellbeing report (`GET /reports/wellbeing?days=7`).
+- Quiet hours (and school hours with `hold_pushes`) hold it; it goes out at the first job run after them, at most 36 h after the weekly moment, once per week.
+- **App todo:** a "Weekly summary" switch + weekday picker in the notification settings; handle `type: "weekly"` in the push tap router.
+
+## Small fixes (night server5)
+- **Push token ownership:** `PUT /auth/fcm-token` now takes the token away from any OTHER account that had it (one phone = the last account that registered there). Before, a phone passed from guardian to child kept receiving the guardian's alert pushes if the sign-out never reached the server.
+- **`GET /alerts/digest`** leaves out alerts marked `false_positive`, like the daily push (BUG-DIG-1).
+- **Check-in pushes carry `data`** (ids only): guardian→child check-in `{"type": "checkin", "checkin_id"}` (child app opens the reply sheet); child's answer `{"type": "checkin_reply", "checkin_id", "child_id"}`; "I need help" `{"type": "help", "checkin_id", "child_id"}` (guardian app opens that child's signals). **App todo:** route these in the push-tap handler.
+- **Dead push tokens are forgotten:** when Firebase answers "unregistered" (app removed / token rotated) the server clears that user's `fcm_token` and does not count the push. So `notified_guardians` (help button) is 0 when no guardian phone can be reached, and the child app's "call your guardian" fallback shows. The app already re-sends its token on start (`PUT /auth/fcm-token`), which restores it.
+- `GET /auth/export` → `account.language` (stored push language, "en" when unset).
+- A correct login clears that account's failed-login count (10 failures still lock it for 15 min, `login_locked`).
+
 ## Not done yet
 - Dart method stubs in `lib/services/api_service.dart` were NOT added (ran out of time). B: add them from this table.

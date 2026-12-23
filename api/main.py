@@ -37,13 +37,30 @@ _NEW_COLUMNS["families"] += [("last_catchup_at", "DATETIME")]
 _NEW_COLUMNS["alerts"] += [("is_test", "BOOLEAN")]
 # Hebrew: the language each user's pushes are written in ("en"/"he"; NULL = English)
 _NEW_COLUMNS["users"] += [("language", "VARCHAR")]
+# Night server5: when the weekly summary push last went out
+_NEW_COLUMNS["families"] += [("last_weekly_at", "DATETIME")]
 
 # Indexes that create_all() does not add to tables that already exist.
 _NEW_INDEXES = [
     ("ix_family_members_child_id", "family_members", "child_id"),
     ("ix_family_members_family_id", "family_members", "family_id"),
     ("ix_alerts_child_id", "alerts", "child_id"),
+    # Night server5: the hot queries. GET /alerts, digest, weekly, reports and insights all
+    # filter alerts on family_id + a time range; check-ins likewise, and per child for the
+    # daily limit / pending list; the protection-health job reads devices per child.
+    ("ix_alerts_family_ts", "alerts", "family_id, timestamp"),
+    ("ix_alerts_child_ts", "alerts", "child_id, timestamp"),
+    ("ix_checkins_family_created", "checkins", "family_id, created_at"),
+    ("ix_checkins_child_created", "checkins", "child_id, created_at"),
+    ("ix_device_tokens_child_id", "device_tokens", "child_id"),
 ]
+
+
+def index_statements(has_table) -> list:
+    """CREATE INDEX IF NOT EXISTS for every _NEW_INDEXES entry whose table exists.
+    Idempotent: safe on every start (tests/test_night5.py runs it twice)."""
+    return [f"CREATE INDEX IF NOT EXISTS {name} ON {table} ({cols})"
+            for name, table, cols in _NEW_INDEXES if has_table(table)]
 
 
 def _migrate_db():
@@ -57,9 +74,8 @@ def _migrate_db():
                 if col not in existing:
                     conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {col} {type_}"))
                     log.info("Migration: added column %s.%s", table, col)
-        for name, table, col in _NEW_INDEXES:
-            if inspector.has_table(table):
-                conn.execute(text(f"CREATE INDEX IF NOT EXISTS {name} ON {table} ({col})"))
+        for stmt in index_statements(inspector.has_table):
+            conn.execute(text(stmt))
         conn.commit()
 
     # Replace any ID numbers still stored in clear with their HMAC.
@@ -79,6 +95,8 @@ def _migrate_db():
             log.info("Migration: hashed %d stored ID numbers", n)
         from .routers.alerts import purge_old_alerts
         purge_old_alerts(db)
+        from .ops import log_ops       # daily check-up line (counts only)
+        log_ops(db)
     finally:
         db.close()
 
@@ -107,6 +125,11 @@ app = FastAPI(
     version="0.5.0",
     lifespan=lifespan,
 )
+
+from . import errors as _errors   # noqa: E402
+from .bodylimit import BodySizeLimit  # noqa: E402
+_errors.install(app)              # ApiError -> {"detail": ..., "code": ...}
+app.add_middleware(BodySizeLimit)  # 413 for bodies over MAX_BODY_BYTES (1 MB)
 
 app.include_router(auth.router)
 app.include_router(classify.router)

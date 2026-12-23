@@ -1,7 +1,8 @@
 """Account deletion and data export (v3, GDPR-style rights of erasure and access)."""
 import json
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
+from ..errors import ApiError
 from sqlalchemy.orm import Session
 
 from ..access import audit, family_of_guardian, family_settings, guardians_of, is_owner
@@ -72,7 +73,7 @@ def delete_account(body: AccountDeleteRequest, current_user: User = Depends(get_
     """Permanent. Needs the password and confirm="DELETE". A guardian who owns a family with
     a co-guardian hands the family over; otherwise the family and all its alerts go too."""
     if not verify_password(body.password, current_user.password_hash):
-        raise HTTPException(401, "password is wrong")
+        raise ApiError(401, "password is wrong", "wrong_password")
     done = delete_user(db, current_user)
     db.commit()
     return {"status": "deleted", **done}
@@ -88,7 +89,8 @@ def export_data(current_user: User = Depends(get_current_user), db: Session = De
         "exported_at": utcnow().isoformat(),
         "account": {"id": u.id, "email": u.email, "role": u.role, "first_name": u.first_name,
                     "last_name": u.last_name, "id_number": masked(u.id_last3 or ""),
-                    "created_at": iso(u.created_at), "push_notifications": bool(u.fcm_token)},
+                    "created_at": iso(u.created_at), "push_notifications": bool(u.fcm_token),
+                    "language": u.language or "en"},     # the stored push language
         "sessions": [{"device": r.device, "created_at": iso(r.created_at), "last_used_at": iso(r.last_used_at),
                       "expires_at": iso(r.expires_at), "revoked_at": iso(r.revoked_at)}
                      for r in db.query(RefreshToken).filter(RefreshToken.user_id == u.id).all()],

@@ -152,9 +152,11 @@ def send_health_alerts(db: Session, now=None) -> int:
 
 def run_jobs_once() -> None:
     from .database import SessionLocal
+    from .ops import maybe_log_ops
     from .retention import purge_expired
     db = SessionLocal()
     try:
+        maybe_log_ops(db)      # once a day: disk / db size / counts (never raises)
         send_due_digests(db)
         send_catchups(db)
         send_health_alerts(db)

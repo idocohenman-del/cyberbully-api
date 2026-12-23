@@ -79,6 +79,8 @@ def _migrate_db():
             log.info("Migration: hashed %d stored ID numbers", n)
         from .routers.alerts import purge_old_alerts
         purge_old_alerts(db)
+        from .ops import log_ops       # daily check-up line (counts only)
+        log_ops(db)
     finally:
         db.close()
 

@@ -37,6 +37,8 @@ _NEW_COLUMNS["families"] += [("last_catchup_at", "DATETIME")]
 _NEW_COLUMNS["alerts"] += [("is_test", "BOOLEAN")]
 # Hebrew: the language each user's pushes are written in ("en"/"he"; NULL = English)
 _NEW_COLUMNS["users"] += [("language", "VARCHAR")]
+# Night server5: when the weekly summary push last went out
+_NEW_COLUMNS["families"] += [("last_weekly_at", "DATETIME")]
 
 # Indexes that create_all() does not add to tables that already exist.
 _NEW_INDEXES = [

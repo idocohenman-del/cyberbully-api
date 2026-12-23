@@ -108,5 +108,12 @@ Error bodies of the errors below add a stable machine **`code`** next to `detail
 
 **App todo:** in `api_core.dart` read `code` from the error JSON into `ApiException.code`; in `child_onboarding.dart` / `friendly_errors.dart` switch on `code` first and keep the substring checks only as a fallback for older servers. Show "wait N minutes" from `Retry-After` on 429.
 
+## Weekly summary push (night server5)
+- New family settings (GET/PUT `/family/settings`): **`weekly_summary`** (bool, default `false`) and **`weekly_day`** (0 = Monday ... 6 = Sunday, default 6; 422 `invalid_settings` otherwise). The push goes out at **`digest_hour`** local time on that day (same timezone fields as the daily summary).
+- Every guardian device gets title "Weekly summary" and body "This week: N alerts (M high risk) — tap for the summary" (variants for 0/1 alerts and no high-risk ones), in each guardian's language. A quiet week still sends "This week: no alerts" (the family opted in). Counts = the last 7 days, test alerts and false alarms left out.
+- Push **`data`: `{"type": "weekly"}`** (no ids, no text): open the weekly wellbeing report (`GET /reports/wellbeing?days=7`).
+- Quiet hours (and school hours with `hold_pushes`) hold it; it goes out at the first job run after them, at most 36 h after the weekly moment, once per week.
+- **App todo:** a "Weekly summary" switch + weekday picker in the notification settings; handle `type: "weekly"` in the push tap router.
+
 ## Not done yet
 - Dart method stubs in `lib/services/api_service.dart` were NOT added (ran out of time). B: add them from this table.

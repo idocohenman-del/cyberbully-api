@@ -136,6 +136,13 @@ HE: dict = {
     "No alerts today.": "אין התראות היום.",
     "Daily summary: 1 alert": "סיכום יומי: התראה אחת",
     "Daily summary: {n} alerts": "סיכום יומי: {n} התראות",
+    "Weekly summary": "סיכום שבועי",
+    "This week: no alerts — tap for the summary": "השבוע: אין התראות — אפשר להקיש לסיכום",
+    "This week: 1 alert — tap for the summary": "השבוע: התראה אחת — אפשר להקיש לסיכום",
+    "This week: {n} alerts — tap for the summary": "השבוע: {n} התראות — אפשר להקיש לסיכום",
+    "This week: 1 alert (high risk) — tap for the summary": "השבוע: התראה אחת (בסיכון גבוה) — אפשר להקיש לסיכום",
+    "This week: {n} alerts ({m} high risk) — tap for the summary":
+        "השבוע: {n} התראות ({m} בסיכון גבוה) — אפשר להקיש לסיכום",
     "{name}: 1 alert": "{name}: התראה אחת",
     "{name}: {n} alerts": "{name}: {n} התראות",
     "{n} during school hours": "{n} בשעות בית הספר",

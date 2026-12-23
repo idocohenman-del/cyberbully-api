@@ -286,3 +286,161 @@ def test_http_body_has_code_next_to_unchanged_detail(client):
     assert int(r.headers["retry-after"]) >= 1
     r = client.get("/auth/sessions", headers={"Authorization": "Bearer nope"})
     assert r.status_code == 401 and r.json()["code"] == "invalid_token"
+
+
+# ── 3. weekly family summary push ────────────────────────────────────────────
+
+from api import jobs, policy  # noqa: E402
+from api.models import Family, User  # noqa: E402
+
+UTC = timezone.utc
+SUN_19_JLM = datetime(2026, 12, 20, 17, 0, tzinfo=UTC)     # Sunday 19:00 in Asia/Jerusalem (UTC+2)
+
+
+def _weekly(**over):
+    s = policy.normalize_settings({"weekly_summary": True, "weekly_day": 6, "digest_hour": 19,
+                                   "timezone": "Asia/Jerusalem"})
+    s.update(over)
+    return s
+
+
+def test_weekly_settings_default_off_and_validated():
+    d = policy.default_settings()
+    assert d["weekly_summary"] is False and d["weekly_day"] == 6
+    s = policy.normalize_settings({"weekly_summary": True, "weekly_day": 3})
+    assert s["weekly_summary"] is True and s["weekly_day"] == 3
+    for bad in (7, -1, True, "3", 2.5):
+        with pytest.raises(policy.SettingsError):
+            policy.normalize_settings({"weekly_day": bad})
+    # stored junk falls back instead of breaking the jobs
+    assert policy.normalize_settings({}, base={"weekly_day": 99})["weekly_day"] == 6
+
+
+@pytest.mark.parametrize("tz_kw", [{"timezone": "Asia/Jerusalem"},
+                                   {"timezone": None, "utc_offset_minutes": 120}])
+def test_weekly_due_at_the_weekly_moment(tz_kw):
+    s = _weekly(**tz_kw)
+    assert not policy.weekly_due(SUN_19_JLM - timedelta(minutes=1), s, None)       # Sunday 18:59 local
+    assert policy.weekly_due(SUN_19_JLM, s, None)
+    assert policy.weekly_due(SUN_19_JLM + timedelta(hours=35), s, None)            # within the grace
+    assert not policy.weekly_due(SUN_19_JLM + timedelta(hours=36, minutes=1), s, None)
+    assert not policy.weekly_due(SUN_19_JLM + timedelta(hours=1), s, SUN_19_JLM)    # once a week
+    assert policy.weekly_due(SUN_19_JLM + timedelta(days=7), s, SUN_19_JLM)        # next week
+    assert not policy.weekly_due(SUN_19_JLM, {**s, "weekly_summary": False}, None)  # opt-in
+    assert policy.weekly_due(SUN_19_JLM + timedelta(days=4), {**s, "weekly_day": 3}, None)  # Thursday
+
+
+def test_weekly_waits_for_quiet_hours_to_end():
+    s = _weekly(quiet_hours={"enabled": True, "start": "18:00", "end": "20:00"})
+    assert not policy.weekly_due(SUN_19_JLM + timedelta(minutes=30), s, None)       # 19:30 local
+    assert policy.weekly_due(SUN_19_JLM + timedelta(hours=1), s, None)              # 20:00 local
+
+
+def _enable_weekly(srv, f, now, **extra):
+    """weekly on today's weekday (UTC) at 00:00 UTC, so the summary is due `now`."""
+    body = {"weekly_summary": True, "weekly_day": now.weekday(), "digest_hour": 0,
+            "timezone": None, "utc_offset_minutes": 0, **extra}
+    return srv.call(family_admin.update_settings, f["g"], body=body)
+
+
+def _weekly_pushes(srv):
+    return [(p, d) for p, d in zip(srv.pushes, srv.push_data) if d == {"type": "weekly"}]
+
+
+def test_weekly_push_counts_and_ids_only_data(srv):
+    f = family_with_child(srv)
+    srv.classify_with(lambda text: verdict("insult", severity=2))
+    monitor(srv, f["k"], "first nasty text")
+    srv.classify_with(lambda text: verdict("threat", severity=3))
+    monitor(srv, f["k"], "second nasty text", sender="b")
+    srv.classify_with(lambda text: verdict("insult", severity=2))
+    monitor(srv, f["k"], "third", sender="c")
+    monitor(srv, f["k"], "fourth", sender="d")
+    monitor(srv, f["k"], "fifth", sender="e")
+    rows = sorted(srv.rows(Alert), key=lambda a: a.message_text)
+    by_text = {a.message_text: a for a in rows}
+    srv.set(Alert, by_text["third"].id, status="false_positive")
+    srv.set(Alert, by_text["fourth"].id, is_test=True)
+    srv.set(Alert, by_text["fifth"].id, timestamp=utcnow() - timedelta(days=8))
+    now = utcnow() + timedelta(seconds=5)
+    _enable_weekly(srv, f, now)
+    srv.pushes.clear()
+    srv.push_data.clear()
+
+    assert srv.run(jobs.send_weekly_summaries, now) == 1
+    (tok, title, body), data = _weekly_pushes(srv)[0]
+    assert tok == "guardian-device" and title == "Weekly summary"
+    assert body == "This week: 2 alerts (1 high risk) — tap for the summary"
+    assert data == {"type": "weekly"}
+    assert "nasty" not in title + body and "Kid" not in body
+    # once a week
+    assert srv.run(jobs.send_weekly_summaries, now + timedelta(hours=2)) == 0
+    assert srv.rows(Family)[0].last_weekly_at is not None
+
+
+def test_weekly_off_by_default_and_opt_out(srv):
+    f = family_with_child(srv)
+    now = utcnow() + timedelta(seconds=5)
+    srv.call(family_admin.update_settings, f["g"], body={"digest_hour": 0, "timezone": None,
+                                                         "utc_offset_minutes": 0})
+    assert srv.run(jobs.send_weekly_summaries, now) == 0
+    _enable_weekly(srv, f, now)
+    srv.call(family_admin.update_settings, f["g"], body={"weekly_summary": False})
+    assert srv.run(jobs.send_weekly_summaries, now) == 0
+    assert _weekly_pushes(srv) == []
+
+
+def test_weekly_quiet_week_and_quiet_hours(srv):
+    f = family_with_child(srv)
+    now = utcnow() + timedelta(seconds=5)
+    hh = lambda d: d.strftime("%H:%M")  # noqa: E731
+    _enable_weekly(srv, f, now, quiet_hours={"enabled": True, "start": hh(now - timedelta(minutes=30)),
+                                             "end": hh(now + timedelta(minutes=30))})
+    assert srv.run(jobs.send_weekly_summaries, now) == 0                       # held by quiet hours
+    later = now + timedelta(minutes=31)
+    assert srv.run(jobs.send_weekly_summaries, later) == 1                     # sent after them
+    (_, title, body), _ = _weekly_pushes(srv)[0]
+    assert body == "This week: no alerts — tap for the summary"
+
+
+def test_weekly_push_in_each_guardians_language(srv):
+    f = family_with_child(srv)
+    srv.classify_with(lambda text: verdict("insult", severity=2))
+    monitor(srv, f["k"], "x")
+    srv.set(User, f["g_id"], language="he")
+    now = utcnow() + timedelta(seconds=5)
+    _enable_weekly(srv, f, now)
+    assert srv.run(jobs.send_weekly_summaries, now) == 1
+    (_, title, body), _ = _weekly_pushes(srv)[0]
+    assert title == "סיכום שבועי"
+    assert body == "השבוע: התראה אחת — אפשר להקיש לסיכום"
+
+
+def test_weekly_push_text_variants():
+    assert jobs.weekly_push_text("en", 0, 0)[1] == "This week: no alerts — tap for the summary"
+    assert jobs.weekly_push_text("en", 1, 0)[1] == "This week: 1 alert — tap for the summary"
+    assert jobs.weekly_push_text("en", 1, 1)[1] == "This week: 1 alert (high risk) — tap for the summary"
+    assert jobs.weekly_push_text("en", 5, 0)[1] == "This week: 5 alerts — tap for the summary"
+    assert jobs.weekly_push_text("he", 5, 2) == ("סיכום שבועי", "השבוע: 5 התראות (2 בסיכון גבוה) — אפשר להקיש לסיכום")
+
+
+def test_weekly_in_settings_get_put(srv):
+    f = family_with_child(srv)
+    out = srv.call(family_admin.get_settings, f["g"])
+    assert out["settings"]["weekly_summary"] is False and out["settings"]["weekly_day"] == 6
+    srv.call(family_admin.update_settings, f["g"], body={"weekly_summary": True, "weekly_day": 4})
+    s = srv.call(family_admin.get_settings, f["g"])["settings"]
+    assert s["weekly_summary"] is True and s["weekly_day"] == 4
+    assert err(srv, family_admin.update_settings, f["g"], body={"weekly_day": 9})[::2] == (422, "invalid_settings")
+
+
+def test_weekly_column_in_startup_migration():
+    from api.main import _NEW_COLUMNS
+    assert ("last_weekly_at", "DATETIME") in _NEW_COLUMNS["families"]
+
+
+def test_weekly_job_runs_from_run_jobs_once(srv, monkeypatch):
+    called = []
+    monkeypatch.setattr(jobs, "send_weekly_summaries", lambda db, now=None: called.append(1) or 0)
+    jobs.run_jobs_once()
+    assert called == [1]

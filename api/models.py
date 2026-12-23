@@ -37,6 +37,7 @@ class Family(Base):
     guardian_invite_hash    = Column(String, nullable=True)   # sha256 of the co-guardian code
     guardian_invite_expires = Column(DateTime, nullable=True)
     last_catchup_at         = Column(DateTime, nullable=True)   # Round 3: quiet/school-hours catch-up push
+    last_weekly_at          = Column(DateTime, nullable=True)   # night server5: weekly summary push
 
 
 class RegisteredChild(Base):

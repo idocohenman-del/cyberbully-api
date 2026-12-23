@@ -793,3 +793,12 @@ def test_dead_guardian_token_is_dropped_and_not_counted(srv, monkeypatch):
     monitor(srv, f["k"], "x")
     assert calls == ["dead-phone"]                 # never tried again
     assert srv.rows(Alert)[0].pushed is False
+
+
+def test_export_includes_the_stored_push_language(srv):
+    from api.routers import account
+    r = register(srv, "lang@example.com", "guardian")
+    assert srv.call(account.export_data, r.access_token)["account"]["language"] == "en"
+    srv.call(auth.update_fcm_token, r.access_token, body=FCMTokenUpdate(fcm_token="p", language="he-IL"))
+    out = srv.call(account.export_data, r.access_token)["account"]
+    assert out["language"] == "he" and out["push_notifications"] is True

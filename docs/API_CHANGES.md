@@ -124,6 +124,7 @@ Error bodies of the errors below add a stable machine **`code`** next to `detail
 - **`GET /alerts/digest`** leaves out alerts marked `false_positive`, like the daily push (BUG-DIG-1).
 - **Check-in pushes carry `data`** (ids only): guardian→child check-in `{"type": "checkin", "checkin_id"}` (child app opens the reply sheet); child's answer `{"type": "checkin_reply", "checkin_id", "child_id"}`; "I need help" `{"type": "help", "checkin_id", "child_id"}` (guardian app opens that child's signals). **App todo:** route these in the push-tap handler.
 - **Dead push tokens are forgotten:** when Firebase answers "unregistered" (app removed / token rotated) the server clears that user's `fcm_token` and does not count the push. So `notified_guardians` (help button) is 0 when no guardian phone can be reached, and the child app's "call your guardian" fallback shows. The app already re-sends its token on start (`PUT /auth/fcm-token`), which restores it.
+- `GET /auth/export` → `account.language` (stored push language, "en" when unset).
 - A correct login clears that account's failed-login count (10 failures still lock it for 15 min, `login_locked`).
 
 ## Not done yet

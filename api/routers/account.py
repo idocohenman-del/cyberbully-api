@@ -89,7 +89,8 @@ def export_data(current_user: User = Depends(get_current_user), db: Session = De
         "exported_at": utcnow().isoformat(),
         "account": {"id": u.id, "email": u.email, "role": u.role, "first_name": u.first_name,
                     "last_name": u.last_name, "id_number": masked(u.id_last3 or ""),
-                    "created_at": iso(u.created_at), "push_notifications": bool(u.fcm_token)},
+                    "created_at": iso(u.created_at), "push_notifications": bool(u.fcm_token),
+                    "language": u.language or "en"},     # the stored push language
         "sessions": [{"device": r.device, "created_at": iso(r.created_at), "last_used_at": iso(r.last_used_at),
                       "expires_at": iso(r.expires_at), "revoked_at": iso(r.revoked_at)}
                      for r in db.query(RefreshToken).filter(RefreshToken.user_id == u.id).all()],

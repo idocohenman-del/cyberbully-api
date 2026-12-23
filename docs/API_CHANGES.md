@@ -119,5 +119,11 @@ Error bodies of the errors below add a stable machine **`code`** next to `detail
 - Quiet hours (and school hours with `hold_pushes`) hold it; it goes out at the first job run after them, at most 36 h after the weekly moment, once per week.
 - **App todo:** a "Weekly summary" switch + weekday picker in the notification settings; handle `type: "weekly"` in the push tap router.
 
+## Small fixes (night server5)
+- **Push token ownership:** `PUT /auth/fcm-token` now takes the token away from any OTHER account that had it (one phone = the last account that registered there). Before, a phone passed from guardian to child kept receiving the guardian's alert pushes if the sign-out never reached the server.
+- **`GET /alerts/digest`** leaves out alerts marked `false_positive`, like the daily push (BUG-DIG-1).
+- **Check-in pushes carry `data`** (ids only): guardian→child check-in `{"type": "checkin", "checkin_id"}` (child app opens the reply sheet); child's answer `{"type": "checkin_reply", "checkin_id", "child_id"}`; "I need help" `{"type": "help", "checkin_id", "child_id"}` (guardian app opens that child's signals). **App todo:** route these in the push-tap handler.
+- A correct login clears that account's failed-login count (10 failures still lock it for 15 min, `login_locked`).
+
 ## Not done yet
 - Dart method stubs in `lib/services/api_service.dart` were NOT added (ran out of time). B: add them from this table.

@@ -672,3 +672,66 @@ def test_startup_migration_twice_on_the_real_database():
     names = {ix["name"] for t in ("alerts", "checkins", "device_tokens")
              for ix in sa_inspect(engine).get_indexes(t)}
     assert HOT <= names
+
+
+# ── 6. bugs found on the way ─────────────────────────────────────────────────
+
+from api.schemas import FCMTokenUpdate  # noqa: E402
+
+
+def test_push_token_belongs_to_the_last_account_that_registered_it(srv):
+    """A phone handed from the guardian to the child: the guardian's alert pushes must stop
+    going to it once the child's account registers the same FCM token."""
+    f = family_with_child(srv, fcm="shared-phone")
+    srv.call(auth.update_fcm_token, f["k"], body=FCMTokenUpdate(fcm_token="shared-phone"))
+    users = {u.id: u.fcm_token for u in srv.rows(User)}
+    assert users[f["k_id"]] == "shared-phone" and users[f["g_id"]] is None
+    srv.classify_with(lambda text: verdict("threat", severity=3))
+    srv.pushes.clear()
+    monitor(srv, f["k"], "x")
+    assert [p for p in srv.pushes if p[0] == "shared-phone"] == []
+    # registering your own token again changes nothing for anyone else
+    srv.call(auth.update_fcm_token, f["g"], body=FCMTokenUpdate(fcm_token="new-guardian-phone"))
+    srv.call(auth.update_fcm_token, f["g"], body=FCMTokenUpdate(fcm_token="new-guardian-phone"))
+    assert {u.id: u.fcm_token for u in srv.rows(User)}[f["k_id"]] == "shared-phone"
+
+
+def test_in_app_digest_leaves_out_false_alarms_like_the_push(srv):
+    from api.schemas import AlertStatusUpdate
+    f = family_with_child(srv)
+    srv.classify_with(lambda text: verdict("insult"))
+    a1 = monitor(srv, f["k"], "x")["alert_id"]
+    monitor(srv, f["k"], "y", sender="s")
+    srv.call(alerts.set_status, f["g"], alert_id=a1, body=AlertStatusUpdate(status="false_positive"))
+    d = srv.call(alerts.get_digest, f["g"])
+    assert d["total"] == 1 and d["title"] == "Daily summary: 1 alert"
+
+
+def test_correct_login_clears_old_failed_attempts(srv):
+    register(srv, "typo@example.com", "guardian")
+    for _round in range(2):
+        for _ in range(9):
+            err(srv, auth.login, body=LoginRequest(email="typo@example.com", password="typo-typo"))
+        assert srv.call(auth.login, body=LoginRequest(email="typo@example.com", password="password123")).access_token
+    for _ in range(10):                    # the lock itself still works
+        err(srv, auth.login, body=LoginRequest(email="typo@example.com", password="typo-typo"))
+    assert err(srv, auth.login, body=LoginRequest(email="typo@example.com", password="password123"))[2] == "login_locked"
+
+
+def test_checkin_and_help_pushes_carry_ids_only_data(srv, monkeypatch):
+    import api.routers.checkins as checkins_mod
+    from api.schemas import HelpSignal
+    got = []
+    monkeypatch.setattr(checkins_mod, "send_push",
+                        lambda tok, title, body, data=None: got.append((tok, title, body, data)))
+    f = family_with_child(srv)
+    srv.call(auth.update_fcm_token, f["k"], body=FCMTokenUpdate(fcm_token="kid-phone"))
+    c = srv.call(checkins.send_checkin, f["g"], body=CheckInCreate(child_id=f["k_id"], message="private words"))
+    assert got[-1][0] == "kid-phone" and got[-1][3] == {"type": "checkin", "checkin_id": c["id"]}
+    srv.call(checkins.reply, f["k"], checkin_id=c["id"], body=CheckInReply(response="talk", note="secret note"))
+    assert got[-1][0] == "guardian-device"
+    assert got[-1][3] == {"type": "checkin_reply", "checkin_id": c["id"], "child_id": f["k_id"]}
+    h = srv.call(checkins.help_signal, f["k"], body=HelpSignal(kind="help", note="another secret"))
+    assert got[-1][3] == {"type": "help", "checkin_id": h["id"], "child_id": f["k_id"]}
+    for tok, title, body, data in got:
+        assert not any(w in f"{title} {body} {data}" for w in ("private", "secret"))

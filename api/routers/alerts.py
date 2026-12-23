@@ -415,6 +415,8 @@ def get_digest(hours: int = Query(24, ge=1, le=168),
     since = utcnow() - timedelta(hours=hours)
     rows = (db.query(Alert).filter(Alert.family_id == family.id, Alert.timestamp >= since,
                                    real_alerts()).all())
+    # BUG-DIG-1: false alarms are left out, as in the daily push (the card and the push agree)
+    rows = [a for a in rows if (a.status or "") != "false_positive"]
     digest = build_digest([_plain(a) for a in rows], children_names(db, family), lang=lang)
     return digest | {"since": since.isoformat(), "hours": hours}
 

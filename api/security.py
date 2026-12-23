@@ -89,6 +89,11 @@ def retry_after(bucket: str, key: str, per_seconds: int) -> int:
     return max(1, int(per_seconds - (time.monotonic() - q[0])) + 1)
 
 
+def reset(bucket: str, key: str) -> None:
+    """Forget the hits of (bucket, key), e.g. failed logins after a correct one."""
+    _hits.pop((bucket, key), None)
+
+
 def rate_limit(bucket: str, limit: int, per_seconds: int):
     def dep(request: Request):
         ip = client_ip(request.headers.get("x-forwarded-for"),

@@ -47,9 +47,10 @@ def _out(c: CheckIn, names: dict = None) -> dict:
             "acknowledged_at": iso(c.acknowledged_at)}
 
 
-def _notify_guardians(db: Session, family: Family, title, body: str = None, urgent: bool = False) -> int:
+def _notify_guardians(db: Session, family: Family, title, body: str = None, urgent: bool = False,
+                      data: dict = None) -> int:
     """`title` is a str (with `body`) or a callable lang -> (title, body): each guardian
-    gets the push in their own stored language."""
+    gets the push in their own stored language. `data` = ids only (what the app opens)."""
     if not urgent and in_quiet_hours(utcnow(), family_settings(family)):
         return 0
     render, texts = localized(title, body), {}
@@ -60,7 +61,10 @@ def _notify_guardians(db: Session, family: Family, title, body: str = None, urge
             lang = user_lang(g)
             if lang not in texts:
                 texts[lang] = render(lang)
-            send_push(g.fcm_token, *texts[lang])
+            if data:
+                send_push(g.fcm_token, *texts[lang], data=data)
+            else:
+                send_push(g.fcm_token, *texts[lang])
             sent += 1
     return sent
 
@@ -101,7 +105,8 @@ def send_checkin(body: CheckInCreate, current_user: User = Depends(get_current_u
         c_lang = user_lang(child)          # the child's phone language
         send_push(child.fcm_token,
                   t(c_lang, "{name} checked in", name=current_user.first_name or t(c_lang, "Your guardian")),
-                  t(c_lang, "Tap to reply"))
+                  t(c_lang, "Tap to reply"),
+                  data={"type": "checkin", "checkin_id": c.id})      # the child app opens the reply
         pushed = True
     db.commit()
     return _out(c) | {"pushed": pushed}
@@ -191,7 +196,8 @@ def reply(checkin_id: str, body: CheckInReply, current_user: User = Depends(get_
         db, family,
         lambda lang: (t(lang, titles[response], name=first or t(lang, "Your child")),
                       t(lang, "Open the app to see the reply")),
-        urgent=response == "help")
+        urgent=response == "help",
+        data={"type": "checkin_reply", "checkin_id": c.id, "child_id": current_user.id})
     db.commit()
     return {"status": "sent", "notified_guardians": sent}
 
@@ -210,7 +216,7 @@ def record_signal(db: Session, child: User, kind: str, note: Optional[str]) -> d
             db, family,
             lambda lang: (t(lang, "URGENT: {name} needs help", name=first or t(lang, "Your child")),
                           t(lang, 'They pressed "I need help". Open the app.')),
-            urgent=True)
+            urgent=True, data={"type": "help", "checkin_id": c.id, "child_id": child.id})
     db.commit()
     return {"id": c.id, "status": "sent", "notified_guardians": sent}
 

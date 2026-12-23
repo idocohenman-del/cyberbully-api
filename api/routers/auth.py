@@ -14,7 +14,7 @@ from ..i18n import header_lang, normalize
 from ..models import RefreshToken, User
 from ..schemas import (FCMTokenUpdate, LoginRequest, LogoutRequest, PasswordChangeRequest, RefreshRequest,
                        RegisterRequest, TokenResponse)
-from ..security import hit, id_hash, id_last3, is_limited, rate_limit, retry_after
+from ..security import hit, id_hash, id_last3, is_limited, rate_limit, reset, retry_after
 from ..timeutil import as_utc, iso, utcnow
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -107,6 +107,7 @@ def login(body: LoginRequest, db: Session = Depends(get_db), lang=Depends(header
     if not verify_password(body.password, user.password_hash):
         hit("login_fail", email_key, 10, 900)
         raise ApiError(401, "invalid credentials", "invalid_credentials")
+    reset("login_fail", email_key)     # old typos no longer count towards the lock
     if isinstance(lang, str) and lang != user.language:   # Accept-Language sent: pushes follow it
         user.language = lang
     return issue_session(db, user, body.device)
@@ -225,6 +226,11 @@ def update_fcm_token(
     lang = normalize(body.language) if body.language else (header if isinstance(header, str) else None)
     if lang:
         values["language"] = lang
+    # One phone, one account: a push token belongs to whoever registered it last. Otherwise a
+    # phone handed from a guardian to a child (sign-out that never reached the server) would
+    # keep getting the guardian's alert pushes.
+    db.query(User).filter(User.fcm_token == body.fcm_token, User.id != current_user.id) \
+        .update({"fcm_token": None}, synchronize_session=False)
     db.query(User).filter(User.id == current_user.id).update(values)
     db.commit()
     return {"status": "updated", "language": lang or current_user.language or "en"}

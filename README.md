@@ -1,10 +1,10 @@
-# CyberBully Guard — API Server
+# CyberBully App: API server
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white) ![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688?logo=fastapi&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white) [![Live API](https://img.shields.io/badge/live%20API-docs-brightgreen)](https://cyberbully-api-pnmm.onrender.com/docs) ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
 
 ![Real responses from the deployed /classify endpoint](docs/cyberbully.png)
 
-Backend for CyberBully Guard: a Flutter app on a child's Android phone reads incoming chat notifications, and this server decides whether a message is cyberbullying. If it is, the server sends the guardian an alert by category and severity.
+Backend for CyberBully App (shown on the phone as CyberBully Guard): a Flutter app on a child's Android phone reads incoming chat notifications, and this server decides whether a message is cyberbullying. If it is, the server sends the guardian an alert by category and severity.
 
 **Live API:** https://cyberbully-api-pnmm.onrender.com  
 **Interactive docs:** https://cyberbully-api-pnmm.onrender.com/docs
